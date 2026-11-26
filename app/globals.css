@@ -18565,6 +18565,25 @@ details.faq-item.reveal:nth-child(6) {
   color: var(--gold-text);
   font-weight: 600;
 }
+.lesson-complete .lesson-next-line {
+  display: block;
+  margin-top: 4px;
+}
+.lesson-complete a.lesson-next-button {
+  color: var(--navy);
+  margin-top: 14px;
+  padding: 14px 28px;
+}
+@media (max-width: 380px) {
+  .lesson-complete {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+  .lesson-complete a.lesson-next-button {
+    padding: 12px 18px;
+    font-size: 0.95rem;
+  }
+}
 .lesson-tip {
   margin: 8px 0 28px;
   font-size: 0.95rem;

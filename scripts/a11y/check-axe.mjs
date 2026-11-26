@@ -76,6 +76,21 @@ for (const width of [1280, 390]) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
   await analyze(page, width, `${finished} (finished)`);
+
+  // A finished lesson with a next one: the next step (line and "Start the next lesson" button, added
+  // 2026-11-26 for the lesson 1 to 3 drop-off) shows only then. Mark lesson 2 done in the progress the
+  // wrap-up click just saved, then open lesson 2.
+  const withNext = '/learn/letters-a-j';
+  await page.evaluate(() => {
+    const key = 'brailleGames_progress';
+    const data = JSON.parse(localStorage.getItem(key));
+    data.course.completedLessons.push('letters-a-j');
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.goto(base + withNext, { waitUntil: 'load' });
+  await page.locator('.lesson-next-button').waitFor();
+  await finishAnimations(page);
+  await analyze(page, width, `${withNext} (finished)`);
   await context.close();
 }
 

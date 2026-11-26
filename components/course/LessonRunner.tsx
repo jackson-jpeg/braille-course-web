@@ -45,6 +45,13 @@ const GAME_COMPONENTS: Record<GameId, ComponentType<any>> = {
   'brailler-challenge': dynamic(() => import('@/components/BraillerChallenge'), { loading: GameSkeleton }),
 };
 
+/** How big the next lesson is, in plain words, for the next step shown when a lesson is finished. */
+export function nextLessonSize(next: Lesson): string {
+  const n = next.chars.length;
+  if (n === 0) return 'A short read, nothing to write.';
+  return n === 1 ? '1 thing to write.' : `${n} things to write.`;
+}
+
 interface LessonRunnerProps {
   lesson: Lesson;
   prev: Lesson | null;
@@ -272,7 +279,12 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 <strong>Lesson complete.</strong>{' '}
                 {next ? (
                   <>
-                    Ready for <Link href={`/learn/${next.slug}`}>{next.title}</Link>?
+                    <span className="lesson-next-line">
+                      Next: {next.title}. {nextLessonSize(next)}
+                    </span>
+                    <Link href={`/learn/${next.slug}`} className="cta-button lesson-next-button">
+                      Start the next lesson&nbsp;→
+                    </Link>
                   </>
                 ) : (
                   <>
