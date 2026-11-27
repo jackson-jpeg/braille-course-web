@@ -4684,6 +4684,18 @@ details.faq-item.reveal:nth-child(6) {
   font-weight: 300;
   animation: fadeDown 1s ease-out 0.5s both;
 }
+.course-nudge {
+  margin: 14px auto 0;
+  max-width: 34rem;
+  font-size: 0.98rem;
+  text-wrap: balance;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.course-nudge a {
+  color: var(--gold-text);
+  font-weight: 600;
+}
 
 /* Scroll offset for game anchors — clears sticky nav (60px) + games nav (~52px) */
 #wordgame,

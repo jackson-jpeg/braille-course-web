@@ -91,6 +91,31 @@ for (const width of [1280, 390]) {
   await page.locator('.lesson-next-button').waitFor();
   await finishAnimations(page);
   await analyze(page, width, `${withNext} (finished)`);
+
+  // /games after a few rounds by a visitor who has not opened a lesson: the line pointing to lesson 1
+  // (added 2026-11-27, drop-off idea 3) shows only then.
+  await page.evaluate(() => {
+    const key = 'brailleGames_progress';
+    const data = JSON.parse(localStorage.getItem(key));
+    data.course.completedLessons = [];
+    data.course.lastLessonSlug = '';
+    const zero = { played: 0, won: 0 };
+    data.games.wordgame = {
+      gamesPlayed: 3,
+      gamesWon: 3,
+      bestScore: 10,
+      totalScore: 30,
+      lastPlayed: new Date().toISOString(),
+      difficultyStats: { beginner: { played: 3, won: 3 }, intermediate: zero, advanced: zero },
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.goto(base + '/games', { waitUntil: 'load' });
+  await page.locator('.course-nudge').waitFor();
+  await finishAnimations(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  await analyze(page, width, '/games (after 3 rounds)');
   await context.close();
 }
 

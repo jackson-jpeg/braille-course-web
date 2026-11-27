@@ -39,6 +39,7 @@ import AchievementToast from '@/components/AchievementToast';
 import QuickStartFAB from '@/components/QuickStartFAB';
 import GameErrorBoundary from '@/components/GameErrorBoundary';
 import StreakBadge from '@/components/StreakBadge';
+import CourseNudge from '@/components/CourseNudge';
 
 export const metadata: Metadata = {
   title: 'Free Braille Practice Games: 16 Interactive Activities',
@@ -69,6 +70,7 @@ export default function GamesPage() {
           </h1>
           <p className="games-hero-sub">Practice and build your braille skills with 16 interactive activities.</p>
           <StreakBadge />
+          <CourseNudge />
         </div>
       </section>
 
