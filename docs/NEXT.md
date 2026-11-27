@@ -11,9 +11,10 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] Next five 3/5: under each lesson title, "To finish this lesson, write N characters in the braille writer. Go to the writer". Then compare lesson completion (of opened) with docs/reviews/2026-11-18-learner-dropoff.md after 4 weeks.
-- [ ] Next five 4/5: lessons 11, 15 and 16 (20 to 24% finish): check drill length; split a long drill if that is the cause.
-- [ ] Next five 5/5: website practice world 2 (k to t). Ask the lead once before building (plan waited since 2026-11-18, Inbox a2958c1b item 3).
+- [ ] Next five 5/5 WAITS on Jackson (Inbox ref teachbraille-web-world2-corrected): his first Approve rested on my wrong premise (the site has no world 1; DotQuest left with the rolled-back redesign, c9d1ad1). Build Meet the Six worlds 1 and 2 on the web only on his new Approve.
+- [ ] Self-host the three Google fonts with next/font/local (Outfit, DM Serif Display, Caveat), so builds stop depending on Google: 2026-11-27 two local builds failed when Google served Caveat as /l/font?kit= links that Next 15.5 cannot read.
+- [x] Next five 3/5 LIVE 2026-11-27: goal line under each lesson title ("To finish this lesson, write N characters in the braille writer. Go to the writer"). Compare completion of opened with docs/reviews/2026-11-18-learner-dropoff.md after 2026-12-25.
+- [x] Next five 4/5 DONE 2026-11-27: drill length is not the cause for lessons 11, 15, 16 (they are short); no split. Finding in docs/reviews/2026-11-18-learner-dropoff.md.
 - [x] Next five 1/5 LIVE 2026-11-26 20:14Z (`584bec5`): next step and button at the end of each lesson. Detail: docs/sessions/2026-11-22.md.
 - [x] Next five 2/5 LIVE 2026-11-27: one line on /games after 3 rounds pointing to lesson 1 (no lesson opened yet). Detail: docs/sessions/2026-11-22.md.
 - [x] (DONE 2026-11-26 19:1xZ: `tsc --noEmit` through heavy exit 0; Inbox item already closed) teach-braille:typecheck hub re-check stale (Inbox, sanger, 2026-11-23 00:11Z): `tsc` through heavy, close the item if it passes.

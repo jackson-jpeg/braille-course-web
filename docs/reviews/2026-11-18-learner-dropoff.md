@@ -82,3 +82,21 @@ The queries are in `docs/reviews/2026-11-18-learner-dropoff.sql`.
 
 With opt-in counting, later numbers will be smaller and come only from people who said yes, so compare
 rates (completed of opened), not head counts.
+
+## Follow-up, 2026-11-27: is drill length why lessons 11, 15 and 16 lose people? (idea 4)
+
+No. Drill sizes from `lib/course-curriculum.ts` (items to write, and cells in them):
+
+| #   | Lesson           | Items | Cells | Completed, of opened |
+| --- | ---------------- | ----- | ----- | -------------------- |
+| 2   | Letters a to j   | 10    | 10    | 54%                  |
+| 3   | Letters k to t   | 10    | 10    | 53%                  |
+| 11  | More punctuation | 7     | 10    | 24%                  |
+| 15  | Lower groupsigns | 5     | 5     | 21%                  |
+| 16  | Lower wordsigns  | 3     | 3     | 20%                  |
+
+Lessons 15 and 16 are among the shortest drills in the course, and lesson 11 asks no more than lessons 2 and 3,
+which keep over half. So no drill is split. More likely causes: the material (lower signs are upper cells moved
+down a row, easy to confuse; lesson 11 has the longest reading, 6 examples) and small samples (25 to 34 openers).
+Nothing changed for this; revisit with the 4-week numbers after the 2026-11-26/27 changes (next step after each
+lesson, the /games line, the goal line under each lesson title).

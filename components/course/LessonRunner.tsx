@@ -14,6 +14,7 @@ import BrailleText from '@/components/BrailleText';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
 import { APP_STORE_URL } from '@/lib/app-store';
+import { WRITER_ANCHOR } from '@/lib/lesson-goal';
 import type { GameId } from '@/lib/progress-types';
 
 function GameSkeleton() {
@@ -171,7 +172,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
 
       {/* ===== WRITE IT (signature drill) ===== */}
       {hasChars && (
-        <section className="lesson-drill" aria-labelledby="lesson-drill-heading">
+        <section id={WRITER_ANCHOR} className="lesson-drill" aria-labelledby="lesson-drill-heading">
           <div className="lesson-inner">
             <div className="section-label">Your Turn</div>
             <h2 id="lesson-drill-heading" className="lesson-section-heading">
