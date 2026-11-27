@@ -1,28 +1,34 @@
 import type { Metadata } from 'next';
-import { Outfit, DM_Serif_Display, Caveat } from 'next/font/google';
+import localFont from 'next/font/local';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import NavBar from '@/components/NavBar';
 import ScrollRevealInit from '@/components/ScrollRevealInit';
 import './globals.css';
 
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+// Self-hosted (2026-11-27): next/font/google failed builds when Google served Caveat
+// as extensionless links. Latin subsets from Google Fonts, SIL OFL 1.1 (see app/fonts/README.md).
+const outfit = localFont({
+  src: './fonts/outfit-latin.woff2',
+  weight: '300 700',
+  style: 'normal',
   variable: '--font-body',
   display: 'swap',
 });
 
-const dmSerif = DM_Serif_Display({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
+const dmSerif = localFont({
+  src: [
+    { path: './fonts/dm-serif-display-latin.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/dm-serif-display-italic-latin.woff2', weight: '400', style: 'italic' },
+  ],
   variable: '--font-heading',
+  adjustFontFallback: 'Times New Roman',
   display: 'swap',
 });
 
-const caveat = Caveat({
-  subsets: ['latin'],
-  weight: ['500', '600'],
+const caveat = localFont({
+  src: './fonts/caveat-latin.woff2',
+  weight: '500 600',
+  style: 'normal',
   variable: '--font-accent',
   display: 'swap',
 });
