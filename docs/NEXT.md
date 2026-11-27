@@ -12,7 +12,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Queue
 
 - [x] Next five 5/5 DROPPED 2026-11-27 (lead, Inbox 7f995b57): Meet the Six stays in the iOS app; web learners keep being pointed to the app.
-- [ ] Self-host the three Google fonts with next/font/local (Outfit, DM Serif Display, Caveat), so builds stop depending on Google: 2026-11-27 two local builds failed when Google served Caveat as /l/font?kit= links that Next 15.5 cannot read.
+- [x] Fonts self-hosted with next/font/local, live 2026-11-27 08:18Z (`18acb6c`); builds no longer fetch from Google.
 - [x] Next five 3/5 LIVE 2026-11-27: goal line under each lesson title ("To finish this lesson, write N characters in the braille writer. Go to the writer"). Compare completion of opened with docs/reviews/2026-11-18-learner-dropoff.md after 2026-12-25.
 - [x] Next five 4/5 DONE 2026-11-27: drill length is not the cause for lessons 11, 15, 16 (they are short); no split. Finding in docs/reviews/2026-11-18-learner-dropoff.md.
 - [x] Next five 1/5 LIVE 2026-11-26 20:14Z (`584bec5`): next step and button at the end of each lesson. Detail: docs/sessions/2026-11-22.md.
