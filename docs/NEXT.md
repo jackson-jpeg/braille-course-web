@@ -11,7 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] Next five 5/5 WAITS on Jackson (Inbox ref teachbraille-web-world2-corrected): his first Approve rested on my wrong premise (the site has no world 1; DotQuest left with the rolled-back redesign, c9d1ad1). Build Meet the Six worlds 1 and 2 on the web only on his new Approve.
+- [x] Next five 5/5 DROPPED 2026-11-27 (lead, Inbox 7f995b57): Meet the Six stays in the iOS app; web learners keep being pointed to the app.
 - [ ] Self-host the three Google fonts with next/font/local (Outfit, DM Serif Display, Caveat), so builds stop depending on Google: 2026-11-27 two local builds failed when Google served Caveat as /l/font?kit= links that Next 15.5 cannot read.
 - [x] Next five 3/5 LIVE 2026-11-27: goal line under each lesson title ("To finish this lesson, write N characters in the braille writer. Go to the writer"). Compare completion of opened with docs/reviews/2026-11-18-learner-dropoff.md after 2026-12-25.
 - [x] Next five 4/5 DONE 2026-11-27: drill length is not the cause for lessons 11, 15, 16 (they are short); no split. Finding in docs/reviews/2026-11-18-learner-dropoff.md.
