@@ -401,7 +401,8 @@ export type ContractionKind =
   | 'strong-groupsign'
   | 'lower-wordsign'
   | 'lower-groupsign'
-  | 'final-groupsign';
+  | 'final-groupsign'
+  | 'initial-letter';
 
 export interface Contraction {
   /** The print letters it stands for, e.g. "the", "ch". */
@@ -542,6 +543,69 @@ export function getFinalGroupsign(text: string): Contraction {
   return found;
 }
 
+/**
+ * ICEB 10.7: the 33 initial-letter contractions, two cells each (dots 5, 4-5 or 4-5-6, then the
+ * cell of the word's first letter, or of its first strong contraction: "the" in there, "th" in
+ * those, "wh" in where, "ch" in character, "ou" in ought). Kept out of CONTRACTIONS like the
+ * final-letter groupsigns. Taught in the initial-letter-contractions lesson.
+ */
+const INITIAL_USAGE = 'Used as a whole word, and in many longer words that contain it, like someone.';
+const DOTS_5: Cell = [5];
+const DOTS_45: Cell = [4, 5];
+const DOTS_456: Cell = [4, 5, 6];
+function initialLetter(text: string, first: Cell, second: string): Contraction {
+  const secondCell =
+    second.length === 1
+      ? LETTER_CELLS[second]
+      : CONTRACTIONS.find((c) => c.text === second && c.cells.length === 1)?.cells[0];
+  if (!secondCell) throw new Error(`ueb: no cell for "${second}"`);
+  return { text, cells: [first, secondCell], kind: 'initial-letter', rule: '10.7', usage: INITIAL_USAGE };
+}
+export const INITIAL_LETTER_CONTRACTIONS: readonly Contraction[] = [
+  // Dot 5
+  initialLetter('day', DOTS_5, 'd'),
+  initialLetter('ever', DOTS_5, 'e'),
+  initialLetter('father', DOTS_5, 'f'),
+  initialLetter('here', DOTS_5, 'h'),
+  initialLetter('know', DOTS_5, 'k'),
+  initialLetter('lord', DOTS_5, 'l'),
+  initialLetter('mother', DOTS_5, 'm'),
+  initialLetter('name', DOTS_5, 'n'),
+  initialLetter('one', DOTS_5, 'o'),
+  initialLetter('part', DOTS_5, 'p'),
+  initialLetter('question', DOTS_5, 'q'),
+  initialLetter('right', DOTS_5, 'r'),
+  initialLetter('some', DOTS_5, 's'),
+  initialLetter('time', DOTS_5, 't'),
+  initialLetter('under', DOTS_5, 'u'),
+  initialLetter('work', DOTS_5, 'w'),
+  initialLetter('young', DOTS_5, 'y'),
+  initialLetter('there', DOTS_5, 'the'),
+  initialLetter('character', DOTS_5, 'ch'),
+  initialLetter('through', DOTS_5, 'th'),
+  initialLetter('where', DOTS_5, 'wh'),
+  initialLetter('ought', DOTS_5, 'ou'),
+  // Dots 4-5
+  initialLetter('upon', DOTS_45, 'u'),
+  initialLetter('word', DOTS_45, 'w'),
+  initialLetter('these', DOTS_45, 'the'),
+  initialLetter('those', DOTS_45, 'th'),
+  initialLetter('whose', DOTS_45, 'wh'),
+  // Dots 4-5-6
+  initialLetter('cannot', DOTS_456, 'c'),
+  initialLetter('had', DOTS_456, 'h'),
+  initialLetter('many', DOTS_456, 'm'),
+  initialLetter('spirit', DOTS_456, 's'),
+  initialLetter('world', DOTS_456, 'w'),
+  initialLetter('their', DOTS_456, 'the'),
+];
+
+export function getInitialLetter(text: string): Contraction {
+  const found = INITIAL_LETTER_CONTRACTIONS.find((c) => c.text === text);
+  if (!found) throw new Error(`ueb: unknown initial-letter contraction "${text}"`);
+  return found;
+}
+
 export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> = {
   'alphabetic-wordsign': 'Alphabetic wordsign',
   'strong-wordsign': 'Strong wordsign',
@@ -550,6 +614,7 @@ export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> 
   'lower-wordsign': 'Lower wordsign',
   'lower-groupsign': 'Lower groupsign',
   'final-groupsign': 'Final-letter groupsign',
+  'initial-letter': 'Initial-letter contraction',
 };
 
 /** Find a contraction by its print text, optionally restricted to one kind. */

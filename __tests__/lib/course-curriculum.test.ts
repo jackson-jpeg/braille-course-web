@@ -18,6 +18,7 @@ import {
 import {
   CONTRACTIONS,
   FINAL_LETTER_GROUPSIGNS,
+  INITIAL_LETTER_CONTRACTIONS,
   INDICATORS,
   LETTER_CELLS,
   PUNCTUATION,
@@ -117,7 +118,7 @@ describe('every taught cell comes from the canonical data', () => {
           break;
         }
         case 'contraction': {
-          const found = [...CONTRACTIONS, ...FINAL_LETTER_GROUPSIGNS].find(
+          const found = [...CONTRACTIONS, ...FINAL_LETTER_GROUPSIGNS, ...INITIAL_LETTER_CONTRACTIONS].find(
             (x) => x.text === c.print && x.kind === c.contractionKind,
           );
           expect(found).toBeDefined();

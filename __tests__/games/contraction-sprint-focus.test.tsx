@@ -15,14 +15,18 @@ import {
   isCorrect,
   nextFocusQuestion,
 } from '@/lib/games/contraction-sprint';
-import { ALL_LESSONS, ENDING_WORDS } from '@/lib/course-curriculum';
+import { ALL_LESSONS, ENDING_WORDS, INITIAL_LETTER_WORDS } from '@/lib/course-curriculum';
 import { seededRandom } from '@/lib/games/quiz';
 import { cellsToUnicode } from '@/lib/braille/ueb';
 import oracle from '../fixtures/liblouis-oracle.json';
 import rulebook from '../fixtures/iceb-rulebook-signs.json';
 import { checkAllCells } from '../helpers/cells';
 
-const SECTION: Record<SprintFocus, string> = { 'lower-wordsigns': '10.5', 'final-groupsigns': '10.8' };
+const SECTION: Record<SprintFocus, string> = {
+  'lower-wordsigns': '10.5',
+  'final-groupsigns': '10.8',
+  'initial-letter': '10.7',
+};
 const book = (focus: SprintFocus) =>
   rulebook.entries
     .filter((e) => e.section === SECTION[focus])
@@ -37,6 +41,7 @@ test('lower wordsigns: the six of ICEB 10.5; word endings: the twelve of 10.8', 
       .sort(),
   ).toEqual(['be', 'enough', 'his', 'in', 'was', 'were'].sort());
   expect(focusPool('final-groupsigns')).toHaveLength(12);
+  expect(focusPool('initial-letter')).toHaveLength(33);
   for (const f of SPRINT_FOCUSES)
     for (const c of focusPool(f)) expect([c.text, cellsToUnicode(c.cells)]).toEqual([c.text, brailleOf(f, c.text)]);
 });
@@ -77,11 +82,22 @@ describe.each(SPRINT_FOCUSES)('%s: every question', (focus) => {
       expect(specs.application).toEqual([]);
       return;
     }
-    expect(specs.application).toHaveLength(ENDING_WORDS.length);
+    if (focus === 'final-groupsigns') expect(specs.application).toHaveLength(ENDING_WORDS.length);
+    // Initial-letter words that use two signs (someone, daytime, everyone) are read in the lesson only.
+    else
+      expect(specs.application.map((s) => s.prompt.text)).toEqual(
+        INITIAL_LETTER_WORDS.map((w) => w.word).filter((w) => !['someone', 'daytime', 'everyone'].includes(w)),
+      );
     for (const spec of specs.application) {
       const word = spec.prompt.text!;
-      expect(word.endsWith(spec.answer.label)).toBe(true);
-      expect(louisG2(word).endsWith(brailleOf(focus, spec.answer.label)!)).toBe(true);
+      const braille = brailleOf(focus, spec.answer.label)!;
+      if (focus === 'final-groupsigns') {
+        expect(word.endsWith(spec.answer.label)).toBe(true);
+        expect(louisG2(word).endsWith(braille)).toBe(true);
+      } else {
+        expect(word.startsWith(spec.answer.label)).toBe(true);
+        expect(louisG2(word).startsWith(braille)).toBe(true);
+      }
       for (const d of spec.distractorPool) {
         expect(isCorrect(spec, d)).toBe(false);
         expect(word.includes(d.label)).toBe(false);
@@ -108,12 +124,21 @@ test('the ending words are in the game inventory checked by the liblouis oracle'
   for (const w of ENDING_WORDS) expect(inv.some((x) => x.print === w.word)).toBe(true);
 });
 
-test('lessons 17 and 18 practise their own focus set', () => {
+test('each focus lesson practises its own set', () => {
   const props = (slug: string) => ALL_LESSONS.find((l) => l.slug === slug)!;
   expect(props('lower-wordsigns').practiceGameId).toBe('contraction-sprint');
   expect(props('lower-wordsigns').practiceGameProps).toEqual({ focus: 'lower-wordsigns' });
   expect(props('final-groupsigns').practiceGameId).toBe('contraction-sprint');
   expect(props('final-groupsigns').practiceGameProps).toEqual({ focus: 'final-groupsigns' });
+  expect(props('initial-letter-contractions').practiceGameProps).toEqual({ focus: 'initial-letter' });
+});
+
+test('the initial-letter words are in the game inventory checked by the liblouis oracle', () => {
+  const inv = brailleInventory().filter((x) => x.table === 'g2');
+  for (const w of INITIAL_LETTER_WORDS.filter(
+    (w) => w.word !== 'someone' && w.word !== 'daytime' && w.word !== 'everyone',
+  ))
+    expect(inv.some((x) => x.print === w.word)).toBe(true);
 });
 
 describe('component', () => {
@@ -148,13 +173,19 @@ describe('component', () => {
     const labels: string[] = [];
     play(container, 30, labels);
     const allowed =
-      focus === 'final-groupsigns'
+      focus === 'initial-letter'
         ? [
-            'What ending do these two cells stand for?',
-            'Find the cells for this ending',
-            'Which ending does this word use in contracted braille?',
+            'What word do these two cells stand for?',
+            'Find the cells for this word',
+            'Which two-cell sign does this word use in contracted braille?',
           ]
-        : ['Standing alone, this cell is the word…', 'Find the cell for this word'];
+        : focus === 'final-groupsigns'
+          ? [
+              'What ending do these two cells stand for?',
+              'Find the cells for this ending',
+              'Which ending does this word use in contracted braille?',
+            ]
+          : ['Standing alone, this cell is the word…', 'Find the cell for this word'];
     for (const l of labels) expect(allowed).toContain(l);
   });
 

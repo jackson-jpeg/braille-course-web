@@ -117,36 +117,40 @@ for (const width of [1280, 390]) {
   await page.waitForTimeout(200);
   await analyze(page, width, '/games (after 3 rounds)');
 
-  // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:
-  // measure with every answer shown too.
-  const reading = '/learn/final-groupsigns';
-  await page.goto(base + reading, { waitUntil: 'load' });
-  await page.locator('.lesson-reading-check').first().waitFor();
-  await page.evaluate(() => document.querySelectorAll('.lesson-reading-check').forEach((d) => (d.open = true)));
-  await finishAnimations(page);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(200);
-  await analyze(page, width, `${reading} (words shown)`);
+  // Lessons with reading words and a two-cell practice set (Final-Letter Groupsigns and
+  // Initial-Letter Contractions, added 2026-11-28).
+  for (const slug of ['final-groupsigns', 'initial-letter-contractions']) {
+    const reading = `/learn/${slug}`;
+    // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:
+    // measure with every answer shown too.
+    await page.goto(base + reading, { waitUntil: 'load' });
+    await page.locator('.lesson-reading-check').first().waitFor();
+    await page.evaluate(() => document.querySelectorAll('.lesson-reading-check').forEach((d) => (d.open = true)));
+    await finishAnimations(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    await analyze(page, width, `${reading} (words shown)`);
 
-  // Its practice (Contraction Sprint, word endings, added 2026-11-28) shows once the lesson is finished:
-  // measure a round in play, where two-cell signs are drawn in the prompt or the choices.
-  await page.evaluate(() => {
-    const key = 'brailleGames_progress';
-    const data = JSON.parse(localStorage.getItem(key));
-    data.course.completedLessons.push('final-groupsigns');
-    localStorage.setItem(key, JSON.stringify(data));
-  });
-  await page.goto(base + reading, { waitUntil: 'load' });
-  await page.getByRole('button', { name: 'Start Sprint' }).click();
-  await page.locator('.csprint-choice').first().waitFor();
-  // Keep the game clear of the pinned nav, so nothing is "obscured" only by where the click scrolled.
-  await page.evaluate(() => {
-    const el = document.querySelector('.csprint-container');
-    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 80);
-  });
-  await page.waitForTimeout(200);
-  await finishAnimations(page);
-  await analyze(page, width, `${reading} (practice in play)`);
+    // Its practice (Contraction Sprint, word endings, added 2026-11-28) shows once the lesson is finished:
+    // measure a round in play, where two-cell signs are drawn in the prompt or the choices.
+    await page.evaluate((slug) => {
+      const key = 'brailleGames_progress';
+      const data = JSON.parse(localStorage.getItem(key));
+      data.course.completedLessons.push(slug);
+      localStorage.setItem(key, JSON.stringify(data));
+    }, slug);
+    await page.goto(base + reading, { waitUntil: 'load' });
+    await page.getByRole('button', { name: 'Start Sprint' }).click();
+    await page.locator('.csprint-choice').first().waitFor();
+    // Keep the game clear of the pinned nav, so nothing is "obscured" only by where the click scrolled.
+    await page.evaluate(() => {
+      const el = document.querySelector('.csprint-container');
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 80);
+    });
+    await page.waitForTimeout(200);
+    await finishAnimations(page);
+    await analyze(page, width, `${reading} (practice in play)`);
+  }
   await context.close();
 }
 

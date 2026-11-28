@@ -15,6 +15,7 @@ import {
   LETTER_CELLS,
   getContraction,
   getFinalGroupsign,
+  getInitialLetter,
 } from './ueb';
 
 export interface ContractedPiece {
@@ -28,7 +29,12 @@ export interface ContractedPiece {
 export function piece(spec: string): ContractedPiece {
   const [text, kind] = spec.split('/') as [string, ContractionKind | undefined];
   if (text.length === 1 && !kind && LETTER_CELLS[text]) return { print: text, cells: [LETTER_CELLS[text]] };
-  const c = kind === 'final-groupsign' ? getFinalGroupsign(text) : getContraction(text, kind);
+  const c =
+    kind === 'final-groupsign'
+      ? getFinalGroupsign(text)
+      : kind === 'initial-letter'
+        ? getInitialLetter(text)
+        : getContraction(text, kind);
   return { print: c.text, cells: c.cells, contraction: c };
 }
 

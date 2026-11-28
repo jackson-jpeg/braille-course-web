@@ -172,7 +172,8 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
             <div className="lesson-examples lesson-reading">
               <h3 className="lesson-examples-heading">Read These Words</h3>
               <p className="lesson-text lesson-examples-intro">
-                Each word is in contracted braille and ends with one of these signs. Read it, then check yourself.
+                {lesson.readingIntro ??
+                  'Each word is in contracted braille and ends with one of these signs. Read it, then check yourself.'}
               </p>
               <ol className="lesson-example-list" role="list">
                 {lesson.readingWords.map((w, i) => (

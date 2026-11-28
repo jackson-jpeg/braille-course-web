@@ -36,7 +36,7 @@ const KIND_LABELS: Record<SprintQuestionKind, string> = {
 
 const BEGINNER_RECOGNITION = 'Standing alone, this cell is the word…';
 
-/** Question wording for the focus sets (lesson practice for lessons 17 and 18). */
+/** Question wording for the focus sets (lesson practice for lessons 16 to 18). */
 const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>> = {
   'lower-wordsigns': {
     recognition: BEGINNER_RECOGNITION,
@@ -47,6 +47,11 @@ const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>>
     recognition: 'What ending do these two cells stand for?',
     recall: 'Find the cells for this ending',
     application: 'Which ending does this word use in contracted braille?',
+  },
+  'initial-letter': {
+    recognition: 'What word do these two cells stand for?',
+    recall: 'Find the cells for this word',
+    application: 'Which two-cell sign does this word use in contracted braille?',
   },
 };
 

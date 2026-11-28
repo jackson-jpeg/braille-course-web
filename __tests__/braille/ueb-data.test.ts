@@ -14,6 +14,7 @@ import {
   ALPHABETIC_WORDSIGNS,
   CONTRACTIONS,
   FINAL_LETTER_GROUPSIGNS,
+  INITIAL_LETTER_CONTRACTIONS,
   DIGIT_CELLS,
   DIGIT_LETTER,
   INDICATORS,
@@ -292,6 +293,25 @@ describe('ICEB 10.8: final-letter groupsigns', () => {
   });
   test('kept out of CONTRACTIONS, which the games read as one-cell signs', () => {
     for (const c of CONTRACTIONS) expect(c.cells).toHaveLength(1);
+  });
+});
+
+describe('ICEB 10.7: initial-letter contractions', () => {
+  const table = entries.filter((x) => x.section === '10.7');
+  test('all thirty-three, and nothing else, are in the 10.7 table', () => {
+    expect(table).toHaveLength(33);
+    expect(INITIAL_LETTER_CONTRACTIONS.map((c) => c.text).sort()).toEqual(
+      table.map((e) => e.text.replace(/ \(see .*\)$/, '')).sort(),
+    );
+  });
+  test.each(INITIAL_LETTER_CONTRACTIONS.map((c) => [c.text, c] as const))('%s matches table 10.7', (_t, c) => {
+    const e = table.find((x) => x.text.replace(/ \(see .*\)$/, '') === c.text);
+    expect(e?.braille).toBe(cellsToUnicode(c.cells));
+    expect(c.cells).toHaveLength(2);
+    expect(c.kind).toBe('initial-letter');
+  });
+  test('no two share cells', () => {
+    expect(new Set(INITIAL_LETTER_CONTRACTIONS.map((c) => cellsToUnicode(c.cells))).size).toBe(33);
   });
 });
 

@@ -23,7 +23,9 @@ import {
   PUNCTUATION,
   getContraction,
   getFinalGroupsign,
+  getInitialLetter,
   FINAL_LETTER_GROUPSIGNS,
+  INITIAL_LETTER_CONTRACTIONS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedWord } from './braille/contracted';
@@ -66,6 +68,8 @@ export interface Lesson {
   examples?: LessonExample[];
   /** Contracted words to read, each shown in braille with its print hidden until asked for. */
   readingWords?: ContractedWord[];
+  /** One line above the reading words (defaults to the word-endings wording). */
+  readingIntro?: string;
   practiceGameId?: GameId;
   practiceGameLabel?: string;
   /** Props for the practice game, e.g. a fixed level. */
@@ -187,6 +191,47 @@ function endingList(first: Cell): string {
 /** The two first cells the final-letter groupsigns use (the ound family and the ence family). */
 const FINAL_FIRST_CELLS: Cell[] = [getFinalGroupsign('ound').cells[0], getFinalGroupsign('ence').cells[0]];
 const OUND = getFinalGroupsign('ound');
+
+/** An initial-letter contraction as a lesson item: two cells, named cell by cell. */
+function initialLetterItem(text: string): CharItem {
+  const c = getInitialLetter(text);
+  return {
+    print: c.text,
+    cells: [...c.cells],
+    cellNames: c.cells.map((_, i) => `${c.text} contraction, cell ${i + 1}`),
+    note: c.usage,
+    source: 'contraction',
+    contractionKind: c.kind,
+  };
+}
+
+/**
+ * The reading words for the initial-letter contractions lesson, checked against liblouis g2.
+ * Pieces: plain letters, `x/initial-letter`, or another taught contraction (`er`).
+ */
+export const INITIAL_LETTER_WORDS: readonly ContractedWord[] = [
+  contractedWord('someone', ['some/initial-letter', 'one/initial-letter']),
+  contractedWord('daytime', ['day/initial-letter', 'time/initial-letter']),
+  contractedWord('everyone', ['ever/initial-letter', 'y', 'one/initial-letter']),
+  contractedWord('named', ['name/initial-letter', 'd']),
+  contractedWord('partly', ['part/initial-letter', 'l', 'y']),
+  contractedWord('knows', ['know/initial-letter', 's']),
+  contractedWord('worker', ['work/initial-letter', 'er']),
+  contractedWord('upon', ['upon/initial-letter']),
+  contractedWord('these', ['these/initial-letter']),
+  contractedWord('words', ['word/initial-letter', 's']),
+  contractedWord('cannot', ['cannot/initial-letter']),
+  contractedWord('world', ['world/initial-letter']),
+];
+
+/** The three first cells, each with the words it starts ("“day”, “ever”, …"). */
+const INITIAL_FIRST_CELLS: Cell[] = ['day', 'upon', 'cannot'].map((t) => getInitialLetter(t).cells[0]);
+function initialList(first: Cell): string {
+  const group = INITIAL_LETTER_CONTRACTIONS.filter((c) => describeCell(c.cells[0]) === describeCell(first));
+  return group.map((c) => `“${c.text}”`).join(', ');
+}
+const initialCount = (first: Cell) =>
+  INITIAL_LETTER_CONTRACTIONS.filter((c) => describeCell(c.cells[0]) === describeCell(first)).length;
 
 /* ── The curriculum ────────────────────────────────────────────────────────── */
 
@@ -623,7 +668,28 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'final-groupsigns' },
-        tip: 'When the last two cells of a word start with one of these two shapes, read them together as an ending.',
+        tip: 'When the last two cells of a word start with one of these two shapes, read them together as an ending. Next come two-cell signs for whole words.',
+      },
+      {
+        slug: 'initial-letter-contractions',
+        title: 'Initial-Letter Contractions',
+        moduleId: 'grade2',
+        summary: 'Two-cell signs for whole words, like “day,” “some” and “world.”',
+        intro: [
+          `Initial-letter contractions are two-cell signs for common words. The first cell is ${describeCell(INITIAL_FIRST_CELLS[0])}, ${describeCell(INITIAL_FIRST_CELLS[1])} or ${describeCell(INITIAL_FIRST_CELLS[2])}. The second is the first letter of the word, so “day” is ${describeCell(INITIAL_FIRST_CELLS[0])}, then the letter d.`,
+          `A few words start with a sound that has its own contraction, and the second cell is that sign instead: “there” ends with the cell for “the,” “through” with “th,” “where” with “wh,” “character” with “ch” and “ought” with “ou.”`,
+          `There are ${INITIAL_LETTER_CONTRACTIONS.length} of them. Starting with ${describeCell(INITIAL_FIRST_CELLS[0])} (${initialCount(INITIAL_FIRST_CELLS[0])}): ${initialList(INITIAL_FIRST_CELLS[0])}.`,
+          `Starting with ${describeCell(INITIAL_FIRST_CELLS[1])}: ${initialList(INITIAL_FIRST_CELLS[1])}. Starting with ${describeCell(INITIAL_FIRST_CELLS[2])}: ${initialList(INITIAL_FIRST_CELLS[2])}.`,
+          `Most are also used inside longer words that contain them, like “someone” and “daytime.” Write six below, then read ${INITIAL_LETTER_WORDS.length} words that use them.`,
+        ],
+        chars: ['day', 'know', 'time', 'word', 'these', 'many'].map(initialLetterItem),
+        readingWords: [...INITIAL_LETTER_WORDS],
+        readingIntro:
+          'Each word is in contracted braille and uses one or two of these signs. Read it, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'initial-letter' },
+        tip: 'Learn them in their three groups: the first cell tells you the group, and the second gives the word’s first letter or sound.',
       },
     ],
   },
