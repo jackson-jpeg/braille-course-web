@@ -7,7 +7,15 @@
  * liblouis en-ueb-g2.ctb (tests/fixtures/liblouis-oracle.json). A word whose real contracted form
  * uses a contraction this site does not teach fails that test, so it cannot slip in.
  */
-import { type Cell, type Contraction, type ContractionKind, CONTRACTIONS, LETTER_CELLS, getContraction } from './ueb';
+import {
+  type Cell,
+  type Contraction,
+  type ContractionKind,
+  CONTRACTIONS,
+  LETTER_CELLS,
+  getContraction,
+  getFinalGroupsign,
+} from './ueb';
 
 export interface ContractedPiece {
   /** Print letters this piece covers. */
@@ -20,7 +28,7 @@ export interface ContractedPiece {
 export function piece(spec: string): ContractedPiece {
   const [text, kind] = spec.split('/') as [string, ContractionKind | undefined];
   if (text.length === 1 && !kind && LETTER_CELLS[text]) return { print: text, cells: [LETTER_CELLS[text]] };
-  const c = getContraction(text, kind);
+  const c = kind === 'final-groupsign' ? getFinalGroupsign(text) : getContraction(text, kind);
   return { print: c.text, cells: c.cells, contraction: c };
 }
 

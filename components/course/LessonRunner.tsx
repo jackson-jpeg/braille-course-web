@@ -167,6 +167,37 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
               </ul>
             </div>
           )}
+
+          {lesson.readingWords && lesson.readingWords.length > 0 && (
+            <div className="lesson-examples lesson-reading">
+              <h3 className="lesson-examples-heading">Read These Words</h3>
+              <p className="lesson-text lesson-examples-intro">
+                Each word is in contracted braille and ends with one of these signs. Read it, then check yourself.
+              </p>
+              <ol className="lesson-example-list" role="list">
+                {lesson.readingWords.map((w, i) => (
+                  <li key={w.word} className="lesson-example lesson-reading-word">
+                    <span
+                      className="lesson-char-cells lesson-example-braille lesson-reading-cells"
+                      role="img"
+                      aria-label={`Word ${i + 1} in braille: ${describeCells(w.cells)}`}
+                    >
+                      {w.cells.map((cell, j) => (
+                        <BrailleCell key={j} cell={cell} className="lesson-char-cell" dotClassName="lesson-char-dot" />
+                      ))}
+                    </span>
+                    <details className="lesson-reading-check">
+                      <summary>Show word {i + 1}</summary>
+                      <span className="lesson-reading-answer">
+                        <span className="lesson-example-print">{w.word}</span>{' '}
+                        <span className="lesson-example-note">({w.pieces.map((p) => p.print).join(' + ')})</span>
+                      </span>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </section>
 

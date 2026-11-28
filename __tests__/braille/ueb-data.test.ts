@@ -13,6 +13,7 @@ import {
   ALPHABET,
   ALPHABETIC_WORDSIGNS,
   CONTRACTIONS,
+  FINAL_LETTER_GROUPSIGNS,
   DIGIT_CELLS,
   DIGIT_LETTER,
   INDICATORS,
@@ -274,6 +275,24 @@ describe('ICEB Rules of Unified English Braille (2024): contraction tables (sect
       expect(e?.braille).toBe(cellsToUnicode(c.cells));
     },
   );
+});
+
+describe('ICEB 10.8: final-letter groupsigns', () => {
+  const table = entries.filter((x) => x.section === '10.8');
+  test('all twelve, and nothing else, are in the 10.8 table', () => {
+    expect(table).toHaveLength(12);
+    expect(FINAL_LETTER_GROUPSIGNS.map((c) => c.text).sort()).toEqual(
+      table.map((e) => e.text.replace(/ \(see .*\)$/, '')).sort(),
+    );
+  });
+  test.each(FINAL_LETTER_GROUPSIGNS.map((c) => [c.text, c] as const))('%s matches table 10.8', (_t, c) => {
+    const e = table.find((x) => x.text.replace(/ \(see .*\)$/, '') === c.text);
+    expect(e?.braille).toBe(cellsToUnicode(c.cells));
+    expect(c.cells).toHaveLength(2);
+  });
+  test('kept out of CONTRACTIONS, which the games read as one-cell signs', () => {
+    for (const c of CONTRACTIONS) expect(c.cells).toHaveLength(1);
+  });
 });
 
 describe('UEB only: no EBAE or Nemeth patterns (trap 1)', () => {

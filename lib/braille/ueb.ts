@@ -400,7 +400,8 @@ export type ContractionKind =
   | 'strong-contraction'
   | 'strong-groupsign'
   | 'lower-wordsign'
-  | 'lower-groupsign';
+  | 'lower-groupsign'
+  | 'final-groupsign';
 
 export interface Contraction {
   /** The print letters it stands for, e.g. "the", "ch". */
@@ -509,6 +510,38 @@ export const CONTRACTIONS: readonly Contraction[] = [
   contraction('in', [3, 5], 'lower-groupsign', '10.6.8', 'Used anywhere in a word.'),
 ];
 
+/**
+ * ICEB 10.8: the twelve final-letter groupsigns, two cells each (dots 4-6 or 5-6, then the last
+ * letter of the group). Kept out of CONTRACTIONS on purpose: the games, the Explorer and the admin
+ * tools read CONTRACTIONS as one-cell signs. Taught in the final-groupsigns lesson.
+ */
+const FINAL_USAGE = 'Only in the middle or at the end of a word, never at the beginning.';
+const DOTS_46: Cell = [4, 6];
+const DOTS_56: Cell = [5, 6];
+function finalGroupsign(text: string, first: Cell, lastLetter: string): Contraction {
+  return { text, cells: [first, LETTER_CELLS[lastLetter]], kind: 'final-groupsign', rule: '10.8', usage: FINAL_USAGE };
+}
+export const FINAL_LETTER_GROUPSIGNS: readonly Contraction[] = [
+  finalGroupsign('ound', DOTS_46, 'd'),
+  finalGroupsign('ance', DOTS_46, 'e'),
+  finalGroupsign('sion', DOTS_46, 'n'),
+  finalGroupsign('less', DOTS_46, 's'),
+  finalGroupsign('ount', DOTS_46, 't'),
+  finalGroupsign('ence', DOTS_56, 'e'),
+  finalGroupsign('ong', DOTS_56, 'g'),
+  finalGroupsign('ful', DOTS_56, 'l'),
+  finalGroupsign('tion', DOTS_56, 'n'),
+  finalGroupsign('ness', DOTS_56, 's'),
+  finalGroupsign('ment', DOTS_56, 't'),
+  finalGroupsign('ity', DOTS_56, 'y'),
+];
+
+export function getFinalGroupsign(text: string): Contraction {
+  const found = FINAL_LETTER_GROUPSIGNS.find((c) => c.text === text);
+  if (!found) throw new Error(`ueb: unknown final-letter groupsign "${text}"`);
+  return found;
+}
+
 export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> = {
   'alphabetic-wordsign': 'Alphabetic wordsign',
   'strong-wordsign': 'Strong wordsign',
@@ -516,6 +549,7 @@ export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> 
   'strong-groupsign': 'Strong groupsign',
   'lower-wordsign': 'Lower wordsign',
   'lower-groupsign': 'Lower groupsign',
+  'final-groupsign': 'Final-letter groupsign',
 };
 
 /** Find a contraction by its print text, optionally restricted to one kind. */

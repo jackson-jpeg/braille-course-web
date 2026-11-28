@@ -116,6 +116,17 @@ for (const width of [1280, 390]) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
   await analyze(page, width, '/games (after 3 rounds)');
+
+  // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:
+  // measure with every answer shown too.
+  const reading = '/learn/final-groupsigns';
+  await page.goto(base + reading, { waitUntil: 'load' });
+  await page.locator('.lesson-reading-check').first().waitFor();
+  await page.evaluate(() => document.querySelectorAll('.lesson-reading-check').forEach((d) => (d.open = true)));
+  await finishAnimations(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  await analyze(page, width, `${reading} (words shown)`);
   await context.close();
 }
 

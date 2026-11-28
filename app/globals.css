@@ -18782,6 +18782,20 @@ details.faq-item.reveal:nth-child(6) {
   width: 14px;
   height: 14px;
 }
+.lesson-reading .lesson-reading-cells {
+  justify-content: flex-start;
+}
+.lesson-reading-check summary {
+  min-height: 24px;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.lesson-reading-answer {
+  display: block;
+  margin-top: 4px;
+}
 .lesson-example-note {
   font-size: 0.85rem;
   color: var(--text-secondary);

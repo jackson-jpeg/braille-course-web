@@ -17,6 +17,7 @@ import {
 } from '@/lib/course-curriculum';
 import {
   CONTRACTIONS,
+  FINAL_LETTER_GROUPSIGNS,
   INDICATORS,
   LETTER_CELLS,
   PUNCTUATION,
@@ -116,7 +117,9 @@ describe('every taught cell comes from the canonical data', () => {
           break;
         }
         case 'contraction': {
-          const found = CONTRACTIONS.find((x) => x.text === c.print && x.kind === c.contractionKind);
+          const found = [...CONTRACTIONS, ...FINAL_LETTER_GROUPSIGNS].find(
+            (x) => x.text === c.print && x.kind === c.contractionKind,
+          );
           expect(found).toBeDefined();
           expect(c.cells).toEqual(found!.cells);
           break;

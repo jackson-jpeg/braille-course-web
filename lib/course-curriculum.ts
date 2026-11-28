@@ -22,10 +22,12 @@ import {
   LETTER_CELLS,
   PUNCTUATION,
   getContraction,
+  getFinalGroupsign,
+  FINAL_LETTER_GROUPSIGNS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
-import { contractedWord } from './braille/contracted';
-import { describeCells, renderProse } from './braille/prose';
+import { type ContractedWord, contractedWord } from './braille/contracted';
+import { describeCell, describeCells, renderProse } from './braille/prose';
 import type { InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
 
@@ -62,6 +64,8 @@ export interface Lesson {
   chars: CharItem[];
   /** Worked examples in uncontracted UEB (print → braille, cell by cell). */
   examples?: LessonExample[];
+  /** Contracted words to read, each shown in braille with its print hidden until asked for. */
+  readingWords?: ContractedWord[];
   practiceGameId?: GameId;
   practiceGameLabel?: string;
   /** Props for the practice game, e.g. a fixed level. */
@@ -139,6 +143,50 @@ export const BATH = contractedWord('bath', ['b', 'a', 'th']);
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
 const LOWER_WORDSIGNS = CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign').map((c) => c.text);
+
+/** A final-letter groupsign as a lesson item: two cells, named cell by cell. */
+function finalGroupsignItem(text: string): CharItem {
+  const c = getFinalGroupsign(text);
+  return {
+    print: c.text,
+    cells: [...c.cells],
+    cellNames: c.cells.map((_, i) => `${c.text} groupsign, cell ${i + 1}`),
+    note: c.usage,
+    source: 'contraction',
+    contractionKind: c.kind,
+  };
+}
+
+/** A word that ends in a final-letter groupsign: plain letters, then the groupsign. */
+function endingWord(word: string, ending: string): ContractedWord {
+  if (!word.endsWith(ending)) throw new Error(`course-curriculum: "${word}" does not end in "${ending}"`);
+  return contractedWord(word, [...word.slice(0, -ending.length).split(''), `${ending}/final-groupsign`]);
+}
+
+/** The reading words for the final-letter groupsigns lesson: one per groupsign, checked against liblouis g2. */
+export const ENDING_WORDS: readonly ContractedWord[] = [
+  endingWord('sound', 'ound'),
+  endingWord('dance', 'ance'),
+  endingWord('mission', 'sion'),
+  endingWord('helpless', 'less'),
+  endingWord('count', 'ount'),
+  endingWord('fence', 'ence'),
+  endingWord('song', 'ong'),
+  endingWord('helpful', 'ful'),
+  endingWord('nation', 'tion'),
+  endingWord('sadness', 'ness'),
+  endingWord('moment', 'ment'),
+  endingWord('city', 'ity'),
+];
+
+/** "“ound”, “ance”, …" for the groupsigns whose first cell is this one. */
+function endingList(first: Cell): string {
+  const group = FINAL_LETTER_GROUPSIGNS.filter((c) => describeCell(c.cells[0]) === describeCell(first));
+  return group.map((c) => `“${c.text}”`).join(', ');
+}
+/** The two first cells the final-letter groupsigns use (the ound family and the ence family). */
+const FINAL_FIRST_CELLS: Cell[] = [getFinalGroupsign('ound').cells[0], getFinalGroupsign('ence').cells[0]];
+const OUND = getFinalGroupsign('ound');
 
 /* ── The curriculum ────────────────────────────────────────────────────────── */
 
@@ -557,7 +605,21 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
-        tip: 'You now know the most common one-cell contractions. Contracted braille also has initial-letter contractions, final-letter groupsigns and shortforms, which a full braille course covers next.',
+        tip: 'You now know the most common one-cell contractions. Next come the two-cell signs for common word endings.',
+      },
+      {
+        slug: 'final-groupsigns',
+        title: 'Final-Letter Groupsigns',
+        moduleId: 'grade2',
+        summary: 'Two-cell signs for common word endings, like “ound,” “tion” and “ness.”',
+        intro: [
+          `Final-letter groupsigns are two-cell contractions for common word endings. The first cell is ${describeCell(FINAL_FIRST_CELLS[0])} or ${describeCell(FINAL_FIRST_CELLS[1])}, and the second is the last letter of the group. So “ound” is ${describeCell(OUND.cells[0])}, then the letter d.`,
+          `There are ${FINAL_LETTER_GROUPSIGNS.length} of these endings. Starting with ${describeCell(FINAL_FIRST_CELLS[0])}: ${endingList(FINAL_FIRST_CELLS[0])}. Starting with ${describeCell(FINAL_FIRST_CELLS[1])}: ${endingList(FINAL_FIRST_CELLS[1])}.`,
+          `They are used only in the middle or at the end of a word, never at the beginning. Write six of them below, then read ${ENDING_WORDS.length} words that end with one.`,
+        ],
+        chars: ['ound', 'ance', 'less', 'tion', 'ness', 'ment'].map(finalGroupsignItem),
+        readingWords: [...ENDING_WORDS],
+        tip: 'When the last two cells of a word start with one of these two shapes, read them together as an ending.',
       },
     ],
   },
@@ -647,5 +709,8 @@ export function brailleInventory(): InventoryItem[] {
   }
   // Words the lessons spell out in contracted braille.
   items.push({ where: 'lesson:strong-groupsigns', print: 'bath', table: 'g2', cells: BATH.cells });
+  for (const lesson of ALL_LESSONS)
+    for (const w of lesson.readingWords ?? [])
+      items.push({ where: `lesson:${lesson.slug}`, print: w.word, table: 'g2', cells: w.cells });
   return items;
 }
