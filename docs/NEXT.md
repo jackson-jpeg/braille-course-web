@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [x] Practice for lessons 17 and 18 LIVE 2026-11-28 08:56Z (`1a584b6`): Contraction Sprint focus sets (Lower wordsigns, Word endings), in the lessons and on /games.
 - [x] New lesson Final-Letter Groupsigns (ICEB 10.8), lesson 18 of 19, live 2026-11-28 (`d808c45`). Next candidates for more lessons: initial-letter contractions (ICEB 10.7, 33 words, in the rulebook fixture) and shortforms; propose before starting.
 - [x] Next five 5/5 DROPPED 2026-11-27 (lead, Inbox 7f995b57): Meet the Six stays in the iOS app; web learners keep being pointed to the app.
 - [x] Fonts self-hosted with next/font/local, live 2026-11-27 08:18Z (`18acb6c`); builds no longer fetch from Google.
