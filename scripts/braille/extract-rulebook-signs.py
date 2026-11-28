@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Extract the symbol tables and section headings from the ICEB "Rules of Unified English Braille"
+Extract the symbol tables, the 10.9 shortforms table and the section headings from the ICEB "Rules of Unified English Braille"
 (Third Edition 2024) into __tests__/fixtures/iceb-rulebook-signs.json.
 
 The PDF is downloaded from iceb.org and its SHA-256 is checked, so the fixture is reproducible.
@@ -23,6 +23,10 @@ RULE_RE = re.compile(r"^(\d+\.\d+\.\d+)\s")
 TABLE_RE = re.compile(rf"^\s+([{BR}]+(?: to [{BR}]+)?)\s{{2,}}(\S.*?)\s*$")
 # Section 4 lists two columns per line: "⠁ letter a     ⠠⠁ capital letter A"
 TWO_COL_RE = re.compile(rf"^\s+([{BR}]+)\s+(letter \w)\s+([{BR}]+)\s+(capital letter \w)\s*$")
+# Section 10.9 lists the shortforms two per line, braille then word, one space apart:
+# "⠁⠃ about (see 10.9.2)      ⠁⠃⠧ above (see 10.9.2)"
+SHORTFORM_ROW_RE = re.compile(rf"^\s+[{BR}]+ [a-z]")
+SHORTFORM_RE = re.compile(rf"([{BR}]+) ([a-z]+)(?: \(see (\d+(?:\.\d+)*)\))?")
 
 
 def load_pdf(path):
@@ -64,6 +68,13 @@ def main():
             in_table = False
             continue
         if not in_table or section is None:
+            continue
+        if section == "10.9" and SHORTFORM_ROW_RE.match(line):
+            for braille, word, see in SHORTFORM_RE.findall(line):
+                entry = {"section": section, "braille": braille, "text": word}
+                if see:
+                    entry["see"] = see
+                entries.append(entry)
             continue
         m = TWO_COL_RE.match(line)
         if m:

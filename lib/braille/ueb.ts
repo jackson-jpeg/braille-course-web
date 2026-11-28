@@ -402,7 +402,8 @@ export type ContractionKind =
   | 'lower-wordsign'
   | 'lower-groupsign'
   | 'final-groupsign'
-  | 'initial-letter';
+  | 'initial-letter'
+  | 'shortform';
 
 export interface Contraction {
   /** The print letters it stands for, e.g. "the", "ch". */
@@ -606,6 +607,121 @@ export function getInitialLetter(text: string): Contraction {
   return found;
 }
 
+/**
+ * ICEB 10.9: the 75 shortforms, each spelled with letter cells and one-cell contractions (st, er,
+ * ch, th, the, sh, ou, the groupsigns be and con) and, in oneself, the 10.7 sign for "one".
+ * Pieces are written as print, so "f st" is the letter f then the "st" cell. Taught in the
+ * shortforms lesson; kept out of CONTRACTIONS like the 10.7 and 10.8 signs.
+ */
+const SHORTFORM_ANYWHERE = ['braille', 'great'];
+const SHORTFORM_NOT_BEFORE_VOWEL = ['children'];
+const SHORTFORM_AT_START = ['blind', 'first', 'friend', 'good', 'letter', 'little', 'quick'];
+function shortformUsage(text: string): string {
+  if (SHORTFORM_ANYWHERE.includes(text)) return 'Used as a whole word, and anywhere inside a longer word.';
+  if (SHORTFORM_NOT_BEFORE_VOWEL.includes(text))
+    return 'Used as a whole word, and inside a longer word when no vowel or y comes after it.';
+  if (SHORTFORM_AT_START.includes(text))
+    return 'Used as a whole word, and at the start of a longer word when no vowel or y comes after it, like friends.';
+  return 'Used as a whole word, and only in the longer words on the ICEB Shortforms List.';
+}
+function shortform(text: string, pieces: string): Contraction {
+  const cells = pieces.split(' ').flatMap((p): readonly Cell[] => {
+    if (p.length === 1) {
+      const cell = LETTER_CELLS[p];
+      if (!cell) throw new Error(`ueb: no letter "${p}"`);
+      return [cell];
+    }
+    if (p === 'one') return getInitialLetter('one').cells;
+    const c = CONTRACTIONS.find((x) => x.text === p && x.cells.length === 1);
+    if (!c) throw new Error(`ueb: no one-cell contraction "${p}"`);
+    return c.cells;
+  });
+  return { text, cells, kind: 'shortform', rule: '10.9', usage: shortformUsage(text) };
+}
+export const SHORTFORMS: readonly Contraction[] = [
+  shortform('about', 'a b'),
+  shortform('above', 'a b v'),
+  shortform('according', 'a c'),
+  shortform('across', 'a c r'),
+  shortform('after', 'a f'),
+  shortform('afternoon', 'a f n'),
+  shortform('afterward', 'a f w'),
+  shortform('again', 'a g'),
+  shortform('against', 'a g st'),
+  shortform('also', 'a l'),
+  shortform('almost', 'a l m'),
+  shortform('already', 'a l r'),
+  shortform('altogether', 'a l t'),
+  shortform('although', 'a l th'),
+  shortform('always', 'a l w'),
+  shortform('blind', 'b l'),
+  shortform('braille', 'b r l'),
+  shortform('could', 'c d'),
+  shortform('declare', 'd c l'),
+  shortform('declaring', 'd c l g'),
+  shortform('deceive', 'd c v'),
+  shortform('deceiving', 'd c v g'),
+  shortform('either', 'e i'),
+  shortform('friend', 'f r'),
+  shortform('first', 'f st'),
+  shortform('good', 'g d'),
+  shortform('great', 'g r t'),
+  shortform('him', 'h m'),
+  shortform('himself', 'h m f'),
+  shortform('herself', 'h er f'),
+  shortform('immediate', 'i m m'),
+  shortform('little', 'l l'),
+  shortform('letter', 'l r'),
+  shortform('myself', 'm y f'),
+  shortform('much', 'm ch'),
+  shortform('must', 'm st'),
+  shortform('necessary', 'n e c'),
+  shortform('neither', 'n e i'),
+  shortform('paid', 'p d'),
+  shortform('perceive', 'p er c v'),
+  shortform('perceiving', 'p er c v g'),
+  shortform('perhaps', 'p er h'),
+  shortform('quick', 'q k'),
+  shortform('receive', 'r c v'),
+  shortform('receiving', 'r c v g'),
+  shortform('rejoice', 'r j c'),
+  shortform('rejoicing', 'r j c g'),
+  shortform('said', 's d'),
+  shortform('such', 's ch'),
+  shortform('today', 't d'),
+  shortform('together', 't g r'),
+  shortform('tomorrow', 't m'),
+  shortform('tonight', 't n'),
+  shortform('itself', 'x f'),
+  shortform('its', 'x s'),
+  shortform('your', 'y r'),
+  shortform('yourself', 'y r f'),
+  shortform('yourselves', 'y r v s'),
+  shortform('themselves', 'the m v s'),
+  shortform('children', 'ch n'),
+  shortform('should', 'sh d'),
+  shortform('thyself', 'th y f'),
+  shortform('ourselves', 'ou r v s'),
+  shortform('would', 'w d'),
+  shortform('because', 'be c'),
+  shortform('before', 'be f'),
+  shortform('behind', 'be h'),
+  shortform('below', 'be l'),
+  shortform('beneath', 'be n'),
+  shortform('beside', 'be s'),
+  shortform('between', 'be t'),
+  shortform('beyond', 'be y'),
+  shortform('conceive', 'con c v'),
+  shortform('conceiving', 'con c v g'),
+  shortform('oneself', 'one f'),
+];
+
+export function getShortform(text: string): Contraction {
+  const found = SHORTFORMS.find((c) => c.text === text);
+  if (!found) throw new Error(`ueb: unknown shortform "${text}"`);
+  return found;
+}
+
 export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> = {
   'alphabetic-wordsign': 'Alphabetic wordsign',
   'strong-wordsign': 'Strong wordsign',
@@ -615,6 +731,7 @@ export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> 
   'lower-groupsign': 'Lower groupsign',
   'final-groupsign': 'Final-letter groupsign',
   'initial-letter': 'Initial-letter contraction',
+  shortform: 'Shortform',
 };
 
 /** Find a contraction by its print text, optionally restricted to one kind. */

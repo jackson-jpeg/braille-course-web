@@ -16,6 +16,7 @@ import {
   getContraction,
   getFinalGroupsign,
   getInitialLetter,
+  getShortform,
 } from './ueb';
 
 export interface ContractedPiece {
@@ -34,7 +35,9 @@ export function piece(spec: string): ContractedPiece {
       ? getFinalGroupsign(text)
       : kind === 'initial-letter'
         ? getInitialLetter(text)
-        : getContraction(text, kind);
+        : kind === 'shortform'
+          ? getShortform(text)
+          : getContraction(text, kind);
   return { print: c.text, cells: c.cells, contraction: c };
 }
 

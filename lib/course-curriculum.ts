@@ -26,6 +26,8 @@ import {
   getInitialLetter,
   FINAL_LETTER_GROUPSIGNS,
   INITIAL_LETTER_CONTRACTIONS,
+  getShortform,
+  SHORTFORMS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedWord } from './braille/contracted';
@@ -222,6 +224,38 @@ export const INITIAL_LETTER_WORDS: readonly ContractedWord[] = [
   contractedWord('words', ['word/initial-letter', 's']),
   contractedWord('cannot', ['cannot/initial-letter']),
   contractedWord('world', ['world/initial-letter']),
+];
+
+/** A shortform as a lesson item: two to five cells, named cell by cell. */
+function shortformItem(text: string): CharItem {
+  const c = getShortform(text);
+  return {
+    print: c.text,
+    cells: [...c.cells],
+    cellNames: c.cells.map((_, i) => `${c.text} shortform, cell ${i + 1}`),
+    note: c.usage,
+    source: 'contraction',
+    contractionKind: c.kind,
+  };
+}
+
+/**
+ * The reading words for the shortforms lesson, checked against liblouis g2: shortforms standing
+ * alone, then longer words that rule 10.9.3 allows (friends, quickly, letters, goodness).
+ */
+export const SHORTFORM_WORDS: readonly ContractedWord[] = [
+  contractedWord('about', ['about/shortform']),
+  contractedWord('could', ['could/shortform']),
+  contractedWord('said', ['said/shortform']),
+  contractedWord('would', ['would/shortform']),
+  contractedWord('children', ['children/shortform']),
+  contractedWord('tomorrow', ['tomorrow/shortform']),
+  contractedWord('because', ['because/shortform']),
+  contractedWord('braille', ['braille/shortform']),
+  contractedWord('friends', ['friend/shortform', 's']),
+  contractedWord('quickly', ['quick/shortform', 'l', 'y']),
+  contractedWord('letters', ['letter/shortform', 's']),
+  contractedWord('goodness', ['good/shortform', 'ness/final-groupsign']),
 ];
 
 /** The three first cells, each with the words it starts ("“day”, “ever”, …"). */
@@ -689,7 +723,27 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'initial-letter' },
-        tip: 'Learn them in their three groups: the first cell tells you the group, and the second gives the word’s first letter or sound.',
+        tip: 'Learn them in their three groups: the first cell tells you the group, and the second gives the word’s first letter or sound. Next come shortforms, short spellings of common words.',
+      },
+      {
+        slug: 'shortforms',
+        title: 'Shortforms',
+        moduleId: 'grade2',
+        summary: 'Short spellings of common words, like “about,” “could” and “tomorrow.”',
+        intro: [
+          'Shortforms are short spellings of common words. Most keep a few letters of the word: “about” is the letters a and b, “could” is c and d, and “tomorrow” is t and m.',
+          'Some use a contraction you already know: “first” is the letter f and the cell for “st,” “children” is the cell for “ch” and the letter n, and “because” starts with the cell for “be.”',
+          `There are ${SHORTFORMS.length} of them: ${SHORTFORMS.map((c) => `“${c.text}”`).join(', ')}.`,
+          'Use a shortform when its word stands alone. Ten also go inside longer words: “braille” and “great” anywhere, “children” when no vowel or y comes after it, and “blind,” “first,” “friend,” “good,” “letter,” “little” and “quick” at the start of a word when no vowel or y comes after, like “friends” and “quickly.” The others go only in the longer words on the ICEB Shortforms List.',
+          `Write six below, then read ${SHORTFORM_WORDS.length} words that use them.`,
+        ],
+        chars: ['about', 'could', 'said', 'little', 'children', 'braille'].map(shortformItem),
+        readingWords: [...SHORTFORM_WORDS],
+        readingIntro: 'Each word is in contracted braille and uses one shortform. Read it, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'shortforms' },
+        tip: 'Most shortforms start with the word’s first letter. Say the word aloud and listen for the letters that stay.',
       },
     ],
   },

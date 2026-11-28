@@ -22,10 +22,11 @@ import {
   CONTRACTIONS,
   FINAL_LETTER_GROUPSIGNS,
   INITIAL_LETTER_CONTRACTIONS,
+  SHORTFORMS,
   cellKey,
   cellsKey,
 } from '@/lib/braille/ueb';
-import { ENDING_WORDS, INITIAL_LETTER_WORDS } from '@/lib/course-curriculum';
+import { ENDING_WORDS, INITIAL_LETTER_WORDS, SHORTFORM_WORDS } from '@/lib/course-curriculum';
 import { contractionsWithCells } from '@/lib/braille/shared';
 import { describeCell, describeCells } from '@/lib/braille/prose';
 import type { ContractedWord } from '@/lib/braille/contracted';
@@ -238,14 +239,20 @@ export function nextQuestion(
   return pickFrom(KIND_WEIGHTS[difficulty], specsByKind(difficulty), recentIds, random);
 }
 
-/* ── Focus sets: one family at a time, for the lesson practice (lessons 16 to 18) ── */
+/* ── Focus sets: one family at a time, for the lesson practice (lessons 16 to 19) ── */
 
-export type SprintFocus = 'lower-wordsigns' | 'final-groupsigns' | 'initial-letter';
-export const SPRINT_FOCUSES: readonly SprintFocus[] = ['lower-wordsigns', 'final-groupsigns', 'initial-letter'];
+export type SprintFocus = 'lower-wordsigns' | 'final-groupsigns' | 'initial-letter' | 'shortforms';
+export const SPRINT_FOCUSES: readonly SprintFocus[] = [
+  'lower-wordsigns',
+  'final-groupsigns',
+  'initial-letter',
+  'shortforms',
+];
 export const FOCUS_LABELS: Readonly<Record<SprintFocus, string>> = {
   'lower-wordsigns': 'Lower wordsigns',
   'final-groupsigns': 'Word endings',
   'initial-letter': 'Two-cell words',
+  shortforms: 'Shortforms',
 };
 export const FOCUS_TIME_LIMIT = 60;
 
@@ -257,23 +264,31 @@ export const FOCUS_TIME_LIMIT = 60;
 export function focusPool(focus: SprintFocus): Contraction[] {
   if (focus === 'final-groupsigns') return [...FINAL_LETTER_GROUPSIGNS];
   if (focus === 'initial-letter') return [...INITIAL_LETTER_CONTRACTIONS];
+  if (focus === 'shortforms') return [...SHORTFORMS];
   return CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign');
 }
 
 /** The sign of this focus set that a word uses, when it uses exactly one (else null). */
 function focusSignIn(focus: SprintFocus, w: ContractedWord): Contraction | null {
-  const kind = focus === 'final-groupsigns' ? 'final-groupsign' : 'initial-letter';
+  const kind =
+    focus === 'final-groupsigns' ? 'final-groupsign' : focus === 'shortforms' ? 'shortform' : 'initial-letter';
   const signs = w.pieces.flatMap((p) => (p.contraction?.kind === kind ? [p.contraction] : []));
   return signs.length === 1 ? signs[0] : null;
 }
 
 /**
  * Words for "which ending (or sign) does this word use?", each checked against liblouis g2 in the
- * course inventory. Initial-letter words that use two signs (someone) are read in the lesson only.
+ * course inventory. Initial-letter words that use two signs (someone) are read in the lesson only,
+ * and so are shortforms standing alone (asking which shortform "about" uses gives the answer away).
  */
 export function focusWords(focus: SprintFocus): ContractedWord[] {
   if (focus === 'final-groupsigns') return [...ENDING_WORDS];
   if (focus === 'initial-letter') return INITIAL_LETTER_WORDS.filter((w) => focusSignIn(focus, w));
+  if (focus === 'shortforms')
+    return SHORTFORM_WORDS.filter((w) => {
+      const sign = focusSignIn(focus, w);
+      return sign !== null && sign.text !== w.word;
+    });
   return [];
 }
 
@@ -333,6 +348,11 @@ const FOCUS_WEIGHTS: Readonly<Record<SprintFocus, readonly [SprintQuestionKind, 
     ['recall', 0.4],
     ['application', 0.2],
   ],
+  shortforms: [
+    ['recognition', 0.4],
+    ['recall', 0.4],
+    ['application', 0.2],
+  ],
 };
 
 const focusCache = new Map<SprintFocus, Record<SprintQuestionKind, SprintSpec[]>>();
@@ -358,6 +378,7 @@ export function brailleInventory(): InventoryItem[] {
     ...contractionWords,
     ...focusWords('final-groupsigns'),
     ...focusWords('initial-letter'),
+    ...focusWords('shortforms'),
   ].map((w) => ({
     where: 'game:contraction-sprint',
     print: w.word,

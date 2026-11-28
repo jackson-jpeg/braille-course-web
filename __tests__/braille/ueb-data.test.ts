@@ -15,6 +15,7 @@ import {
   CONTRACTIONS,
   FINAL_LETTER_GROUPSIGNS,
   INITIAL_LETTER_CONTRACTIONS,
+  SHORTFORMS,
   DIGIT_CELLS,
   DIGIT_LETTER,
   INDICATORS,
@@ -312,6 +313,31 @@ describe('ICEB 10.7: initial-letter contractions', () => {
   });
   test('no two share cells', () => {
     expect(new Set(INITIAL_LETTER_CONTRACTIONS.map((c) => cellsToUnicode(c.cells))).size).toBe(33);
+  });
+});
+
+describe('ICEB 10.9: shortforms', () => {
+  const table = entries.filter((x) => x.section === '10.9');
+  test('all seventy-five, and nothing else, are in the 10.9 table', () => {
+    expect(table).toHaveLength(75);
+    expect(SHORTFORMS.map((c) => c.text).sort()).toEqual(table.map((e) => e.text).sort());
+  });
+  test.each(SHORTFORMS.map((c) => [c.text, c] as const))('%s matches table 10.9', (_t, c) => {
+    const e = table.find((x) => x.text === c.text);
+    expect(e?.braille).toBe(cellsToUnicode(c.cells));
+    expect(c.kind).toBe('shortform');
+  });
+  test('no two share cells, and none is a 10.7 sign or a one-cell contraction', () => {
+    const keys = SHORTFORMS.map((c) => cellsToUnicode(c.cells));
+    expect(new Set(keys).size).toBe(75);
+    const others = [...INITIAL_LETTER_CONTRACTIONS, ...CONTRACTIONS].map((c) => cellsToUnicode(c.cells));
+    expect(keys.filter((k) => others.includes(k))).toEqual([]);
+  });
+  test('the ten of rule 10.9.3 say where they go inside longer words', () => {
+    const ten = ['braille', 'great', 'children', 'blind', 'first', 'friend', 'good', 'letter', 'little', 'quick'];
+    for (const c of SHORTFORMS) {
+      expect(c.usage.includes('ICEB Shortforms List')).toBe(!ten.includes(c.text));
+    }
   });
 });
 

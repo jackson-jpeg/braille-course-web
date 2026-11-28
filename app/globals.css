@@ -15878,6 +15878,28 @@ details.faq-item.reveal:nth-child(6) {
 .csprint-prompt .csprint-cells {
   gap: 16px;
 }
+/* Shortforms run to five cells: smaller prompt cells, and one choice per row on phones */
+.csprint-prompt .csprint-cells-long {
+  gap: 10px;
+}
+.csprint-cells-long .csprint-cell-large {
+  width: 44px;
+  height: 60px;
+  gap: 5px;
+}
+@media (max-width: 560px) {
+  .csprint-choices.csprint-choices-long {
+    grid-template-columns: 1fr;
+  }
+  .csprint-prompt .csprint-cells-long {
+    gap: 8px;
+  }
+  .csprint-cells-long .csprint-cell-large {
+    width: 36px;
+    height: 50px;
+    gap: 4px;
+  }
+}
 .csprint-focus {
   display: flex;
   flex-wrap: wrap;

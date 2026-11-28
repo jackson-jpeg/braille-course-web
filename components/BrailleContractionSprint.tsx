@@ -36,7 +36,7 @@ const KIND_LABELS: Record<SprintQuestionKind, string> = {
 
 const BEGINNER_RECOGNITION = 'Standing alone, this cell is the word…';
 
-/** Question wording for the focus sets (lesson practice for lessons 16 to 18). */
+/** Question wording for the focus sets (lesson practice for lessons 16 to 19). */
 const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>> = {
   'lower-wordsigns': {
     recognition: BEGINNER_RECOGNITION,
@@ -53,7 +53,15 @@ const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>>
     recall: 'Find the cells for this word',
     application: 'Which two-cell sign does this word use in contracted braille?',
   },
+  shortforms: {
+    recognition: 'What word does this shortform stand for?',
+    recall: 'Find the shortform for this word',
+    application: 'Which shortform does this word use in contracted braille?',
+  },
 };
+
+/** Signs this many cells long (shortforms like "perceiving") get smaller cells and, on phones, one column. */
+const LONG_SIGN = 4;
 
 const cellsOf = (x: { cell?: Cell; cells?: readonly Cell[] }): readonly Cell[] | null =>
   x.cells ?? (x.cell ? [x.cell] : null);
@@ -346,7 +354,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                 />
               ) : question.spec.prompt.kind === 'recognition' && promptCells ? (
                 <span
-                  className="csprint-cells"
+                  className={`csprint-cells${promptCells.length >= LONG_SIGN ? ' csprint-cells-long' : ''}`}
                   role="img"
                   aria-label={`Contraction cells, ${describeCells(promptCells)}`}
                 >
@@ -365,7 +373,11 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
             </div>
 
             {/* 2×2 choices */}
-            <div className="csprint-choices" role="group" aria-label="Answer choices">
+            <div
+              className={`csprint-choices${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= LONG_SIGN) ? ' csprint-choices-long' : ''}`}
+              role="group"
+              aria-label="Answer choices"
+            >
               {question.choices.map((choice, i) => (
                 <button
                   key={`${choice.key}-${i}`}

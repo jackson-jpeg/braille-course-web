@@ -19,6 +19,7 @@ import {
   CONTRACTIONS,
   FINAL_LETTER_GROUPSIGNS,
   INITIAL_LETTER_CONTRACTIONS,
+  SHORTFORMS,
   INDICATORS,
   LETTER_CELLS,
   PUNCTUATION,
@@ -118,9 +119,12 @@ describe('every taught cell comes from the canonical data', () => {
           break;
         }
         case 'contraction': {
-          const found = [...CONTRACTIONS, ...FINAL_LETTER_GROUPSIGNS, ...INITIAL_LETTER_CONTRACTIONS].find(
-            (x) => x.text === c.print && x.kind === c.contractionKind,
-          );
+          const found = [
+            ...CONTRACTIONS,
+            ...FINAL_LETTER_GROUPSIGNS,
+            ...INITIAL_LETTER_CONTRACTIONS,
+            ...SHORTFORMS,
+          ].find((x) => x.text === c.print && x.kind === c.contractionKind);
           expect(found).toBeDefined();
           expect(c.cells).toEqual(found!.cells);
           break;
