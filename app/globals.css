@@ -15869,6 +15869,34 @@ details.faq-item.reveal:nth-child(6) {
   background: rgba(27, 42, 74, 0.1);
 }
 
+/* Two-cell signs (final-letter groupsigns) and the "drill one set" picker */
+.csprint-cells {
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
+}
+.csprint-prompt .csprint-cells {
+  gap: 16px;
+}
+.csprint-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* While a set is chosen, the level pills read as unselected (the set is what will be asked). */
+.csprint-set-on .difficulty-selector .difficulty-pill.active {
+  background: none;
+  color: var(--text-secondary);
+  border-color: rgba(212, 168, 83, 0.2);
+}
+.csprint-focus-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
 /* 2×2 choice grid */
 .csprint-choices {
   display: grid;

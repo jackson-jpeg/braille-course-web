@@ -15,9 +15,18 @@
  *   - Application distractors never occur in the word's print at all (so "th" is never offered
  *     for OTHER, which uses "the").
  */
-import { type Cell, type Contraction, type ContractionKind, CONTRACTIONS, cellKey } from '@/lib/braille/ueb';
+import {
+  type Cell,
+  type Contraction,
+  type ContractionKind,
+  CONTRACTIONS,
+  FINAL_LETTER_GROUPSIGNS,
+  cellKey,
+  cellsKey,
+} from '@/lib/braille/ueb';
+import { ENDING_WORDS } from '@/lib/course-curriculum';
 import { contractionsWithCells } from '@/lib/braille/shared';
-import { describeCell } from '@/lib/braille/prose';
+import { describeCell, describeCells } from '@/lib/braille/prose';
 import type { ContractedWord } from '@/lib/braille/contracted';
 import type { InventoryItem } from '@/lib/braille/inventory';
 import { contractionWords, standaloneWords } from '@/lib/contraction-words';
@@ -52,12 +61,16 @@ export interface SprintChoice {
   label: string;
   /** Recall choices show a cell. */
   cell?: Cell;
+  /** Focus sets: recall choices show these cells (one, or two for a final-letter groupsign). */
+  cells?: readonly Cell[];
 }
 
 export interface SprintPrompt {
   kind: SprintQuestionKind;
   /** Recognition: the cell shown. */
   cell?: Cell;
+  /** Focus sets, recognition: the cells shown (one, or two for a final-letter groupsign). */
+  cells?: readonly Cell[];
   /** Recall: the contraction named. Application: the word shown in print. */
   text?: string;
   /** Application: the word with its contracted pieces (revealed after answering). */
@@ -192,32 +205,136 @@ function specsByKind(difficulty: SprintDifficulty): Record<SprintQuestionKind, S
   return specs;
 }
 
-/** Pick a random question (avoiding recently asked spec ids) and its four choices. */
-export function nextQuestion(
-  difficulty: SprintDifficulty,
-  recentIds: readonly string[] = [],
-  random: () => number = Math.random,
+function pickFrom(
+  weights: readonly [SprintQuestionKind, number][],
+  byKind: Record<SprintQuestionKind, SprintSpec[]>,
+  recentIds: readonly string[],
+  random: () => number,
 ): SprintQuestion {
   const roll = random();
   let acc = 0;
-  let kind: SprintQuestionKind = 'recognition';
-  for (const [k, w] of KIND_WEIGHTS[difficulty]) {
+  let kind: SprintQuestionKind = weights[0][0];
+  for (const [k, w] of weights) {
     acc += w;
     if (roll < acc) {
       kind = k;
       break;
     }
   }
-  const specs = specsByKind(difficulty)[kind];
+  const specs = byKind[kind];
   const fresh = specs.filter((s) => !recentIds.includes(s.id));
   const spec = pickOne(fresh.length > 0 ? fresh : specs, random);
   const { choices, correctIndex } = buildChoices(spec, 4, random);
   return { spec, choices, correctIndex };
 }
 
+/** Pick a random question (avoiding recently asked spec ids) and its four choices. */
+export function nextQuestion(
+  difficulty: SprintDifficulty,
+  recentIds: readonly string[] = [],
+  random: () => number = Math.random,
+): SprintQuestion {
+  return pickFrom(KIND_WEIGHTS[difficulty], specsByKind(difficulty), recentIds, random);
+}
+
+/* ── Focus sets: one family at a time, for the lesson practice (lessons 17 and 18) ── */
+
+export type SprintFocus = 'lower-wordsigns' | 'final-groupsigns';
+export const SPRINT_FOCUSES: readonly SprintFocus[] = ['lower-wordsigns', 'final-groupsigns'];
+export const FOCUS_LABELS: Readonly<Record<SprintFocus, string>> = {
+  'lower-wordsigns': 'Lower wordsigns',
+  'final-groupsigns': 'Word endings',
+};
+export const FOCUS_TIME_LIMIT = 60;
+
+/**
+ * The signs a focus set drills. Each sign is answered by its own text, and within a set no two
+ * signs share cells or text, so a choice is never half right. Lower wordsigns are asked standing
+ * alone (where the cell IS that word); final-letter groupsigns are two cells each.
+ */
+export function focusPool(focus: SprintFocus): Contraction[] {
+  return focus === 'final-groupsigns'
+    ? [...FINAL_LETTER_GROUPSIGNS]
+    : CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign');
+}
+
+/** Words for "which ending does this word use?" (each checked against liblouis g2 in the course inventory). */
+export function focusWords(focus: SprintFocus): ContractedWord[] {
+  return focus === 'final-groupsigns' ? [...ENDING_WORDS] : [];
+}
+
+const textChoice = (c: Contraction): SprintChoice => ({ key: cellsKey(c.cells), label: c.text });
+const cellsChoice = (c: Contraction): SprintChoice => ({
+  key: cellsKey(c.cells),
+  label: describeCells(c.cells),
+  cells: c.cells,
+});
+
+export function focusSpecsByKind(focus: SprintFocus): Record<SprintQuestionKind, SprintSpec[]> {
+  const pool = focusPool(focus);
+  const others = (c: Contraction) => pool.filter((o) => o !== c);
+  const endings = pool.map((c) => c.text);
+  return {
+    recognition: pool.map((c) => ({
+      id: `contraction-sprint:${focus}:recognition:${c.text}`,
+      prompt: { kind: 'recognition', cells: c.cells },
+      answer: textChoice(c),
+      distractorPool: others(c).map(textChoice),
+    })),
+    recall: pool.map((c) => ({
+      id: `contraction-sprint:${focus}:recall:${c.text}`,
+      prompt: { kind: 'recall', text: c.text },
+      answer: cellsChoice(c),
+      distractorPool: others(c).map(cellsChoice),
+    })),
+    application: focusWords(focus).map((w) => {
+      const ending = w.pieces[w.pieces.length - 1].contraction!.text;
+      return {
+        id: `contraction-sprint:${focus}:application:${w.word}`,
+        prompt: { kind: 'application', text: w.word, word: w },
+        answer: { key: ending, label: ending },
+        distractorPool: endings.filter((t) => !w.word.includes(t)).map((t) => ({ key: t, label: t })),
+      };
+    }),
+  };
+}
+
+export function focusQuestionSpecs(focus: SprintFocus): SprintSpec[] {
+  const k = focusSpecsByKind(focus);
+  return [...k.recognition, ...k.recall, ...k.application];
+}
+
+const FOCUS_WEIGHTS: Readonly<Record<SprintFocus, readonly [SprintQuestionKind, number][]>> = {
+  'lower-wordsigns': [
+    ['recognition', 0.5],
+    ['recall', 0.5],
+  ],
+  'final-groupsigns': [
+    ['recognition', 0.35],
+    ['recall', 0.35],
+    ['application', 0.3],
+  ],
+};
+
+const focusCache = new Map<SprintFocus, Record<SprintQuestionKind, SprintSpec[]>>();
+
+/** A random question from one focus set. */
+export function nextFocusQuestion(
+  focus: SprintFocus,
+  recentIds: readonly string[] = [],
+  random: () => number = Math.random,
+): SprintQuestion {
+  let byKind = focusCache.get(focus);
+  if (!byKind) {
+    byKind = focusSpecsByKind(focus);
+    focusCache.set(focus, byKind);
+  }
+  return pickFrom(FOCUS_WEIGHTS[focus], byKind, recentIds, random);
+}
+
 /** Every piece of braille this game can show (checked against liblouis en-ueb-g2). */
 export function brailleInventory(): InventoryItem[] {
-  return [...standaloneWords, ...contractionWords].map((w) => ({
+  return [...standaloneWords, ...contractionWords, ...focusWords('final-groupsigns')].map((w) => ({
     where: 'game:contraction-sprint',
     print: w.word,
     table: 'g2' as const,

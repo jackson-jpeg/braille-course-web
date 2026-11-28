@@ -605,6 +605,7 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'lower-wordsigns' },
         tip: 'You now know the most common one-cell contractions. Next come the two-cell signs for common word endings.',
       },
       {
@@ -619,6 +620,9 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
         chars: ['ound', 'ance', 'less', 'tion', 'ness', 'ment'].map(finalGroupsignItem),
         readingWords: [...ENDING_WORDS],
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'final-groupsigns' },
         tip: 'When the last two cells of a word start with one of these two shapes, read them together as an ending.',
       },
     ],

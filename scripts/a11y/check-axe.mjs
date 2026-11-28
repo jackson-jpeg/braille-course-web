@@ -127,6 +127,26 @@ for (const width of [1280, 390]) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
   await analyze(page, width, `${reading} (words shown)`);
+
+  // Its practice (Contraction Sprint, word endings, added 2026-11-28) shows once the lesson is finished:
+  // measure a round in play, where two-cell signs are drawn in the prompt or the choices.
+  await page.evaluate(() => {
+    const key = 'brailleGames_progress';
+    const data = JSON.parse(localStorage.getItem(key));
+    data.course.completedLessons.push('final-groupsigns');
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.goto(base + reading, { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Start Sprint' }).click();
+  await page.locator('.csprint-choice').first().waitFor();
+  // Keep the game clear of the pinned nav, so nothing is "obscured" only by where the click scrolled.
+  await page.evaluate(() => {
+    const el = document.querySelector('.csprint-container');
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 80);
+  });
+  await page.waitForTimeout(200);
+  await finishAnimations(page);
+  await analyze(page, width, `${reading} (practice in play)`);
   await context.close();
 }
 

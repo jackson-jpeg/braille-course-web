@@ -4,12 +4,18 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import BrailleCell from '@/components/BrailleCell';
 import {
   type SprintDifficulty,
+  type SprintFocus,
   type SprintQuestion,
   type SprintQuestionKind,
+  FOCUS_LABELS,
+  FOCUS_TIME_LIMIT,
+  SPRINT_FOCUSES,
   TIME_LIMITS,
   isCorrect as isCorrectChoice,
+  nextFocusQuestion,
   nextQuestion as pickQuestion,
 } from '@/lib/games/contraction-sprint';
+import type { Cell } from '@/lib/braille/ueb';
 import { describeCells } from '@/lib/braille/prose';
 import { useGameProgress } from '@/hooks/useGameProgress';
 import DifficultySelector from '@/components/DifficultySelector';
@@ -30,10 +36,34 @@ const KIND_LABELS: Record<SprintQuestionKind, string> = {
 
 const BEGINNER_RECOGNITION = 'Standing alone, this cell is the word…';
 
+/** Question wording for the focus sets (lesson practice for lessons 17 and 18). */
+const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>> = {
+  'lower-wordsigns': {
+    recognition: BEGINNER_RECOGNITION,
+    recall: 'Find the cell for this word',
+    application: KIND_LABELS.application,
+  },
+  'final-groupsigns': {
+    recognition: 'What ending do these two cells stand for?',
+    recall: 'Find the cells for this ending',
+    application: 'Which ending does this word use in contracted braille?',
+  },
+};
+
+const cellsOf = (x: { cell?: Cell; cells?: readonly Cell[] }): readonly Cell[] | null =>
+  x.cells ?? (x.cell ? [x.cell] : null);
+
 /* ── Main Component ────────────────────────────────────── */
 
-export default function BrailleContractionSprint() {
+interface ContractionSprintProps {
+  /** Drill one family only (set by a lesson's practice section); hides the level picker. */
+  focus?: SprintFocus;
+}
+
+export default function BrailleContractionSprint({ focus: lessonFocus }: ContractionSprintProps = {}) {
   const { difficulty, setDifficulty, recordResult } = useGameProgress('contraction-sprint');
+  const [chosenFocus, setChosenFocus] = useState<SprintFocus | null>(null);
+  const focus = lessonFocus ?? chosenFocus;
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [timeLeft, setTimeLeft] = useState(60);
@@ -73,7 +103,7 @@ export default function BrailleContractionSprint() {
   }, []);
 
   const nextQuestion = useCallback(() => {
-    const q = pickQuestion(level, recentIdsRef.current);
+    const q = focus ? nextFocusQuestion(focus, recentIdsRef.current) : pickQuestion(level, recentIdsRef.current);
 
     // Track recent to prevent repeats
     recentIdsRef.current.push(q.spec.id);
@@ -83,14 +113,14 @@ export default function BrailleContractionSprint() {
     setFeedback(null);
     setSelectedIndex(null);
     setTimeFlash(null);
-  }, [level]);
+  }, [level, focus]);
 
   const startGame = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
 
-    const timeLimit = TIME_LIMITS[level];
+    const timeLimit = focus ? FOCUS_TIME_LIMIT : TIME_LIMITS[level];
     setPhase('playing');
     setScore(0);
     setStreak(0);
@@ -109,7 +139,7 @@ export default function BrailleContractionSprint() {
         return t - 1;
       });
     }, 1000);
-  }, [level, nextQuestion]);
+  }, [level, focus, nextQuestion]);
 
   // Cleanup timers
   useEffect(() => {
@@ -191,9 +221,11 @@ export default function BrailleContractionSprint() {
   }, [handleChoice]);
 
   // Timer bar percentage
-  const timeLimit = TIME_LIMITS[level];
+  const timeLimit = focus ? FOCUS_TIME_LIMIT : TIME_LIMITS[level];
   const timerPct = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
   const timerLow = timeLeft <= 10;
+
+  const promptCells = question ? cellsOf(question.spec.prompt) : null;
 
   function revealText(q: SprintQuestion): string {
     const answer = q.spec.answer;
@@ -214,11 +246,43 @@ export default function BrailleContractionSprint() {
 
   return (
     <div className="csprint-container" ref={containerRef}>
-      <div className="csprint-header">
+      <div className={`csprint-header${chosenFocus ? ' csprint-set-on' : ''}`}>
         <span className="section-label">Grade 2</span>
         <h2>Contraction Sprint</h2>
-        <p>Rapid-fire contraction quiz</p>
-        <DifficultySelector gameId="contraction-sprint" current={difficulty} onChange={setDifficulty} />
+        <p>
+          {lessonFocus ? `Rapid-fire quiz: ${FOCUS_LABELS[lessonFocus].toLowerCase()}` : 'Rapid-fire contraction quiz'}
+        </p>
+        {!lessonFocus && (
+          <>
+            <DifficultySelector
+              gameId="contraction-sprint"
+              current={difficulty}
+              onChange={(d) => {
+                setChosenFocus(null);
+                setDifficulty(d);
+              }}
+            />
+            {phase !== 'playing' && (
+              <div className="csprint-focus" role="group" aria-label="Or drill one set">
+                <span className="csprint-focus-label">Or drill one set:</span>
+                {SPRINT_FOCUSES.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={`difficulty-pill csprint-focus-btn${chosenFocus === f ? ' active' : ''}`}
+                    aria-pressed={chosenFocus === f}
+                    onClick={() => {
+                      setChosenFocus(chosenFocus === f ? null : f);
+                      setPhase('ready');
+                    }}
+                  >
+                    {FOCUS_LABELS[f]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       <div className="csprint-body">
@@ -262,17 +326,34 @@ export default function BrailleContractionSprint() {
             {/* Prompt */}
             <div className="csprint-prompt">
               <span className="csprint-question-label">
-                {question.spec.prompt.kind === 'recognition' && level === 'beginner'
-                  ? BEGINNER_RECOGNITION
-                  : KIND_LABELS[question.spec.prompt.kind]}
+                {focus
+                  ? FOCUS_KIND_LABELS[focus][question.spec.prompt.kind]
+                  : question.spec.prompt.kind === 'recognition' && level === 'beginner'
+                    ? BEGINNER_RECOGNITION
+                    : KIND_LABELS[question.spec.prompt.kind]}
               </span>
-              {question.spec.prompt.kind === 'recognition' && question.spec.prompt.cell ? (
+              {question.spec.prompt.kind === 'recognition' && promptCells?.length === 1 ? (
                 <BrailleCell
-                  cell={question.spec.prompt.cell}
+                  cell={promptCells[0]}
                   className="csprint-cell csprint-cell-large"
                   dotClassName="csprint-dot"
                   label="Contraction cell"
                 />
+              ) : question.spec.prompt.kind === 'recognition' && promptCells ? (
+                <span
+                  className="csprint-cells"
+                  role="img"
+                  aria-label={`Contraction cells, ${describeCells(promptCells)}`}
+                >
+                  {promptCells.map((c, j) => (
+                    <BrailleCell
+                      key={j}
+                      cell={c}
+                      className="csprint-cell csprint-cell-large"
+                      dotClassName="csprint-dot"
+                    />
+                  ))}
+                </span>
               ) : (
                 <span className="csprint-prompt-text">{question.spec.prompt.text}</span>
               )}
@@ -289,12 +370,17 @@ export default function BrailleContractionSprint() {
                   aria-label={`Choice ${i + 1}: ${choice.label}`}
                 >
                   <span className="csprint-choice-number">{i + 1}</span>
-                  {choice.cell ? (
-                    <BrailleCell
-                      cell={choice.cell}
-                      className="csprint-cell csprint-cell-small"
-                      dotClassName="csprint-dot"
-                    />
+                  {cellsOf(choice) ? (
+                    <span className="csprint-cells">
+                      {cellsOf(choice)!.map((c, j) => (
+                        <BrailleCell
+                          key={j}
+                          cell={c}
+                          className="csprint-cell csprint-cell-small"
+                          dotClassName="csprint-dot"
+                        />
+                      ))}
+                    </span>
                   ) : (
                     <span className="csprint-choice-label">{choice.label}</span>
                   )}
