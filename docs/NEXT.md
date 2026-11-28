@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [x] New lesson Final-Letter Groupsigns (ICEB 10.8), lesson 18 of 19, live 2026-11-28 (`d808c45`). Next candidates for more lessons: initial-letter contractions (ICEB 10.7, 33 words, in the rulebook fixture) and shortforms; propose before starting.
 - [x] Next five 5/5 DROPPED 2026-11-27 (lead, Inbox 7f995b57): Meet the Six stays in the iOS app; web learners keep being pointed to the app.
 - [x] Fonts self-hosted with next/font/local, live 2026-11-27 08:18Z (`18acb6c`); builds no longer fetch from Google.
 - [x] Next five 3/5 LIVE 2026-11-27: goal line under each lesson title ("To finish this lesson, write N characters in the braille writer. Go to the writer"). Compare completion of opened with docs/reviews/2026-11-18-learner-dropoff.md after 2026-12-25.
