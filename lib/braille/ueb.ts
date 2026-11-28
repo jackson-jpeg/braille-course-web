@@ -513,6 +513,14 @@ export const CONTRACTIONS: readonly Contraction[] = [
 ];
 
 /**
+ * ICEB 10.6.5: the five lower groupsigns used only between letters inside a word (ea, bb, cc, ff,
+ * gg). Taught in the middle-groupsigns lesson; the same cells are punctuation or wordsigns elsewhere.
+ */
+export const MIDDLE_GROUPSIGNS: readonly Contraction[] = CONTRACTIONS.filter(
+  (c) => c.kind === 'lower-groupsign' && c.rule === '10.6.5',
+);
+
+/**
  * ICEB 10.8: the twelve final-letter groupsigns, two cells each (dots 4-6 or 5-6, then the last
  * letter of the group). Kept out of CONTRACTIONS on purpose: the games, the Explorer and the admin
  * tools read CONTRACTIONS as one-cell signs. Taught in the final-groupsigns lesson.

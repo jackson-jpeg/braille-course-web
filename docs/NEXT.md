@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [x] New lesson Middle Groupsigns (ICEB 10.6.5 to 10.6.7: ea, bb, cc, ff, gg), lesson 16 of 22, after Lower Groupsigns, with its Contraction Sprint set "Inside-word signs". Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue (no contraction family is left untaught).
 - [x] New lesson Shortforms (ICEB 10.9, 75 words), lesson 19 of 21, with its Contraction Sprint set "Shortforms"; the rulebook fixture now carries the 10.9 table. Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Initial-Letter Contractions (ICEB 10.7, 33 two-cell words), lesson 18 of 20, with its Contraction Sprint set "Two-cell words", LIVE 2026-11-28 10:18Z (`1d52226`). Next gap: shortforms (ICEB 10.9); propose before starting.
 - [x] Practice for lessons 16 and 17 (earlier notes said 17 and 18; Lower Wordsigns is 16) LIVE 2026-11-28 08:56Z (`1a584b6`): Contraction Sprint focus sets (Lower wordsigns, Word endings), in the lessons and on /games.

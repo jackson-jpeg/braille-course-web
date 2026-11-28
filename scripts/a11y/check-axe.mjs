@@ -119,7 +119,7 @@ for (const width of [1280, 390]) {
 
   // Lessons with reading words and a two-cell practice set (Final-Letter Groupsigns and
   // Initial-Letter Contractions, added 2026-11-28).
-  for (const slug of ['final-groupsigns', 'initial-letter-contractions', 'shortforms']) {
+  for (const slug of ['middle-groupsigns', 'final-groupsigns', 'initial-letter-contractions', 'shortforms']) {
     const reading = `/learn/${slug}`;
     // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:
     // measure with every answer shown too.

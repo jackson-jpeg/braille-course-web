@@ -36,8 +36,13 @@ const KIND_LABELS: Record<SprintQuestionKind, string> = {
 
 const BEGINNER_RECOGNITION = 'Standing alone, this cell is the word…';
 
-/** Question wording for the focus sets (lesson practice for lessons 16 to 19). */
+/** Question wording for the focus sets (lesson practice for lessons 16 to 20). */
 const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>> = {
+  'middle-groupsigns': {
+    recognition: 'Between two letters, this cell stands for…',
+    recall: 'Find the cell for these letters inside a word',
+    application: 'Which inside-word sign does this word use in contracted braille?',
+  },
   'lower-wordsigns': {
     recognition: BEGINNER_RECOGNITION,
     recall: 'Find the cell for this word',

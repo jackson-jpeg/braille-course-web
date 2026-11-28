@@ -16,6 +16,7 @@ import {
   FINAL_LETTER_GROUPSIGNS,
   INITIAL_LETTER_CONTRACTIONS,
   SHORTFORMS,
+  MIDDLE_GROUPSIGNS,
   DIGIT_CELLS,
   DIGIT_LETTER,
   INDICATORS,
@@ -313,6 +314,18 @@ describe('ICEB 10.7: initial-letter contractions', () => {
   });
   test('no two share cells', () => {
     expect(new Set(INITIAL_LETTER_CONTRACTIONS.map((c) => cellsToUnicode(c.cells))).size).toBe(33);
+  });
+});
+
+describe('ICEB 10.6.5: the five lower groupsigns used only inside a word', () => {
+  test('MIDDLE_GROUPSIGNS is ea, bb, cc, ff, gg, each the cell of table 10.6', () => {
+    const table = entries.filter((x) => x.section === '10.6' && x.see === '10.6.5');
+    expect(MIDDLE_GROUPSIGNS.map((c) => c.text).sort()).toEqual(table.map((e) => e.text.split(' ')[0]).sort());
+    for (const c of MIDDLE_GROUPSIGNS)
+      expect([c.text, cellsToUnicode(c.cells)]).toEqual([
+        c.text,
+        table.find((e) => e.text.startsWith(`${c.text} `))?.braille,
+      ]);
   });
 });
 

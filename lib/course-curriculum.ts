@@ -28,6 +28,7 @@ import {
   INITIAL_LETTER_CONTRACTIONS,
   getShortform,
   SHORTFORMS,
+  MIDDLE_GROUPSIGNS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedWord } from './braille/contracted';
@@ -224,6 +225,26 @@ export const INITIAL_LETTER_WORDS: readonly ContractedWord[] = [
   contractedWord('words', ['word/initial-letter', 's']),
   contractedWord('cannot', ['cannot/initial-letter']),
   contractedWord('world', ['world/initial-letter']),
+];
+
+/**
+ * The reading words for the middle-groupsigns lesson, all examples under ICEB 10.6.5 and checked
+ * against liblouis g2: ten use one of ea, bb, cc, ff, gg between letters; "tea" and "ebb" (from the
+ * rule's "But:" list) show that the sign is not used at the end of a word.
+ */
+export const MIDDLE_WORDS: readonly ContractedWord[] = [
+  contractedWord('head', ['h', 'ea/lower-groupsign', 'd']),
+  contractedWord('beat', ['b', 'ea/lower-groupsign', 't']),
+  contractedWord('peanut', ['p', 'ea/lower-groupsign', 'n', 'u', 't']),
+  contractedWord('create', ['c', 'r', 'ea/lower-groupsign', 't', 'e']),
+  contractedWord('accept', ['a', 'cc/lower-groupsign', 'e', 'p', 't']),
+  contractedWord('occupy', ['o', 'cc/lower-groupsign', 'u', 'p', 'y']),
+  contractedWord('tobacco', ['t', 'o', 'b', 'a', 'cc/lower-groupsign', 'o']),
+  contractedWord('bubble', ['b', 'u', 'bb/lower-groupsign', 'l', 'e']),
+  contractedWord('muffin', ['m', 'u', 'ff/lower-groupsign', 'in/lower-groupsign']),
+  contractedWord('eggnog', ['e', 'gg/lower-groupsign', 'n', 'o', 'g']),
+  contractedWord('tea', ['t', 'e', 'a']),
+  contractedWord('ebb', ['e', 'b', 'b']),
 ];
 
 /** A shortform as a lesson item: two to five cells, named cell by cell. */
@@ -666,7 +687,30 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
-        tip: 'Lower-cell shapes are the same as some punctuation marks. Context tells the reader which is meant.',
+        tip: 'Lower-cell shapes are the same as some punctuation marks. Context tells the reader which is meant. Next come five more lower groupsigns, used only inside a word.',
+      },
+      {
+        slug: 'middle-groupsigns',
+        title: 'Middle Groupsigns',
+        moduleId: 'grade2',
+        summary: 'Five lower signs used only inside a word: “ea,” “bb,” “cc,” “ff” and “gg.”',
+        intro: [
+          `${NUMBER_WORDS[MIDDLE_GROUPSIGNS.length]} more lower groupsigns stand for ${MIDDLE_GROUPSIGNS.slice(0, -1)
+            .map((c) => `“${c.text},”`)
+            .join(
+              ' ',
+            )} and “${MIDDLE_GROUPSIGNS[MIDDLE_GROUPSIGNS.length - 1].text}.” Like the last lesson’s signs, they leave the top row empty.`,
+          'Use one only when a letter comes both before and after it, as in “head,” “accept” and “bubble.” At the start or end of a word, write the letters: “tea” and “ebb” are spelled out. “ea” is also spelled out where a prefix ends in e, as in “reaction.”',
+          `Write all ${NUMBER_WORDS[MIDDLE_GROUPSIGNS.length].toLowerCase()} below, then read ${MIDDLE_WORDS.length} words.`,
+        ],
+        chars: MIDDLE_GROUPSIGNS.map((c) => contractionItem(c.text, 'lower-groupsign')),
+        readingWords: [...MIDDLE_WORDS],
+        readingIntro:
+          'Each word is in contracted braille. Most use one of the five signs; the last two show where they are not used. Read it, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'middle-groupsigns' },
+        tip: 'The same cells mean other things elsewhere: after a word, the cell for “ea” is a comma. Between two letters, read them as letters.',
       },
       {
         slug: 'lower-wordsigns',

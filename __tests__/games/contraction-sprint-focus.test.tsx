@@ -15,7 +15,13 @@ import {
   isCorrect,
   nextFocusQuestion,
 } from '@/lib/games/contraction-sprint';
-import { ALL_LESSONS, ENDING_WORDS, INITIAL_LETTER_WORDS, SHORTFORM_WORDS } from '@/lib/course-curriculum';
+import {
+  ALL_LESSONS,
+  ENDING_WORDS,
+  INITIAL_LETTER_WORDS,
+  MIDDLE_WORDS,
+  SHORTFORM_WORDS,
+} from '@/lib/course-curriculum';
 import { seededRandom } from '@/lib/games/quiz';
 import { cellsToUnicode } from '@/lib/braille/ueb';
 import oracle from '../fixtures/liblouis-oracle.json';
@@ -23,6 +29,7 @@ import rulebook from '../fixtures/iceb-rulebook-signs.json';
 import { checkAllCells } from '../helpers/cells';
 
 const SECTION: Record<SprintFocus, string> = {
+  'middle-groupsigns': '10.6',
   'lower-wordsigns': '10.5',
   'final-groupsigns': '10.8',
   'initial-letter': '10.7',
@@ -44,6 +51,11 @@ test('lower wordsigns: the six of ICEB 10.5; word endings: the twelve of 10.8', 
   expect(focusPool('final-groupsigns')).toHaveLength(12);
   expect(focusPool('initial-letter')).toHaveLength(33);
   expect(focusPool('shortforms')).toHaveLength(75);
+  expect(
+    focusPool('middle-groupsigns')
+      .map((c) => c.text)
+      .sort(),
+  ).toEqual(['bb', 'cc', 'ea', 'ff', 'gg']);
   for (const f of SPRINT_FOCUSES)
     for (const c of focusPool(f)) expect([c.text, cellsToUnicode(c.cells)]).toEqual([c.text, brailleOf(f, c.text)]);
 });
@@ -85,6 +97,11 @@ describe.each(SPRINT_FOCUSES)('%s: every question', (focus) => {
       return;
     }
     if (focus === 'final-groupsigns') expect(specs.application).toHaveLength(ENDING_WORDS.length);
+    // Words that spell the letters out (tea, ebb) are read in the lesson only.
+    else if (focus === 'middle-groupsigns')
+      expect(specs.application.map((s) => s.prompt.text)).toEqual(
+        MIDDLE_WORDS.map((w) => w.word).filter((w) => w !== 'tea' && w !== 'ebb'),
+      );
     // Shortforms standing alone (about) are read in the lesson only; the longer words are asked.
     else if (focus === 'shortforms')
       expect(specs.application.map((s) => s.prompt.text)).toEqual(['friends', 'quickly', 'letters', 'goodness']);
@@ -99,6 +116,12 @@ describe.each(SPRINT_FOCUSES)('%s: every question', (focus) => {
       if (focus === 'final-groupsigns') {
         expect(word.endsWith(spec.answer.label)).toBe(true);
         expect(louisG2(word).endsWith(braille)).toBe(true);
+      } else if (focus === 'middle-groupsigns') {
+        // Between two letters: never the first or last letters of the word, in print or in braille.
+        const at = word.indexOf(spec.answer.label);
+        expect(at > 0 && at + spec.answer.label.length < word.length).toBe(true);
+        const cells = [...louisG2(word)];
+        expect(cells.slice(1, -1)).toContain(braille);
       } else {
         expect(word.startsWith(spec.answer.label)).toBe(true);
         expect(louisG2(word).startsWith(braille)).toBe(true);
@@ -137,6 +160,7 @@ test('each focus lesson practises its own set', () => {
   expect(props('final-groupsigns').practiceGameProps).toEqual({ focus: 'final-groupsigns' });
   expect(props('initial-letter-contractions').practiceGameProps).toEqual({ focus: 'initial-letter' });
   expect(props('shortforms').practiceGameProps).toEqual({ focus: 'shortforms' });
+  expect(props('middle-groupsigns').practiceGameProps).toEqual({ focus: 'middle-groupsigns' });
 });
 
 test('shortforms: "which shortform?" asks only the longer words, and each is in the liblouis-checked inventory', () => {
@@ -188,25 +212,31 @@ describe('component', () => {
     const labels: string[] = [];
     play(container, 30, labels);
     const allowed =
-      focus === 'shortforms'
+      focus === 'middle-groupsigns'
         ? [
-            'What word does this shortform stand for?',
-            'Find the shortform for this word',
-            'Which shortform does this word use in contracted braille?',
+            'Between two letters, this cell stands for…',
+            'Find the cell for these letters inside a word',
+            'Which inside-word sign does this word use in contracted braille?',
           ]
-        : focus === 'initial-letter'
+        : focus === 'shortforms'
           ? [
-              'What word do these two cells stand for?',
-              'Find the cells for this word',
-              'Which two-cell sign does this word use in contracted braille?',
+              'What word does this shortform stand for?',
+              'Find the shortform for this word',
+              'Which shortform does this word use in contracted braille?',
             ]
-          : focus === 'final-groupsigns'
+          : focus === 'initial-letter'
             ? [
-                'What ending do these two cells stand for?',
-                'Find the cells for this ending',
-                'Which ending does this word use in contracted braille?',
+                'What word do these two cells stand for?',
+                'Find the cells for this word',
+                'Which two-cell sign does this word use in contracted braille?',
               ]
-            : ['Standing alone, this cell is the word…', 'Find the cell for this word'];
+            : focus === 'final-groupsigns'
+              ? [
+                  'What ending do these two cells stand for?',
+                  'Find the cells for this ending',
+                  'Which ending does this word use in contracted braille?',
+                ]
+              : ['Standing alone, this cell is the word…', 'Find the cell for this word'];
     for (const l of labels) expect(allowed).toContain(l);
   });
 
