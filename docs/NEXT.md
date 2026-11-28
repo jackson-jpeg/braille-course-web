@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [ ] Shortforms lesson (ICEB 10.9, 75 words) with a Contraction Sprint set. First: the rulebook fixture has no 10.9 list (`extract-rulebook-signs.py` reads only symbol tables), so extract the shortforms list into `__tests__/fixtures/iceb-rulebook-signs.json`, then follow the 10.7 pattern (`1d52226`). Reading words: standalone shortforms plus listed longer words (friends, quickly), liblouis-checked.
 - [x] New lesson Initial-Letter Contractions (ICEB 10.7, 33 two-cell words), lesson 18 of 20, with its Contraction Sprint set "Two-cell words", LIVE 2026-11-28 10:18Z (`1d52226`). Next gap: shortforms (ICEB 10.9); propose before starting.
 - [x] Practice for lessons 16 and 17 (earlier notes said 17 and 18; Lower Wordsigns is 16) LIVE 2026-11-28 08:56Z (`1a584b6`): Contraction Sprint focus sets (Lower wordsigns, Word endings), in the lessons and on /games.
 - [x] New lesson Final-Letter Groupsigns (ICEB 10.8), lesson 18 of 19, live 2026-11-28 (`d808c45`). Next candidates for more lessons: initial-letter contractions (ICEB 10.7, 33 words, in the rulebook fixture) and shortforms; propose before starting.
