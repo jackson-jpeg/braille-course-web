@@ -290,7 +290,7 @@
       "braille": "⠮ ⠄⠼⠊⠚⠎"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx and letters-on-their-own.test.tsx check that each lesson word has exactly this braille.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Italic, Bold and Underline, ICEB 9.2 to 9.4). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx and italic-bold-underline.test.tsx check that each lesson word has exactly this braille.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -411,6 +411,66 @@
       "rule": "5.7.2",
       "print": "Use the ALT key.",
       "braille": "⠠⠥⠎⠑ ⠮ ⠰⠠⠠⠁⠇⠞ ⠅⠑⠽⠲"
+    },
+    {
+      "rule": "9.2.1",
+      "print": "pneumonia",
+      "braille": "⠨⠆⠏⠝⠑⠥⠍⠕⠝⠊⠁"
+    },
+    {
+      "rule": "9.2.1",
+      "print": "bright blue ball",
+      "braille": "⠘⠆⠃⠐⠗ ⠘⠆⠃⠇⠥⠑ ⠘⠆⠃⠁⠇⠇"
+    },
+    {
+      "rule": "9.2.2",
+      "print": "I have enough knowledge.",
+      "braille": "⠸⠆⠠⠊ ⠸⠆⠓ ⠸⠆⠢ ⠸⠆⠅⠲"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "She was right.",
+      "braille": "⠠⠩⠑ ⠘⠂⠴ ⠐⠗⠲"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "Who is for the people?",
+      "braille": "⠠⠱⠕ ⠊⠎ ⠸⠂⠿ ⠮ ⠏⠦"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "R.S.V.P.",
+      "braille": "⠨⠂⠠⠗⠲⠠⠎⠲⠠⠧⠲⠠⠏⠲"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "briefly",
+      "braille": "⠃⠗⠊⠑⠋⠨⠂⠇⠽"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "daytime",
+      "braille": "⠐⠙⠸⠂⠐⠞"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "textbook",
+      "braille": "⠘⠂⠞⠑⠭⠞⠘⠄⠃⠕⠕⠅"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "and/or",
+      "braille": "⠸⠂⠯⠸⠄⠸⠌⠕⠗"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "the Globe's business section",
+      "braille": "⠮ ⠨⠂⠠⠛⠇⠕⠃⠑⠨⠄⠄⠎ ⠃⠥⠎⠊⠰⠎ ⠎⠑⠉⠰⠝"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "Click the Up One Level button.",
+      "braille": "⠠⠉⠇⠊⠉⠅ ⠮ ⠘⠶⠠⠥⠏ ⠠⠐⠕ ⠠⠇⠑⠧⠑⠇⠘⠄ ⠃⠥⠞⠞⠕⠝⠲"
     }
   ]
 }

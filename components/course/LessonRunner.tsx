@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import BrailleCell from '@/components/BrailleCell';
@@ -11,6 +11,7 @@ import { useCourseProgress } from '@/hooks/useCourseProgress';
 import { type Lesson } from '@/lib/course-curriculum';
 import { describeCells } from '@/lib/braille/prose';
 import type { Cell } from '@/lib/braille/ueb';
+import type { Emphasis } from '@/lib/braille/inventory';
 import BrailleText from '@/components/BrailleText';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
@@ -74,6 +75,29 @@ function wordRuns(cells: readonly Cell[]): Cell[][] {
 }
 
 const capitalize = (t: string) => t[0].toUpperCase() + t.slice(1);
+
+const EMPHASIS_TAG = { italic: 'em', bold: 'strong', underline: 'u' } as const;
+
+/** Print with its italic, bold and underlined parts marked up (Italic, Bold and Underline lesson). */
+function emphasized(print: string, emphasis: readonly Emphasis[] | undefined): ReactNode {
+  if (!emphasis?.length) return print;
+  const parts: ReactNode[] = [];
+  let at = 0;
+  [...emphasis]
+    .sort((a, b) => a.start - b.start)
+    .forEach((e, k) => {
+      if (e.start > at) parts.push(print.slice(at, e.start));
+      const Tag = EMPHASIS_TAG[e.typeform];
+      parts.push(
+        <Tag key={k} className={`lesson-emphasis-${e.typeform}`}>
+          {print.slice(e.start, e.end)}
+        </Tag>,
+      );
+      at = e.end;
+    });
+  if (at < print.length) parts.push(print.slice(at));
+  return parts;
+}
 
 export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) {
   const itemName = lesson.readingItemName ?? 'word';
@@ -228,7 +252,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                         Show {itemName} {i + 1}
                       </summary>
                       <span className="lesson-reading-answer">
-                        <span className="lesson-example-print">{w.word}</span>{' '}
+                        <span className="lesson-example-print">{emphasized(w.word, lesson.readingEmphasis?.[i])}</span>{' '}
                         <span className="lesson-example-note">
                           ({lesson.readingNotes?.[i] ?? w.pieces.map((p) => p.print).join(' + ')})
                         </span>

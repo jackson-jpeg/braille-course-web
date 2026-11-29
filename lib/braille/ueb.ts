@@ -218,6 +218,63 @@ export const INDICATORS = {
     cells: [[4, 5, 6], [2]],
     rule: '9.3',
   },
+  italicPassage: {
+    id: 'italicPassage',
+    kind: 'indicator',
+    name: 'italic passage indicator',
+    cells: [
+      [4, 6],
+      [2, 3, 5, 6],
+    ],
+    rule: '9.4',
+    usage: 'Starts a passage of three or more italic words. Ended by the italic terminator.',
+  },
+  italicTerminator: {
+    id: 'italicTerminator',
+    kind: 'indicator',
+    name: 'italic terminator',
+    cells: [[4, 6], [3]],
+    rule: '9.4',
+    usage: 'Ends a italic passage, or ends italic partway through a word.',
+  },
+  boldPassage: {
+    id: 'boldPassage',
+    kind: 'indicator',
+    name: 'boldface passage indicator',
+    cells: [
+      [4, 5],
+      [2, 3, 5, 6],
+    ],
+    rule: '9.4',
+    usage: 'Starts a passage of three or more boldface words. Ended by the boldface terminator.',
+  },
+  boldTerminator: {
+    id: 'boldTerminator',
+    kind: 'indicator',
+    name: 'boldface terminator',
+    cells: [[4, 5], [3]],
+    rule: '9.4',
+    usage: 'Ends a boldface passage, or ends boldface partway through a word.',
+  },
+  underlinePassage: {
+    id: 'underlinePassage',
+    kind: 'indicator',
+    name: 'underlined passage indicator',
+    cells: [
+      [4, 5, 6],
+      [2, 3, 5, 6],
+    ],
+    rule: '9.4',
+    usage: 'Starts a passage of three or more underlined words. Ended by the underlined terminator.',
+  },
+  underlineTerminator: {
+    id: 'underlineTerminator',
+    kind: 'indicator',
+    name: 'underlined terminator',
+    cells: [[4, 5, 6], [3]],
+    rule: '9.4',
+    usage: 'Ends a underlined passage, or ends underlined partway through a word.',
+  },
 } as const satisfies Record<string, Sign>;
 
 export type IndicatorId = keyof typeof INDICATORS;

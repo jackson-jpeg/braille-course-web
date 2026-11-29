@@ -18841,9 +18841,21 @@ details.faq-item.reveal:nth-child(6) {
   /* One blank cell wide (14px dots, 5px gap: 33px) plus the usual 10px either side: the space between words. */
   column-gap: 53px;
 }
+/* Emphasis in an answer's print (Italic, Bold and Underline). */
+.lesson-reading-answer .lesson-emphasis-bold {
+  font-weight: 800;
+}
+.lesson-reading-answer .lesson-emphasis-underline {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
 .lesson-reading-run {
   display: inline-flex;
   gap: 10px;
+  /* Only a word too long for the line (e.g. with typeform indicators, 12 cells) wraps inside itself. */
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 12px;
 }
 .lesson-reading-check summary {
   min-height: 24px;

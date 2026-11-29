@@ -76,7 +76,14 @@ const STANDALONE_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Find the cells for this',
   application: '',
 };
+/** Italic, bold, underline: the typeform indicators. */
+const TYPEFORM_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which indicator is this?',
+  recall: 'Find the cells for this indicator',
+  application: '',
+};
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (set === 'typeforms') return TYPEFORM_LABELS[spec.prompt.kind];
   if (set === 'standalone') return STANDALONE_LABELS[spec.prompt.kind];
   if (set !== 'review') return FOCUS_KIND_LABELS[set][spec.prompt.kind];
   const source = reviewSource(spec);
@@ -381,7 +388,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                 <span
                   className={`csprint-cells${promptCells.length >= LONG_SIGN ? ' csprint-cells-long' : ''}`}
                   role="img"
-                  aria-label={`Contraction cells, ${describeCells(promptCells)}`}
+                  aria-label={`${focus === 'typeforms' ? 'Indicator' : 'Contraction'} cells, ${describeCells(promptCells)}`}
                 >
                   {promptCells.map((c, j) => (
                     <BrailleCell

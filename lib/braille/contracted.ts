@@ -13,7 +13,10 @@ import {
   type ContractionKind,
   CONTRACTIONS,
   INDICATORS,
+  type IndicatorId,
   LETTER_CELLS,
+  PUNCTUATION,
+  type PunctuationId,
   getContraction,
   getFinalGroupsign,
   getInitialLetter,
@@ -62,7 +65,8 @@ export { CONTRACTIONS };
 /**
  * A contracted phrase: words, spaces, capitals, punctuation and grade 1 indicators (ICEB section 5).
  * Specs are the same pieces as contractedWord, plus:
- *  - "|g1": the grade 1 symbol indicator (ICEB 5.2), which covers no print;
+ *  - "|g1": the grade 1 symbol indicator (ICEB 5.2), which covers no print; "|<id>" any indicator by its
+ *    id (e.g. "|boldWord", ICEB section 9), or a punctuation mark by its id (e.g. "|question");
  *  - "^spec": a capital indicator, then the piece (e.g. "^wh" for the "Wh" of "What");
  *  - "=print": print written as uncontracted UEB by transcribe.ts (letters, capitals, digits,
  *    punctuation, spaces), for the parts of a phrase that use no contraction.
@@ -71,6 +75,15 @@ export { CONTRACTIONS };
 export function contractedPhrase(print: string, specs: string[]): ContractedWord {
   const pieces = specs.map((s): ContractedPiece => {
     if (s === '|g1') return { print: '', cells: [...INDICATORS.grade1Symbol.cells] };
+    if (s.startsWith('|')) {
+      const id = s.slice(1);
+      if (id in INDICATORS) return { print: '', cells: [...INDICATORS[id as IndicatorId].cells] };
+      if (id in PUNCTUATION) {
+        const mark = PUNCTUATION[id as PunctuationId];
+        return { print: mark.print, cells: [...mark.cells] };
+      }
+      throw new Error(`contracted: unknown sign "${id}"`);
+    }
     if (s.startsWith('^')) {
       const p = piece(s.slice(1));
       return {

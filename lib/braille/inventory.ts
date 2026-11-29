@@ -20,6 +20,27 @@ export interface InventoryItem {
   table: BrailleTable;
   /** The cells the site shows for it. */
   cells: readonly Cell[];
+  /** Print emphasis (italic, bold, underline), passed to liblouis as typeforms (ICEB section 9). */
+  emphasis?: readonly Emphasis[];
+}
+
+export type Typeform = 'italic' | 'bold' | 'underline';
+
+/** Print characters [start, end) in one typeform. */
+export interface Emphasis {
+  start: number;
+  end: number;
+  typeform: Typeform;
+}
+
+/**
+ * The oracle fixture key: "g2\t<print>", plus "\t<spans>" when the print has emphasis, e.g.
+ * "g2\tShe was right.\tbold:4-7". scripts/braille/liblouis-oracle.py builds the same key.
+ */
+export function inventoryKey(item: Pick<InventoryItem, 'table' | 'print' | 'emphasis'>): string {
+  const base = `${item.table}\t${item.print}`;
+  if (!item.emphasis?.length) return base;
+  return `${base}\t${item.emphasis.map((e) => `${e.typeform}:${e.start}-${e.end}`).join(',')}`;
 }
 
 /** Convenience: an uncontracted item whose cells come from the site transcriber. */

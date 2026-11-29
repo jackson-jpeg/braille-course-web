@@ -18,6 +18,23 @@ def norm(s):
     return s.replace("’", "'").replace("‘", "'")
 
 
+BRAILLE_LINE = re.compile(r"^[\u2800-\u28ff ]+$")
+
+
+def continued(lines, i, first):
+    """The braille after a print example: on its line (first) or the next, plus braille-only lines after it."""
+    k = i + 1
+    if first is None:
+        if k >= len(lines) or not BRAILLE_LINE.match(lines[k].strip()):
+            return None
+        first, k = lines[k].strip(), k + 1
+    parts = [first]
+    while k < len(lines) and lines[k].strip() and BRAILLE_LINE.match(lines[k].strip()):
+        parts.append(lines[k].strip())
+        k += 1
+    return " ".join(parts)
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else None
     if path is None:
@@ -43,6 +60,9 @@ def main():
                     following = " ".join(cols[j + 1:j + 2]) if j + 1 < len(cols) else ""
                     nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
                     if following == b or nxt == b or nxt.startswith(b + " ") or re.split(r"\s{2,}", nxt)[0] == b:
+                        ok = True
+                    # Braille too long for one line continues on the indented lines below (section 9).
+                    if continued(lines, i, cols[j + 1] if j + 1 < len(cols) else None) == b:
                         ok = True
         print(("OK   " if ok else "MISS ") + e["rule"] + "  " + e["print"] + "  " + b)
         bad += not ok

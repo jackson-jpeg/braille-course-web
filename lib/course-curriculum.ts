@@ -33,7 +33,7 @@ import {
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
 import { describeCell, describeCells, renderProse } from './braille/prose';
-import type { InventoryItem } from './braille/inventory';
+import type { Emphasis, InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
 
 /** Something the learner writes in the drill: one or more cells. */
@@ -82,6 +82,8 @@ export interface Lesson {
   readingItemName?: string;
   /** Shown with each answer instead of the pieces, one per reading word (e.g. why an indicator is there). */
   readingNotes?: string[];
+  /** Print emphasis of each reading word (italic, bold, underline), shown in its answer. */
+  readingEmphasis?: Emphasis[][];
   practiceGameId?: GameId;
   practiceGameLabel?: string;
   /** Props for the practice game, e.g. a fixed level. */
@@ -416,6 +418,155 @@ export const GRADE1_EXAMPLES: readonly Grade1Example[] = [
     phrase: contractedPhrase('Use the ALT key.', ['=Use ', 'the', '= ', '|g1', '=ALT key.']),
     rule: '5.7.2',
     note: 'The letters ALT would read as the shortform for “altogether,” so the grade 1 indicator comes first.',
+  },
+];
+
+export interface TypeformExample {
+  phrase: ContractedWord;
+  /** Which print characters are in italic, bold or underline. */
+  emphasis: Emphasis[];
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+const it = (start: number, end: number): Emphasis => ({ start, end, typeform: 'italic' });
+const bd = (start: number, end: number): Emphasis => ({ start, end, typeform: 'bold' });
+const ul = (start: number, end: number): Emphasis => ({ start, end, typeform: 'underline' });
+
+/** Examples printed under ICEB 9.2 to 9.4 (rulebook fixture), with the print emphasis each one shows. */
+export const TYPEFORM_EXAMPLES: readonly TypeformExample[] = [
+  {
+    phrase: contractedPhrase('pneumonia', ['|italicSymbol', '=pneumonia']),
+    emphasis: [it(0, 1)],
+    rule: '9.2.1',
+    note: 'Only the p is in italics. The italic symbol indicator covers just the next letter.',
+  },
+  {
+    phrase: contractedPhrase('bright blue ball', [
+      '|boldSymbol',
+      '=b',
+      'right/initial-letter',
+      '= ',
+      '|boldSymbol',
+      '=blue ',
+      '|boldSymbol',
+      '=ball',
+    ]),
+    emphasis: [bd(0, 1), bd(7, 8), bd(12, 13)],
+    rule: '9.2.1',
+    note: 'Each first b is bold, so each one gets its own boldface symbol indicator.',
+  },
+  {
+    phrase: contractedPhrase('I have enough knowledge.', [
+      '|underlineSymbol',
+      '=I ',
+      '|underlineSymbol',
+      'have',
+      '= ',
+      '|underlineSymbol',
+      'enough',
+      '= ',
+      '|underlineSymbol',
+      'knowledge',
+      '|period',
+    ]),
+    emphasis: [ul(0, 1), ul(2, 3), ul(7, 8), ul(14, 15)],
+    rule: '9.2.2',
+    note: 'The first letter of each word is underlined. Before a wordsign, the symbol indicator still covers only that first letter.',
+  },
+  {
+    phrase: contractedPhrase('She was right.', [
+      '^sh',
+      '=e ',
+      '|boldWord',
+      'was',
+      '= ',
+      'right/initial-letter',
+      '|period',
+    ]),
+    emphasis: [bd(4, 7)],
+    rule: '9.3.2',
+    note: '“was” is bold. The boldface word indicator covers the word up to the next space.',
+  },
+  {
+    phrase: contractedPhrase('Who is for the people?', [
+      '^wh',
+      '=o is ',
+      '|underlineWord',
+      'for',
+      '= ',
+      'the',
+      '= ',
+      'people',
+      '|question',
+    ]),
+    emphasis: [ul(7, 10)],
+    rule: '9.3.2',
+    note: '“for” is underlined. A word indicator works before a contraction too.',
+  },
+  {
+    phrase: contractedPhrase('R.S.V.P.', ['|italicWord', '=R.S.V.P.']),
+    emphasis: [it(0, 8)],
+    rule: '9.3.2',
+    note: 'All of it is in italics. Periods do not end a word indicator: only a space does.',
+  },
+  {
+    phrase: contractedPhrase('briefly', ['=brief', '|italicWord', '=ly']),
+    emphasis: [it(5, 7)],
+    rule: '9.3.2',
+    note: 'Only “ly” is in italics. A word indicator inside a word covers the rest of that word.',
+  },
+  {
+    phrase: contractedPhrase('daytime', ['day/initial-letter', '|underlineWord', 'time/initial-letter']),
+    emphasis: [ul(3, 7)],
+    rule: '9.3.2',
+    note: '“time” is underlined, so the word indicator comes after the two-cell word “day.”',
+  },
+  {
+    phrase: contractedPhrase('textbook', ['|boldWord', '=text', '|boldTerminator', '=book']),
+    emphasis: [bd(0, 4)],
+    rule: '9.4.4',
+    note: '“text” is bold and “book” is not: the boldface terminator ends the bold inside the word.',
+  },
+  {
+    phrase: contractedPhrase('and/or', ['|underlineWord', 'and', '|underlineTerminator', '=/or']),
+    emphasis: [ul(0, 3)],
+    rule: '9.4.4',
+    note: 'Only “and” is underlined, so the underlined terminator comes before the slash.',
+  },
+  {
+    phrase: contractedPhrase("the Globe's business section", [
+      'the',
+      '= ',
+      '|italicWord',
+      '=Globe',
+      '|italicTerminator',
+      "='s busi",
+      'ness/final-groupsign',
+      '= sec',
+      'tion/final-groupsign',
+    ]),
+    emphasis: [it(4, 9)],
+    rule: '9.4.4',
+    note: '“Globe” is in italics but the apostrophe and s are not, so the italic terminator comes before them.',
+  },
+  {
+    phrase: contractedPhrase('Click the Up One Level button.', [
+      '=Click ',
+      'the',
+      '= ',
+      '|boldPassage',
+      '=Up ',
+      '^one/initial-letter',
+      '= Level',
+      '|boldTerminator',
+      '= button',
+      '|period',
+    ]),
+    emphasis: [bd(10, 22)],
+    rule: '9.4.4',
+    note: '“Up One Level” is three bold words, a passage: the boldface passage indicator starts it and the boldface terminator ends it.',
   },
 ];
 
@@ -1004,6 +1155,45 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameProps: { focus: 'standalone' },
         tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator.',
       },
+      {
+        slug: 'italic-bold-underline',
+        title: 'Italic, Bold and Underline',
+        moduleId: 'grade2',
+        summary: 'How braille shows the emphasis print shows with italics, bold and underlining.',
+        intro: [
+          'Print stresses a word with italics, bold or underlining. Braille shows it with typeform indicators (ICEB section 9). Each one is two cells: the first says which typeform, the second says how far it reaches.',
+          P(
+            'For italics: the {name:italicSymbol} ({dots:italicSymbol}) covers the next letter only. The {name:italicWord} ({dots:italicWord}) covers the rest of the word, up to the next space.',
+          ),
+          P(
+            'Three words or more are a passage: the {name:italicPassage} ({dots:italicPassage}) starts it, and the {name:italicTerminator} ({dots:italicTerminator}) ends it after the last letter. The terminator also ends italics partway through a word, as in “textbook” with only “text” in bold.',
+          ),
+          P(
+            'Bold and underlining work the same way with their own first cell: the {name:boldWord} is {dots:boldWord} and the {name:underlineWord} is {dots:underlineWord}. Only the first cell changes.',
+          ),
+          'Contractions still apply. Before a contraction, a symbol indicator covers only its first letter, and a word indicator covers the whole word.',
+          `Write the four italic indicators and two word indicators below, then read ${TYPEFORM_EXAMPLES.length} examples, every one printed in the rulebook under section 9. When you check, the emphasized print is shown in italic, bold or underline, and the note says which.`,
+        ],
+        chars: [
+          signItem(INDICATORS.italicSymbol, 'The next letter or symbol: {dots:italicSymbol}.'),
+          signItem(INDICATORS.italicWord, 'The rest of the word: {dots:italicWord}.'),
+          signItem(INDICATORS.italicPassage, 'Three words or more: {dots:italicPassage}.'),
+          signItem(INDICATORS.italicTerminator, 'Ends a passage, or italics inside a word: {dots:italicTerminator}.'),
+          signItem(INDICATORS.boldWord, 'A bold word: {dots:boldWord}.'),
+          signItem(INDICATORS.underlineWord, 'An underlined word: {dots:underlineWord}.'),
+        ],
+        readingWords: TYPEFORM_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: TYPEFORM_EXAMPLES.map((e) => e.note),
+        readingEmphasis: TYPEFORM_EXAMPLES.map((e) => e.emphasis),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, say which letters are emphasized and how.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'typeforms' },
+        tip: 'Read the second cell first: it tells you how far the emphasis reaches. The first cell tells you which kind.',
+      },
     ],
   },
   {
@@ -1095,7 +1285,15 @@ export function brailleInventory(): InventoryItem[] {
   for (const l of ['b', 'X'])
     items.push({ where: 'lesson:letters-on-their-own', print: l, table: 'g2', cells: letterOnItsOwn(l) });
   for (const lesson of ALL_LESSONS)
-    for (const w of lesson.readingWords ?? [])
-      items.push({ where: `lesson:${lesson.slug}`, print: w.word, table: 'g2', cells: w.cells });
+    (lesson.readingWords ?? []).forEach((w, i) => {
+      const emphasis = lesson.readingEmphasis?.[i];
+      items.push({
+        where: `lesson:${lesson.slug}`,
+        print: w.word,
+        table: 'g2',
+        cells: w.cells,
+        ...(emphasis ? { emphasis } : {}),
+      });
+    });
   return items;
 }

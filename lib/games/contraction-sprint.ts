@@ -21,6 +21,8 @@ import {
   type ContractionKind,
   ALPHABETIC_WORDSIGNS,
   CONTRACTIONS,
+  INDICATORS,
+  type IndicatorId,
   FINAL_LETTER_GROUPSIGNS,
   LETTER_CELLS,
   INITIAL_LETTER_CONTRACTIONS,
@@ -404,12 +406,13 @@ export function nextFocusQuestion(
 /* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
 
 /** A practice set: one family (a focus set) or the mixed review of all of them. */
-export type SprintSet = SprintFocus | 'review' | 'standalone';
-export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review', 'standalone'];
+export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms';
+export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review', 'standalone', 'typeforms'];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
   review: 'Mixed review',
   standalone: 'Letters on their own',
+  typeforms: 'Italic, bold, underline',
 };
 
 /**
@@ -535,12 +538,58 @@ const STANDALONE_WEIGHTS: readonly [SprintQuestionKind, number][] = [
 ];
 let standaloneCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
-/** A random question from a practice set (a focus set, the mixed review or letters on their own). */
+/* ── Italic, bold, underline: the typeform indicators (ICEB 9.2 to 9.4), for the Italic, Bold and Underline lesson ── */
+
+/** The twelve typeform indicators taught: symbol, word, passage and terminator for italic, bold and underline. */
+export const TYPEFORM_INDICATOR_IDS: readonly IndicatorId[] = (['italic', 'bold', 'underline'] as const).flatMap((t) =>
+  (['Symbol', 'Word', 'Passage', 'Terminator'] as const).map((k) => `${t}${k}` as IndicatorId),
+);
+
+/**
+ * recognition: an indicator's cells → its name; recall: its name → its cells. Every indicator has its own two
+ * cells, so every other indicator is a wrong answer.
+ */
+export function typeformSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  const signs = TYPEFORM_INDICATOR_IDS.map((id) => INDICATORS[id]);
+  const name = (s: (typeof signs)[number]): SprintChoice => ({ key: s.id, label: s.name });
+  const cells = (s: (typeof signs)[number]): SprintChoice => ({
+    key: s.id,
+    label: describeCells(s.cells),
+    cells: s.cells,
+  });
+  return {
+    recognition: signs.map((s) => ({
+      id: `contraction-sprint:typeforms:recognition:${s.id}`,
+      prompt: { kind: 'recognition' as const, cells: s.cells },
+      answer: name(s),
+      distractorPool: signs.filter((o) => o !== s).map(name),
+    })),
+    recall: signs.map((s) => ({
+      id: `contraction-sprint:typeforms:recall:${s.id}`,
+      prompt: { kind: 'recall' as const, text: s.name },
+      answer: cells(s),
+      distractorPool: signs.filter((o) => o !== s).map(cells),
+    })),
+    application: [],
+  };
+}
+
+const TYPEFORM_WEIGHTS: readonly [SprintQuestionKind, number][] = [
+  ['recognition', 0.5],
+  ['recall', 0.5],
+];
+let typeformCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/** A random question from a practice set (a focus set, the mixed review, letters on their own or typeforms). */
 export function nextSetQuestion(
   set: SprintSet,
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
+  if (set === 'typeforms') {
+    typeformCache ??= typeformSpecsByKind();
+    return pickFrom(TYPEFORM_WEIGHTS, typeformCache, recentIds, random);
+  }
   if (set === 'standalone') {
     standaloneCache ??= standaloneSpecsByKind();
     return pickFrom(STANDALONE_WEIGHTS, standaloneCache, recentIds, random);

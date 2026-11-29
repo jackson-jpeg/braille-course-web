@@ -10,6 +10,7 @@
 import oracle from '../fixtures/liblouis-oracle.json';
 import rulebookExamples from '../fixtures/iceb-rulebook-examples.json';
 import { siteInventory } from '@/lib/braille/site-inventory';
+import { inventoryKey } from '@/lib/braille/inventory';
 import { DISCREPANCIES } from '@/lib/braille/discrepancies';
 import { cellsToUnicode } from '@/lib/braille/ueb';
 import { transcribeToUnicode } from '@/lib/braille/transcribe';
@@ -29,14 +30,14 @@ describe('liblouis oracle', () => {
   });
 
   test('every piece of site braille has a liblouis translation in the fixture (run `npm run braille:oracle` if not)', () => {
-    const missing = inventory.filter((i) => !(`${i.table}\t${i.print}` in translations));
+    const missing = inventory.filter((i) => !(inventoryKey(i) in translations));
     expect(missing.map((i) => `${i.where}: ${i.table} ${JSON.stringify(i.print)}`)).toEqual([]);
   });
 
   test('every piece of site braille matches liblouis cell for cell (or is a documented discrepancy)', () => {
     const mismatches: string[] = [];
     for (const item of inventory) {
-      const key = `${item.table}\t${item.print}`;
+      const key = inventoryKey(item);
       const site = cellsToUnicode(item.cells);
       const louis = translations[key];
       const d = discrepancyByKey.get(key);
