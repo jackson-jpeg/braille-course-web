@@ -82,7 +82,14 @@ const TYPEFORM_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Find the cells for this indicator',
   application: '',
 };
+/** Symbols: the general symbols of ICEB section 3. */
+const SYMBOL_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which symbol is this?',
+  recall: 'Find the cells for this symbol',
+  application: '',
+};
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];
   if (set === 'typeforms') return TYPEFORM_LABELS[spec.prompt.kind];
   if (set === 'standalone') return STANDALONE_LABELS[spec.prompt.kind];
   if (set !== 'review') return FOCUS_KIND_LABELS[set][spec.prompt.kind];
@@ -388,7 +395,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                 <span
                   className={`csprint-cells${promptCells.length >= LONG_SIGN ? ' csprint-cells-long' : ''}`}
                   role="img"
-                  aria-label={`${focus === 'typeforms' ? 'Indicator' : 'Contraction'} cells, ${describeCells(promptCells)}`}
+                  aria-label={`${focus === 'typeforms' ? 'Indicator' : focus === 'symbols' ? 'Symbol' : 'Contraction'} cells, ${describeCells(promptCells)}`}
                 >
                   {promptCells.map((c, j) => (
                     <BrailleCell

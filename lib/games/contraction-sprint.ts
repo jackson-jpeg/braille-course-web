@@ -27,6 +27,8 @@ import {
   LETTER_CELLS,
   INITIAL_LETTER_CONTRACTIONS,
   SHORTFORMS,
+  SYMBOLS,
+  type SymbolId,
   MIDDLE_GROUPSIGNS,
   cellKey,
   cellsKey,
@@ -406,13 +408,14 @@ export function nextFocusQuestion(
 /* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
 
 /** A practice set: one family (a focus set) or the mixed review of all of them. */
-export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms';
-export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review', 'standalone', 'typeforms'];
+export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms' | 'symbols';
+export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review', 'standalone', 'typeforms', 'symbols'];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
   review: 'Mixed review',
   standalone: 'Letters on their own',
   typeforms: 'Italic, bold, underline',
+  symbols: 'Symbols',
 };
 
 /**
@@ -550,7 +553,17 @@ export const TYPEFORM_INDICATOR_IDS: readonly IndicatorId[] = (['italic', 'bold'
  * cells, so every other indicator is a wrong answer.
  */
 export function typeformSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
-  const signs = TYPEFORM_INDICATOR_IDS.map((id) => INDICATORS[id]);
+  return signSpecsByKind(
+    'typeforms',
+    TYPEFORM_INDICATOR_IDS.map((id) => INDICATORS[id]),
+  );
+}
+
+/** A set of signs with their own cells each: recognition (cells → name) and recall (name → cells). */
+function signSpecsByKind(
+  set: 'typeforms' | 'symbols',
+  signs: readonly { id: string; name: string; cells: readonly Cell[] }[],
+): Record<SprintQuestionKind, SprintSpec[]> {
   const name = (s: (typeof signs)[number]): SprintChoice => ({ key: s.id, label: s.name });
   const cells = (s: (typeof signs)[number]): SprintChoice => ({
     key: s.id,
@@ -559,13 +572,13 @@ export function typeformSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> 
   });
   return {
     recognition: signs.map((s) => ({
-      id: `contraction-sprint:typeforms:recognition:${s.id}`,
+      id: `contraction-sprint:${set}:recognition:${s.id}`,
       prompt: { kind: 'recognition' as const, cells: s.cells },
       answer: name(s),
       distractorPool: signs.filter((o) => o !== s).map(name),
     })),
     recall: signs.map((s) => ({
-      id: `contraction-sprint:typeforms:recall:${s.id}`,
+      id: `contraction-sprint:${set}:recall:${s.id}`,
       prompt: { kind: 'recall' as const, text: s.name },
       answer: cells(s),
       distractorPool: signs.filter((o) => o !== s).map(cells),
@@ -573,6 +586,20 @@ export function typeformSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> 
     application: [],
   };
 }
+
+/* ── Symbols: the general symbols of ICEB section 3, for the Symbols lesson ── */
+
+/** Every symbol in lib/braille/ueb.ts: ampersand, at, money, hash, percent and the math signs. */
+export const SYMBOL_IDS: readonly SymbolId[] = Object.keys(SYMBOLS) as SymbolId[];
+
+/** recognition: a symbol's cells → its name; recall: its name → its cells. Each symbol has its own cells. */
+export function symbolSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  return signSpecsByKind(
+    'symbols',
+    SYMBOL_IDS.map((id) => SYMBOLS[id]),
+  );
+}
+let symbolCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
 const TYPEFORM_WEIGHTS: readonly [SprintQuestionKind, number][] = [
   ['recognition', 0.5],
@@ -586,6 +613,10 @@ export function nextSetQuestion(
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
+  if (set === 'symbols') {
+    symbolCache ??= symbolSpecsByKind();
+    return pickFrom(TYPEFORM_WEIGHTS, symbolCache, recentIds, random);
+  }
   if (set === 'typeforms') {
     typeformCache ??= typeformSpecsByKind();
     return pickFrom(TYPEFORM_WEIGHTS, typeformCache, recentIds, random);

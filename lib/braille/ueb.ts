@@ -395,6 +395,20 @@ export const SYMBOLS = {
   },
   at: { id: 'at', kind: 'symbol', name: 'at sign', print: '@', cells: [[4], [1]], rule: '3.7' },
   dollar: { id: 'dollar', kind: 'symbol', name: 'dollar sign', print: '$', cells: [[4], [2, 3, 4]], rule: '3.10' },
+  cent: { id: 'cent', kind: 'symbol', name: 'cent sign', print: '¢', cells: [[4], [1, 4]], rule: '3.10' },
+  euro: { id: 'euro', kind: 'symbol', name: 'euro sign', print: '€', cells: [[4], [1, 5]], rule: '3.10' },
+  pound: { id: 'pound', kind: 'symbol', name: 'pound sign', print: '£', cells: [[4], [1, 2, 3]], rule: '3.10' },
+  hash: {
+    id: 'hash',
+    kind: 'symbol',
+    name: 'hash sign',
+    print: '#',
+    cells: [
+      [4, 5, 6],
+      [1, 4, 5, 6],
+    ],
+    rule: '3.19',
+  },
   percent: {
     id: 'percent',
     kind: 'symbol',

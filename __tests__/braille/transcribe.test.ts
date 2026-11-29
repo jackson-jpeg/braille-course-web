@@ -122,7 +122,7 @@ describe('Trap 5: uncontracted convention for letters standing alone', () => {
 });
 
 describe('unsupported input is refused, never guessed', () => {
-  test.each(['é', '#', '*', '[x]', '😀'])('%s throws', (s) => {
+  test.each(['é', '¶', '*', '[x]', '😀'])('%s throws', (s) => {
     expect(() => transcribe(s)).toThrow(TranscriptionError);
   });
 });

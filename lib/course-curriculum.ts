@@ -29,6 +29,7 @@ import {
   getShortform,
   SHORTFORMS,
   MIDDLE_GROUPSIGNS,
+  SYMBOLS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
@@ -567,6 +568,85 @@ export const TYPEFORM_EXAMPLES: readonly TypeformExample[] = [
     emphasis: [bd(10, 22)],
     rule: '9.4.4',
     note: '“Up One Level” is three bold words, a passage: the boldface passage indicator starts it and the boldface terminator ends it.',
+  },
+];
+
+export interface SymbolExample {
+  phrase: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+/** Examples printed under ICEB 3.1, 3.7, 3.10, 3.17, 3.19 and 3.21 (rulebook fixture). */
+export const SYMBOL_EXAMPLES: readonly SymbolExample[] = [
+  {
+    phrase: contractedPhrase('Marks & Spencer', ['^m', 'ar', '=ks & Sp', 'ence/final-groupsign', '=r']),
+    rule: '3.1.1',
+    note: 'The ampersand is a word of its own here, with a space on each side, as in print.',
+  },
+  {
+    phrase: contractedPhrase('B&B', ['=B&B']),
+    rule: '3.1.1',
+    note: 'No spaces, as in print. Each B takes its own capital indicator.',
+  },
+  {
+    phrase: contractedPhrase('Sell the candies @ 10¢ each.', [
+      '=Sell ',
+      'the',
+      '= c',
+      'and',
+      '=ies @ 10¢ ea',
+      'ch',
+      '|period',
+    ]),
+    rule: '3.7.1',
+    note: 'The at sign stands alone; the cent sign comes after the number, as in print.',
+  },
+  {
+    phrase: contractedPhrase('$6', ['=$6']),
+    rule: '3.10.1',
+    note: 'The dollar sign comes first, then the numeric indicator and the digit.',
+  },
+  {
+    phrase: contractedPhrase('$19.95', ['=$19.95']),
+    rule: '3.10.1',
+    note: 'The decimal point keeps the number going, so the numeric indicator is written once.',
+  },
+  {
+    phrase: contractedPhrase('The $ rose.', ['^the', '= $ rose.']),
+    rule: '3.10.1',
+    note: 'Here the dollar sign is a word of its own: it means the dollar.',
+  },
+  {
+    phrase: contractedPhrase('€75', ['=€75']),
+    rule: '3.10.1',
+    note: 'The euro sign: the same first cell as the dollar, then e.',
+  },
+  {
+    phrase: contractedPhrase('£24', ['=£24']),
+    rule: '3.10.1',
+    note: 'The pound sign: the same first cell, then l.',
+  },
+  {
+    phrase: contractedPhrase('#4', ['=#4']),
+    rule: '3.19.1',
+    note: 'The hash sign is two cells, before the numeric indicator.',
+  },
+  {
+    phrase: contractedPhrase('5%', ['=5%']),
+    rule: '3.21.1',
+    note: 'The percent sign follows the number, with no space.',
+  },
+  {
+    phrase: contractedPhrase('a 50% increase', ['=a 50% ', 'in/lower-groupsign', '=cr', 'ea', '=se']),
+    rule: '3.21.1',
+    note: 'The symbols sit among contracted words: “increase” uses the in and ea groupsigns.',
+  },
+  {
+    phrase: contractedPhrase('as easy as 2 + 2 = 4', ['as', '= easy ', 'as', '= 2 + 2 = 4']),
+    rule: '3.17.1',
+    note: 'The plus and equals signs keep the spaces print gives them. Each number takes its own numeric indicator.',
   },
 ];
 
@@ -1193,6 +1273,45 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'typeforms' },
         tip: 'Read the second cell first: it tells you how far the emphasis reaches. The first cell tells you which kind.',
+      },
+      {
+        slug: 'symbols',
+        title: 'Money, Percent and Other Symbols',
+        moduleId: 'grade2',
+        summary: 'The braille for &, @, $, ¢, €, £, #, % and the math signs.',
+        intro: [
+          'Print is full of symbols: prices, email addresses, percentages, sums. Braille writes each one where print does (ICEB section 3), and most of them take two cells.',
+          P(
+            `Money signs share a first cell, ${describeCell(SYMBOLS.dollar.cells[0])}. The second cell is a letter: s for the {name:dollar} ({dots:dollar}), c for the {name:cent}, e for the {name:euro} and l for the {name:pound}. Write the sign where print puts it: “$6” starts with the dollar sign, “10¢” ends with the cent sign.`,
+          ),
+          P(
+            'The {name:ampersand} ({dots:ampersand}) and the {name:at} ({dots:at}) use the same first cell too. The {name:percent} is {dots:percent} and the {name:hash} (#) is {dots:hash}.',
+          ),
+          P(
+            `The math signs start with ${describeCell(SYMBOLS.plus.cells[0])}: the {name:plus} is {dots:plus} and the {name:equals} is {dots:equals}. In ordinary text, keep the spaces print gives them.`,
+          ),
+          `Write the eight signs below, then read ${SYMBOL_EXAMPLES.length} examples, every one printed in the rulebook under section 3.`,
+        ],
+        chars: [
+          signItem(SYMBOLS.dollar),
+          signItem(SYMBOLS.cent),
+          signItem(SYMBOLS.euro),
+          signItem(SYMBOLS.pound),
+          signItem(SYMBOLS.ampersand),
+          signItem(SYMBOLS.at),
+          signItem(SYMBOLS.percent),
+          signItem(SYMBOLS.hash),
+        ],
+        readingWords: SYMBOL_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: SYMBOL_EXAMPLES.map((e) => e.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Find the symbol first, then read the words around it.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'symbols' },
+        tip: `A first cell of ${describeCell(SYMBOLS.dollar.cells[0])} alone often starts a symbol. Read the next cell to learn which one.`,
       },
     ],
   },
