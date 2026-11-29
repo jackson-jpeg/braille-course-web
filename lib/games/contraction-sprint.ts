@@ -27,7 +27,13 @@ import {
   cellKey,
   cellsKey,
 } from '@/lib/braille/ueb';
-import { ENDING_WORDS, INITIAL_LETTER_WORDS, MIDDLE_WORDS, SHORTFORM_WORDS } from '@/lib/course-curriculum';
+import {
+  ENDING_WORDS,
+  INITIAL_LETTER_WORDS,
+  MIDDLE_WORDS,
+  PREFERENCE_WORDS,
+  SHORTFORM_WORDS,
+} from '@/lib/course-curriculum';
 import { contractionsWithCells } from '@/lib/braille/shared';
 import { describeCell, describeCells } from '@/lib/braille/prose';
 import type { ContractedWord } from '@/lib/braille/contracted';
@@ -391,6 +397,85 @@ export function nextFocusQuestion(
   return pickFrom(FOCUS_WEIGHTS[focus], byKind, recentIds, random);
 }
 
+/* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
+
+/** A practice set: one family (a focus set) or the mixed review of all of them. */
+export type SprintSet = SprintFocus | 'review';
+export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review'];
+export const SET_LABELS: Readonly<Record<SprintSet, string>> = { ...FOCUS_LABELS, review: 'Mixed review' };
+
+/**
+ * Where a mixed-review question comes from: the advanced level (every one-cell family) or a two-cell or
+ * shortform focus set. Each source keeps its own distractor pool, so its one-right-answer guarantees hold.
+ */
+export type ReviewSource = 'advanced' | 'final-groupsigns' | 'initial-letter' | 'shortforms' | 'preference';
+const REVIEW_FOCUS_SOURCES = ['final-groupsigns', 'initial-letter', 'shortforms'] as const;
+
+export function reviewSource(spec: SprintSpec): ReviewSource {
+  const part = spec.id.split(':')[1];
+  if (part === 'review') return 'preference';
+  if (part === 'advanced' || (REVIEW_FOCUS_SOURCES as readonly string[]).includes(part)) return part as ReviewSource;
+  throw new Error(`contraction-sprint: ${spec.id} is not a review question`);
+}
+
+/** Every sign used inside words, by its print text: the pool for "which sign won?" distractors. */
+const INSIDE_WORD_TEXTS: readonly string[] = [
+  ...new Set(
+    [
+      ...CONTRACTIONS.filter((c) => INSIDE_WORD_KINDS.includes(c.kind)),
+      ...FINAL_LETTER_GROUPSIGNS,
+      ...INITIAL_LETTER_CONTRACTIONS,
+    ].map((c) => c.text),
+  ),
+];
+
+/**
+ * "Two signs could fit; which one is used?" on the ICEB 10.10 example words. The sign that lost is always
+ * one of the four choices; the others are signs whose letters are not in the word at all.
+ */
+export function preferenceSpecs(): SprintSpec[] {
+  return PREFERENCE_WORDS.map((p) => {
+    const over = { key: p.over, label: p.over };
+    return {
+      id: `contraction-sprint:review:application:${p.word.word}`,
+      prompt: { kind: 'application' as const, text: p.word.word, word: p.word },
+      answer: { key: p.wins, label: p.wins },
+      distractorPool: [
+        over,
+        ...INSIDE_WORD_TEXTS.filter((t) => !p.word.word.includes(t)).map((t) => ({ key: t, label: t })),
+      ],
+      alwaysShow: [over],
+    };
+  });
+}
+
+export function reviewSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  const focus = REVIEW_FOCUS_SOURCES.map((f) => focusSpecsByKind(f));
+  return {
+    recognition: [...recognitionSpecs('advanced'), ...focus.flatMap((k) => k.recognition)],
+    recall: [...recallSpecs('advanced'), ...focus.flatMap((k) => k.recall)],
+    application: preferenceSpecs(),
+  };
+}
+
+const REVIEW_WEIGHTS: readonly [SprintQuestionKind, number][] = [
+  ['recognition', 0.35],
+  ['recall', 0.35],
+  ['application', 0.3],
+];
+let reviewCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/** A random question from a practice set (a focus set or the mixed review). */
+export function nextSetQuestion(
+  set: SprintSet,
+  recentIds: readonly string[] = [],
+  random: () => number = Math.random,
+): SprintQuestion {
+  if (set !== 'review') return nextFocusQuestion(set, recentIds, random);
+  reviewCache ??= reviewSpecsByKind();
+  return pickFrom(REVIEW_WEIGHTS, reviewCache, recentIds, random);
+}
+
 /** Every piece of braille this game can show (checked against liblouis en-ueb-g2). */
 export function brailleInventory(): InventoryItem[] {
   return [
@@ -400,6 +485,7 @@ export function brailleInventory(): InventoryItem[] {
     ...focusWords('initial-letter'),
     ...focusWords('shortforms'),
     ...focusWords('middle-groupsigns'),
+    ...PREFERENCE_WORDS.map((p) => p.word),
   ].map((w) => ({
     where: 'game:contraction-sprint',
     print: w.word,

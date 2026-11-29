@@ -279,6 +279,45 @@ export const SHORTFORM_WORDS: readonly ContractedWord[] = [
   contractedWord('goodness', ['good/shortform', 'ness/final-groupsign']),
 ];
 
+/** A word where two signs could cover the same letters, and which one ICEB rule 10.10 picks. */
+export interface PreferenceWord {
+  word: ContractedWord;
+  /** The rule under which the rulebook prints this word as an example. */
+  rule: string;
+  /** The sign the word uses. */
+  wins: string;
+  /** A sign that could also fit its print letters but is not used. */
+  over: string;
+}
+
+const pref = (word: string, specs: string[], rule: string, wins: string, over: string): PreferenceWord => ({
+  word: contractedWord(word, specs),
+  rule,
+  wins,
+  over,
+});
+
+/**
+ * The reading words for the Choosing Contractions lesson: every one printed as an example under ICEB 10.10
+ * (Preference), in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim
+ * against the rulebook PDF and checked against liblouis g2.
+ */
+export const PREFERENCE_WORDS: readonly PreferenceWord[] = [
+  pref('wither', ['with', 'er'], '10.10.2', 'with', 'th'),
+  pref('meander', ['m', 'e', 'and', 'er'], '10.10.2', 'and', 'ea'),
+  pref('dancer', ['d', 'ance/final-groupsign', 'r'], '10.10.2', 'ance', 'er'),
+  pref('timer', ['time/initial-letter', 'r'], '10.10.2', 'time', 'er'),
+  pref('thence', ['th/strong-groupsign', 'ence/final-groupsign'], '10.10.2', 'th', 'the'),
+  pref('other', ['o', 'the', 'r'], '10.10.3', 'the', 'th'),
+  pref('offer', ['of', 'f', 'er'], '10.10.3', 'of', 'ff'),
+  pref('distance', ['dis/lower-groupsign', 't', 'ance/final-groupsign'], '10.10.4', 'dis', 'st'),
+  pref('beach', ['b', 'ea/lower-groupsign', 'ch/strong-groupsign'], '10.10.4', 'ea', 'be'),
+  pref('bear', ['b', 'e', 'ar'], '10.10.5', 'ar', 'ea'),
+  pref('sting', ['st', 'ing'], '10.10.5', 'ing', 'in'),
+  pref('toner', ['t', 'o', 'n', 'er'], '10.10.7', 'er', 'one'),
+];
+const STRONG_CONTRACTION_TEXTS = CONTRACTIONS.filter((c) => c.kind === 'strong-contraction').map((c) => c.text);
+
 /** The three first cells, each with the words it starts ("“day”, “ever”, …"). */
 const INITIAL_FIRST_CELLS: Cell[] = ['day', 'upon', 'cannot'].map((t) => getInitialLetter(t).cells[0]);
 function initialList(first: Cell): string {
@@ -788,6 +827,35 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'shortforms' },
         tip: 'Most shortforms start with the word’s first letter. Say the word aloud and listen for the letters that stay.',
+      },
+      {
+        slug: 'choosing-contractions',
+        title: 'Choosing Contractions',
+        moduleId: 'grade2',
+        summary: 'When two signs could fit, which one wins. A review of every family.',
+        intro: [
+          'You have now met every family of contractions. In real words they meet, and sometimes two signs could stand for the same letters. ICEB rule 10.10, Preference, says which one to write. A few ideas cover most words.',
+          'Fewer cells wins. “meander” uses the sign for “and,” not “ea.” “dancer” uses the ending “ance,” not “er.” “timer” is the two-cell word “time,” then r.',
+          `A strong contraction (${STRONG_CONTRACTION_TEXTS.slice(0, -1).join(', ')} or ${STRONG_CONTRACTION_TEXTS[STRONG_CONTRACTION_TEXTS.length - 1]}) beats a groupsign when it costs no extra cells: “other” uses “the,” not “th,” and “offer” uses “of,” not “ff.” But “thence” is “th” and the ending “ence,” because that is shorter.`,
+          '“be,” “con” and “dis” win when they are the first syllable, as in “distance.” In “beach” the first syllable is not “be,” so it is b, “ea,” then “ch.”',
+          'Strong groupsigns beat lower ones: “bear” uses “ar,” not “ea.” And one-cell groupsigns beat two-cell words and endings that save nothing: “toner” is t, o, n, then “er,” not “one.”',
+          `Write six winning signs below, then read ${PREFERENCE_WORDS.length} words, every one printed as an example under rule 10.10.`,
+        ],
+        chars: [
+          contractionItem('and'),
+          contractionItem('the'),
+          contractionItem('of'),
+          contractionItem('ar', 'strong-groupsign'),
+          finalGroupsignItem('ance'),
+          initialLetterItem('time'),
+        ],
+        readingWords: PREFERENCE_WORDS.map((p) => p.word),
+        readingIntro:
+          'Each word is in contracted braille, the way the rulebook prints it. Before you check, name the sign that won.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'review' },
+        tip: 'When two signs could fit, count the cells: the shorter spelling wins. Next, read whole sentences that mix every family.',
       },
     ],
   },

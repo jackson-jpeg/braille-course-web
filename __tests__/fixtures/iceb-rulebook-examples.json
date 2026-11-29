@@ -289,5 +289,68 @@
       "print": "the '90s",
       "braille": "⠮ ⠄⠼⠊⠚⠎"
     }
+  ],
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx checks that each lesson word has exactly this braille.",
+  "lesson_examples": [
+    {
+      "rule": "10.10.2",
+      "print": "wither",
+      "braille": "⠾⠻"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "meander",
+      "braille": "⠍⠑⠯⠻"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "dancer",
+      "braille": "⠙⠨⠑⠗"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "timer",
+      "braille": "⠐⠞⠗"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "thence",
+      "braille": "⠹⠰⠑"
+    },
+    {
+      "rule": "10.10.3",
+      "print": "other",
+      "braille": "⠕⠮⠗"
+    },
+    {
+      "rule": "10.10.3",
+      "print": "offer",
+      "braille": "⠷⠋⠻"
+    },
+    {
+      "rule": "10.10.4",
+      "print": "distance",
+      "braille": "⠲⠞⠨⠑"
+    },
+    {
+      "rule": "10.10.4",
+      "print": "beach",
+      "braille": "⠃⠂⠡"
+    },
+    {
+      "rule": "10.10.5",
+      "print": "bear",
+      "braille": "⠃⠑⠜"
+    },
+    {
+      "rule": "10.10.5",
+      "print": "sting",
+      "braille": "⠌⠬"
+    },
+    {
+      "rule": "10.10.7",
+      "print": "toner",
+      "braille": "⠞⠕⠝⠻"
+    }
   ]
 }

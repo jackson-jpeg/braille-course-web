@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Check that every example in __tests__/fixtures/iceb-rulebook-examples.json appears verbatim in the
-ICEB rulebook PDF (print and braille on the same line, or the braille on the following line).
+ICEB rulebook PDF (print and braille on the same line, one space or a column apart, or the braille on the
+following line).
 Usage: python3 scripts/braille/verify-rulebook-examples.py [rules.pdf]
 """
 import hashlib, json, os, re, subprocess, sys, tempfile, urllib.request
@@ -27,7 +28,7 @@ def main():
     text = subprocess.run(["pdftotext", "-layout", path, "-"], check=True, capture_output=True).stdout.decode()
     lines = [norm(l) for l in text.splitlines()]
     data = json.load(open(os.path.join(ROOT, "__tests__", "fixtures", "iceb-rulebook-examples.json")))
-    ex = data["examples"] + data.get("citations", [])
+    ex = data["examples"] + data.get("citations", []) + data.get("lesson_examples", [])
     bad = 0
     for e in ex:
         p, b = norm(e["print"]), e["braille"]
@@ -35,6 +36,9 @@ def main():
         for i, l in enumerate(lines):
             cols = re.split(r"\s{2,}", l.strip())
             for j, c in enumerate(cols):
+                # Example tables in section 10 print the word and its braille one space apart.
+                if c == p + " " + b:
+                    ok = True
                 if c == p:
                     following = " ".join(cols[j + 1:j + 2]) if j + 1 < len(cols) else ""
                     nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""

@@ -24,7 +24,7 @@ test('it follows Initial-Letter Contractions in the Grade 2 module and practises
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
   expect(ALL_LESSONS[i - 1].slug).toBe('initial-letter-contractions');
-  expect(ALL_LESSONS[i + 1].slug).toBe('reading-sentences');
+  expect(ALL_LESSONS[i + 1].slug).toBe('choosing-contractions');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'shortforms' });
 });

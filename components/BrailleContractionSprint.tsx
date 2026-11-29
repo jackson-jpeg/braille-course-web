@@ -7,13 +7,16 @@ import {
   type SprintFocus,
   type SprintQuestion,
   type SprintQuestionKind,
-  FOCUS_LABELS,
+  type SprintSet,
+  type SprintSpec,
+  SET_LABELS,
   FOCUS_TIME_LIMIT,
-  SPRINT_FOCUSES,
+  SPRINT_SETS,
   TIME_LIMITS,
   isCorrect as isCorrectChoice,
-  nextFocusQuestion,
+  nextSetQuestion,
   nextQuestion as pickQuestion,
+  reviewSource,
 } from '@/lib/games/contraction-sprint';
 import type { Cell } from '@/lib/braille/ueb';
 import { describeCells } from '@/lib/braille/prose';
@@ -65,6 +68,16 @@ const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>>
   },
 };
 
+/** Mixed review: each question keeps the wording of the set it comes from. */
+const PREFERENCE_LABEL = 'Two signs could fit. Which one does contracted braille use in this word?';
+function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (set !== 'review') return FOCUS_KIND_LABELS[set][spec.prompt.kind];
+  const source = reviewSource(spec);
+  if (source === 'preference') return PREFERENCE_LABEL;
+  if (source === 'advanced') return KIND_LABELS[spec.prompt.kind];
+  return FOCUS_KIND_LABELS[source][spec.prompt.kind];
+}
+
 /** Signs this many cells long (shortforms like "perceiving") get smaller cells and, on phones, one column. */
 const LONG_SIGN = 4;
 
@@ -75,12 +88,12 @@ const cellsOf = (x: { cell?: Cell; cells?: readonly Cell[] }): readonly Cell[] |
 
 interface ContractionSprintProps {
   /** Drill one family only (set by a lesson's practice section); hides the level picker. */
-  focus?: SprintFocus;
+  focus?: SprintSet;
 }
 
 export default function BrailleContractionSprint({ focus: lessonFocus }: ContractionSprintProps = {}) {
   const { difficulty, setDifficulty, recordResult } = useGameProgress('contraction-sprint');
-  const [chosenFocus, setChosenFocus] = useState<SprintFocus | null>(null);
+  const [chosenFocus, setChosenFocus] = useState<SprintSet | null>(null);
   const focus = lessonFocus ?? chosenFocus;
 
   const [phase, setPhase] = useState<Phase>('ready');
@@ -121,7 +134,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
   }, []);
 
   const nextQuestion = useCallback(() => {
-    const q = focus ? nextFocusQuestion(focus, recentIdsRef.current) : pickQuestion(level, recentIdsRef.current);
+    const q = focus ? nextSetQuestion(focus, recentIdsRef.current) : pickQuestion(level, recentIdsRef.current);
 
     // Track recent to prevent repeats
     recentIdsRef.current.push(q.spec.id);
@@ -268,7 +281,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
         <span className="section-label">Grade 2</span>
         <h2>Contraction Sprint</h2>
         <p>
-          {lessonFocus ? `Rapid-fire quiz: ${FOCUS_LABELS[lessonFocus].toLowerCase()}` : 'Rapid-fire contraction quiz'}
+          {lessonFocus ? `Rapid-fire quiz: ${SET_LABELS[lessonFocus].toLowerCase()}` : 'Rapid-fire contraction quiz'}
         </p>
         {!lessonFocus && (
           <>
@@ -283,7 +296,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
             {phase !== 'playing' && (
               <div className="csprint-focus" role="group" aria-label="Or drill one set">
                 <span className="csprint-focus-label">Or drill one set:</span>
-                {SPRINT_FOCUSES.map((f) => (
+                {SPRINT_SETS.map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -294,7 +307,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                       setPhase('ready');
                     }}
                   >
-                    {FOCUS_LABELS[f]}
+                    {SET_LABELS[f]}
                   </button>
                 ))}
               </div>
@@ -345,7 +358,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
             <div className="csprint-prompt">
               <span className="csprint-question-label">
                 {focus
-                  ? FOCUS_KIND_LABELS[focus][question.spec.prompt.kind]
+                  ? questionLabel(focus, question.spec)
                   : question.spec.prompt.kind === 'recognition' && level === 'beginner'
                     ? BEGINNER_RECOGNITION
                     : KIND_LABELS[question.spec.prompt.kind]}

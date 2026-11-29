@@ -15,6 +15,8 @@ export interface QuestionSpec<P, A> {
   answer: A;
   /** Every distractor this question may show. All must be wrong answers. */
   distractorPool: A[];
+  /** Distractors from the pool that every round shows (e.g. the sign that lost to the answer). */
+  alwaysShow?: A[];
 }
 
 /** Fisher–Yates shuffle with an injectable random source. */
@@ -38,7 +40,12 @@ export function buildChoices<P, A>(
   count: number,
   random: () => number = Math.random,
 ): { choices: A[]; correctIndex: number } {
-  const distractors = shuffle(spec.distractorPool, random).slice(0, Math.max(0, count - 1));
+  const must = spec.alwaysShow ?? [];
+  const rest = shuffle(
+    spec.distractorPool.filter((d) => !must.includes(d)),
+    random,
+  );
+  const distractors = [...must, ...rest].slice(0, Math.max(0, count - 1));
   const choices = shuffle([spec.answer, ...distractors], random);
   return { choices, correctIndex: choices.indexOf(spec.answer) };
 }
