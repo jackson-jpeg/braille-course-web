@@ -19,8 +19,10 @@ import {
   type Cell,
   type Contraction,
   type ContractionKind,
+  ALPHABETIC_WORDSIGNS,
   CONTRACTIONS,
   FINAL_LETTER_GROUPSIGNS,
+  LETTER_CELLS,
   INITIAL_LETTER_CONTRACTIONS,
   SHORTFORMS,
   MIDDLE_GROUPSIGNS,
@@ -33,6 +35,8 @@ import {
   MIDDLE_WORDS,
   PREFERENCE_WORDS,
   SHORTFORM_WORDS,
+  WORDSIGN_LETTERS,
+  letterOnItsOwn,
 } from '@/lib/course-curriculum';
 import { contractionsWithCells } from '@/lib/braille/shared';
 import { describeCell, describeCells } from '@/lib/braille/prose';
@@ -400,9 +404,13 @@ export function nextFocusQuestion(
 /* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
 
 /** A practice set: one family (a focus set) or the mixed review of all of them. */
-export type SprintSet = SprintFocus | 'review';
-export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review'];
-export const SET_LABELS: Readonly<Record<SprintSet, string>> = { ...FOCUS_LABELS, review: 'Mixed review' };
+export type SprintSet = SprintFocus | 'review' | 'standalone';
+export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review', 'standalone'];
+export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
+  ...FOCUS_LABELS,
+  review: 'Mixed review',
+  standalone: 'Letters on their own',
+};
 
 /**
  * Where a mixed-review question comes from: the advanced level (every one-cell family) or a two-cell or
@@ -465,12 +473,78 @@ const REVIEW_WEIGHTS: readonly [SprintQuestionKind, number][] = [
 ];
 let reviewCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
-/** A random question from a practice set (a focus set or the mixed review). */
+/* ── Letters on their own: the grade 1 indicator (ICEB 5.7.1), for the Letters on Their Own lesson ── */
+
+/** The word each alphabetic wordsign letter stands for on its own, e.g. b: "but". */
+const WORDSIGN_OF: Readonly<Record<string, string>> = Object.fromEntries(ALPHABETIC_WORDSIGNS.map(([w, l]) => [l, w]));
+const letterChoice = (l: string): SprintChoice => ({ key: `letter:${l}`, label: `the letter ${l}` });
+const wordChoice = (l: string): SprintChoice => ({ key: `word:${WORDSIGN_OF[l]}`, label: WORDSIGN_OF[l] });
+const standaloneCells = (cells: readonly Cell[]): SprintChoice => ({
+  key: cellsKey(cells),
+  label: describeCells(cells),
+  cells,
+});
+
+/**
+ * For each letter that is also a wordsign (b to z without i and o):
+ * - recognition: the grade 1 indicator and the letter → "the letter b"; the wordsign "but" is always a choice;
+ * - recognition: the letter's cell alone → "but"; "the letter b" is always a choice;
+ * - recall: "the letter b, on its own" → the indicator and b; b without the indicator is always a choice.
+ * Every other choice is about a different letter, so it is wrong.
+ */
+export function standaloneSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  const others = (l: string) => WORDSIGN_LETTERS.filter((m) => m !== l);
+  return {
+    recognition: WORDSIGN_LETTERS.flatMap((l) => {
+      // alwaysShow holds the very pool entry (buildChoices matches by reference).
+      const [word, letter] = [wordChoice(l), letterChoice(l)];
+      return [
+        {
+          id: `contraction-sprint:standalone:recognition:g1-${l}`,
+          prompt: { kind: 'recognition' as const, cells: letterOnItsOwn(l) },
+          answer: letter,
+          distractorPool: [word, ...others(l).map(letterChoice)],
+          alwaysShow: [word],
+        },
+        {
+          id: `contraction-sprint:standalone:recognition:word-${l}`,
+          prompt: { kind: 'recognition' as const, cells: [LETTER_CELLS[l]] },
+          answer: word,
+          distractorPool: [letter, ...others(l).map(wordChoice)],
+          alwaysShow: [letter],
+        },
+      ];
+    }),
+    recall: WORDSIGN_LETTERS.map((l) => {
+      const bare = standaloneCells([LETTER_CELLS[l]]);
+      return {
+        id: `contraction-sprint:standalone:recall:${l}`,
+        prompt: { kind: 'recall' as const, text: `the letter ${l}, on its own` },
+        answer: standaloneCells(letterOnItsOwn(l)),
+        distractorPool: [bare, ...others(l).map((m) => standaloneCells(letterOnItsOwn(m)))],
+        alwaysShow: [bare],
+      };
+    }),
+    application: [],
+  };
+}
+
+const STANDALONE_WEIGHTS: readonly [SprintQuestionKind, number][] = [
+  ['recognition', 0.6],
+  ['recall', 0.4],
+];
+let standaloneCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/** A random question from a practice set (a focus set, the mixed review or letters on their own). */
 export function nextSetQuestion(
   set: SprintSet,
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
+  if (set === 'standalone') {
+    standaloneCache ??= standaloneSpecsByKind();
+    return pickFrom(STANDALONE_WEIGHTS, standaloneCache, recentIds, random);
+  }
   if (set !== 'review') return nextFocusQuestion(set, recentIds, random);
   reviewCache ??= reviewSpecsByKind();
   return pickFrom(REVIEW_WEIGHTS, reviewCache, recentIds, random);
@@ -486,10 +560,20 @@ export function brailleInventory(): InventoryItem[] {
     ...focusWords('shortforms'),
     ...focusWords('middle-groupsigns'),
     ...PREFERENCE_WORDS.map((p) => p.word),
-  ].map((w) => ({
-    where: 'game:contraction-sprint',
-    print: w.word,
-    table: 'g2' as const,
-    cells: w.cells,
-  }));
+  ]
+    .map((w) => ({
+      where: 'game:contraction-sprint',
+      print: w.word,
+      table: 'g2' as const,
+      cells: w.cells,
+    }))
+    .concat(
+      // Letters on their own: each letter written alone, as contracted braille writes it.
+      WORDSIGN_LETTERS.map((l) => ({
+        where: 'game:contraction-sprint',
+        print: l,
+        table: 'g2' as const,
+        cells: letterOnItsOwn(l),
+      })),
+    );
 }

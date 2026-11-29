@@ -19,15 +19,17 @@ jest.mock('next/dynamic', () => () => {
 
 const lesson = ALL_LESSONS.find((l) => l.slug === 'choosing-contractions')!;
 const louis = oracle.translations as Record<string, string>;
-const book = (rulebook as { lesson_examples: { rule: string; print: string; braille: string }[] }).lesson_examples;
+const book = (
+  rulebook as { lesson_examples: { rule: string; print: string; braille: string }[] }
+).lesson_examples.filter((e) => e.rule.startsWith('10.10.'));
 
 beforeEach(() => clearProgress());
 
-test('it closes the Grade 2 module, after Shortforms and before Reading Contracted Sentences', () => {
+test('it follows Shortforms and comes before Letters on Their Own', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
   expect(ALL_LESSONS[i - 1].slug).toBe('shortforms');
-  expect(ALL_LESSONS[i + 1].slug).toBe('reading-sentences');
+  expect(ALL_LESSONS[i + 1].slug).toBe('letters-on-their-own');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'review' });
 });

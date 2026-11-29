@@ -70,7 +70,14 @@ const FOCUS_KIND_LABELS: Record<SprintFocus, Record<SprintQuestionKind, string>>
 
 /** Mixed review: each question keeps the wording of the set it comes from. */
 const PREFERENCE_LABEL = 'Two signs could fit. Which one does contracted braille use in this word?';
+/** Letters on their own: what the cells say standing alone, or how to write a lone letter. */
+const STANDALONE_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Standing alone, what do these cells say?',
+  recall: 'Find the cells for this',
+  application: '',
+};
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (set === 'standalone') return STANDALONE_LABELS[spec.prompt.kind];
   if (set !== 'review') return FOCUS_KIND_LABELS[set][spec.prompt.kind];
   const source = reviewSource(spec);
   if (source === 'preference') return PREFERENCE_LABEL;

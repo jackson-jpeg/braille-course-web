@@ -125,6 +125,7 @@ for (const width of [1280, 390]) {
     'initial-letter-contractions',
     'shortforms',
     'choosing-contractions',
+    'letters-on-their-own',
   ]) {
     const reading = `/learn/${slug}`;
     // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:

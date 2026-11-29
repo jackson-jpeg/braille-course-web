@@ -12,12 +12,14 @@ import {
   type Contraction,
   type ContractionKind,
   CONTRACTIONS,
+  INDICATORS,
   LETTER_CELLS,
   getContraction,
   getFinalGroupsign,
   getInitialLetter,
   getShortform,
 } from './ueb';
+import { transcribeTokens } from './transcribe';
 
 export interface ContractedPiece {
   /** Print letters this piece covers. */
@@ -56,3 +58,34 @@ export function contractedWord(word: string, specs: string[]): ContractedWord {
 }
 
 export { CONTRACTIONS };
+
+/**
+ * A contracted phrase: words, spaces, capitals, punctuation and grade 1 indicators (ICEB section 5).
+ * Specs are the same pieces as contractedWord, plus:
+ *  - "|g1": the grade 1 symbol indicator (ICEB 5.2), which covers no print;
+ *  - "^spec": a capital indicator, then the piece (e.g. "^wh" for the "Wh" of "What");
+ *  - "=print": print written as uncontracted UEB by transcribe.ts (letters, capitals, digits,
+ *    punctuation, spaces), for the parts of a phrase that use no contraction.
+ * The pieces must spell the print. Like every word, the whole phrase is checked against liblouis.
+ */
+export function contractedPhrase(print: string, specs: string[]): ContractedWord {
+  const pieces = specs.map((s): ContractedPiece => {
+    if (s === '|g1') return { print: '', cells: [...INDICATORS.grade1Symbol.cells] };
+    if (s.startsWith('^')) {
+      const p = piece(s.slice(1));
+      return {
+        ...p,
+        print: p.print[0].toUpperCase() + p.print.slice(1),
+        cells: [...INDICATORS.capitalLetter.cells, ...p.cells],
+      };
+    }
+    if (s.startsWith('=')) {
+      const text = s.slice(1);
+      return { print: text, cells: transcribeTokens(text).flatMap((t) => [...t.cells]) };
+    }
+    return piece(s);
+  });
+  const spelled = pieces.map((p) => p.print).join('');
+  if (spelled !== print) throw new Error(`contracted: pieces spell "${spelled}", not "${print}"`);
+  return { word: print, pieces, cells: pieces.flatMap((p) => [...p.cells]) };
+}

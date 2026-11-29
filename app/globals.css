@@ -18835,6 +18835,16 @@ details.faq-item.reveal:nth-child(6) {
 .lesson-reading .lesson-reading-cells {
   justify-content: flex-start;
 }
+/* A phrase (Letters on Their Own) wraps between words: each word's cells stay on one line. */
+.lesson-reading .lesson-reading-cells:has(.lesson-reading-run) {
+  row-gap: 12px;
+  /* One blank cell wide (14px dots, 5px gap: 33px) plus the usual 10px either side: the space between words. */
+  column-gap: 53px;
+}
+.lesson-reading-run {
+  display: inline-flex;
+  gap: 10px;
+}
 .lesson-reading-check summary {
   min-height: 24px;
   padding: 6px 0;

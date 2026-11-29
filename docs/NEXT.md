@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [x] New lesson Letters on Their Own (ICEB 5.2.1, 5.7, 5.8.1: the grade 1 indicator before a lone letter in contracted braille), lesson 22 of 24, with Contraction Sprint set "Letters on their own": 12 rule 5 examples (rulebook fixture + liblouis). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Choosing Contractions (ICEB 10.10, Preference), lesson 21 of 23, the review of every family: 12 rule 10.10 example words (rulebook fixture + liblouis), Contraction Sprint set "Mixed review" (all families plus "which sign won?"). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Middle Groupsigns (ICEB 10.6.5 to 10.6.7: ea, bb, cc, ff, gg), lesson 16 of 22, after Lower Groupsigns, with its Contraction Sprint set "Inside-word signs". Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue (no contraction family is left untaught).
 - [x] New lesson Shortforms (ICEB 10.9, 75 words), lesson 19 of 21, with its Contraction Sprint set "Shortforms"; the rulebook fixture now carries the 10.9 table. Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.

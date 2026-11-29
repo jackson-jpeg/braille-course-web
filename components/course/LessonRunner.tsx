@@ -10,6 +10,7 @@ import LessonNav from '@/components/course/LessonNav';
 import { useCourseProgress } from '@/hooks/useCourseProgress';
 import { type Lesson } from '@/lib/course-curriculum';
 import { describeCells } from '@/lib/braille/prose';
+import type { Cell } from '@/lib/braille/ueb';
 import BrailleText from '@/components/BrailleText';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
@@ -59,7 +60,23 @@ interface LessonRunnerProps {
   next: Lesson | null;
 }
 
+/**
+ * Split cells into words at each blank cell (a space). The space is drawn as the gap between words, not as a
+ * blank cell, so a word at the end of a line is no wider than its own cells.
+ */
+function wordRuns(cells: readonly Cell[]): Cell[][] {
+  const runs: Cell[][] = [[]];
+  for (const c of cells) {
+    if (c.length === 0) runs.push([]);
+    else runs[runs.length - 1].push(c);
+  }
+  return runs.filter((r) => r.length > 0);
+}
+
+const capitalize = (t: string) => t[0].toUpperCase() + t.slice(1);
+
 export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) {
+  const itemName = lesson.readingItemName ?? 'word';
   const hasChars = lesson.chars.length > 0;
   const { complete, markOpened, isComplete } = useCourseProgress();
 
@@ -170,7 +187,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
 
           {lesson.readingWords && lesson.readingWords.length > 0 && (
             <div className="lesson-examples lesson-reading">
-              <h3 className="lesson-examples-heading">Read These Words</h3>
+              <h3 className="lesson-examples-heading">{lesson.readingHeading ?? 'Read These Words'}</h3>
               <p className="lesson-text lesson-examples-intro">
                 {lesson.readingIntro ??
                   'Each word is in contracted braille and ends with one of these signs. Read it, then check yourself.'}
@@ -181,17 +198,40 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                     <span
                       className="lesson-char-cells lesson-example-braille lesson-reading-cells"
                       role="img"
-                      aria-label={`Word ${i + 1} in braille: ${describeCells(w.cells)}`}
+                      aria-label={`${capitalize(itemName)} ${i + 1} in braille: ${describeCells(w.cells)}`}
                     >
-                      {w.cells.map((cell, j) => (
-                        <BrailleCell key={j} cell={cell} className="lesson-char-cell" dotClassName="lesson-char-dot" />
-                      ))}
+                      {w.word.includes(' ')
+                        ? // A phrase wraps between its words, never inside one.
+                          wordRuns(w.cells).map((run, k) => (
+                            <span key={k} className="lesson-reading-run">
+                              {run.map((cell, j) => (
+                                <BrailleCell
+                                  key={j}
+                                  cell={cell}
+                                  className="lesson-char-cell"
+                                  dotClassName="lesson-char-dot"
+                                />
+                              ))}
+                            </span>
+                          ))
+                        : w.cells.map((cell, j) => (
+                            <BrailleCell
+                              key={j}
+                              cell={cell}
+                              className="lesson-char-cell"
+                              dotClassName="lesson-char-dot"
+                            />
+                          ))}
                     </span>
                     <details className="lesson-reading-check">
-                      <summary>Show word {i + 1}</summary>
+                      <summary>
+                        Show {itemName} {i + 1}
+                      </summary>
                       <span className="lesson-reading-answer">
                         <span className="lesson-example-print">{w.word}</span>{' '}
-                        <span className="lesson-example-note">({w.pieces.map((p) => p.print).join(' + ')})</span>
+                        <span className="lesson-example-note">
+                          ({lesson.readingNotes?.[i] ?? w.pieces.map((p) => p.print).join(' + ')})
+                        </span>
                       </span>
                     </details>
                   </li>

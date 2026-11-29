@@ -290,7 +290,7 @@
       "braille": "⠮ ⠄⠼⠊⠚⠎"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx checks that each lesson word has exactly this braille.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx and letters-on-their-own.test.tsx check that each lesson word has exactly this braille.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -351,6 +351,66 @@
       "rule": "10.10.7",
       "print": "toner",
       "braille": "⠞⠕⠝⠻"
+    },
+    {
+      "rule": "5.2.1",
+      "print": "the vowels are: a, e, i, o and u",
+      "braille": "⠮ ⠧⠪⠑⠇⠎ ⠜⠑⠒ ⠁⠂ ⠰⠑⠂ ⠊⠂ ⠕ ⠯ ⠰⠥"
+    },
+    {
+      "rule": "5.2.1",
+      "print": "Mrs X and Mr O",
+      "braille": "⠠⠍⠗⠎ ⠰⠠⠭ ⠯ ⠠⠍⠗ ⠠⠕"
+    },
+    {
+      "rule": "5.2.1",
+      "print": "J. S. Bach",
+      "braille": "⠰⠠⠚⠲ ⠰⠠⠎⠲ ⠠⠃⠁⠡"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "b-1",
+      "braille": "⠰⠃⠤⠼⠁"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "B-team",
+      "braille": "⠰⠠⠃⠤⠞⠂⠍"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "p. 7",
+      "braille": "⠰⠏⠲ ⠼⠛"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "p7",
+      "braille": "⠏⠼⠛"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "p's and q's.",
+      "braille": "⠰⠏⠄⠎ ⠯ ⠰⠟⠄⠎⠲"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "the people's right",
+      "braille": "⠮ ⠏⠄⠎ ⠐⠗"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "What have you d…",
+      "braille": "⠠⠱⠁⠞ ⠓ ⠽ ⠰⠙⠲⠲⠲"
+    },
+    {
+      "rule": "5.7.2",
+      "print": "al dente",
+      "braille": "⠰⠁⠇ ⠙⠢⠞⠑"
+    },
+    {
+      "rule": "5.7.2",
+      "print": "Use the ALT key.",
+      "braille": "⠠⠥⠎⠑ ⠮ ⠰⠠⠠⠁⠇⠞ ⠅⠑⠽⠲"
     }
   ]
 }

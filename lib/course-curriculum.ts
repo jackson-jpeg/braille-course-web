@@ -31,7 +31,7 @@ import {
   MIDDLE_GROUPSIGNS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
-import { type ContractedWord, contractedWord } from './braille/contracted';
+import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
 import { describeCell, describeCells, renderProse } from './braille/prose';
 import type { InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
@@ -46,8 +46,11 @@ export interface CharItem {
   cellNames: string[];
   /** Short teaching note (already rendered). */
   note?: string;
-  /** Where the cells came from: a letter, a sign on its own, print transcribed, or a contraction. */
-  source: 'letter' | 'sign' | 'print' | 'contraction';
+  /**
+   * Where the cells came from: a letter, a sign on its own, print transcribed, a contraction, or a letter standing
+   * alone in contracted braille (grade 1 indicator first, ICEB 5.7.1; print "b on its own").
+   */
+  source: 'letter' | 'sign' | 'print' | 'contraction' | 'standalone';
   /** For contractions: the kind (wordsign, groupsign…). */
   contractionKind?: Contraction['kind'];
 }
@@ -73,6 +76,12 @@ export interface Lesson {
   readingWords?: ContractedWord[];
   /** One line above the reading words (defaults to the word-endings wording). */
   readingIntro?: string;
+  /** Heading over the reading words (default "Read These Words"). */
+  readingHeading?: string;
+  /** What one reading item is called in "Show word 1" and its label (default "word"). */
+  readingItemName?: string;
+  /** Shown with each answer instead of the pieces, one per reading word (e.g. why an indicator is there). */
+  readingNotes?: string[];
   practiceGameId?: GameId;
   practiceGameLabel?: string;
   /** Props for the practice game, e.g. a fixed level. */
@@ -316,6 +325,100 @@ export const PREFERENCE_WORDS: readonly PreferenceWord[] = [
   pref('sting', ['st', 'ing'], '10.10.5', 'ing', 'in'),
   pref('toner', ['t', 'o', 'n', 'er'], '10.10.7', 'er', 'one'),
 ];
+/** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
+export function letterOnItsOwn(l: string): Cell[] {
+  const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
+  if (l !== l.toLowerCase()) cells.push(...INDICATORS.capitalLetter.cells);
+  return [...cells, LETTER_CELLS[l.toLowerCase()]];
+}
+
+/** The letters a lone letter must be guarded for: every letter that is also an alphabetic wordsign. */
+export const WORDSIGN_LETTERS: readonly string[] = ALPHABETIC_WORDSIGNS.map(([, l]) => l);
+
+export interface Grade1Example {
+  phrase: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+/** Examples printed under ICEB 5.2.1, 5.7.1 and 5.7.2 (rulebook fixture), with what each one shows. */
+export const GRADE1_EXAMPLES: readonly Grade1Example[] = [
+  {
+    phrase: contractedPhrase('the vowels are: a, e, i, o and u', [
+      'the',
+      '= v',
+      'ow',
+      '=els ',
+      'ar',
+      '=e: a, ',
+      '|g1',
+      '=e, i, o ',
+      'and',
+      '= ',
+      '|g1',
+      '=u',
+    ]),
+    rule: '5.2.1',
+    note: 'a, i and o need no indicator: on their own they have no contraction meaning. e and u do, so each takes the grade 1 indicator.',
+  },
+  {
+    phrase: contractedPhrase('Mrs X and Mr O', ['=Mrs ', '|g1', '=X ', 'and', '= Mr O']),
+    rule: '5.2.1',
+    note: 'X on its own would read as “it,” so it takes the grade 1 indicator, before the capital indicator. O needs none.',
+  },
+  {
+    phrase: contractedPhrase('J. S. Bach', ['|g1', '=J. ', '|g1', '=S. Ba', 'ch']),
+    rule: '5.2.1',
+    note: 'J would read as “just” and S as “so,” so each takes the grade 1 indicator. “Bach” uses “ch.”',
+  },
+  {
+    phrase: contractedPhrase('b-1', ['|g1', '=b-1']),
+    rule: '5.7.1',
+    note: 'A hyphen does not join b to the number: b stands alone, and without the indicator it reads as “but.”',
+  },
+  {
+    phrase: contractedPhrase('B-team', ['|g1', '=B-t', 'ea', '=m']),
+    rule: '5.7.1',
+    note: 'B stands alone before the hyphen. The grade 1 indicator comes first, then the capital indicator.',
+  },
+  {
+    phrase: contractedPhrase('p. 7', ['|g1', '=p. 7']),
+    rule: '5.7.1',
+    note: 'p before a period and a space stands alone, so it takes the indicator. On its own it reads as “people.”',
+  },
+  {
+    phrase: contractedPhrase('p7', ['=p7']),
+    rule: '5.7.1',
+    note: 'Here p touches the 7, so it is not standing alone and needs no indicator.',
+  },
+  {
+    phrase: contractedPhrase("p's and q's.", ['|g1', "=p's ", 'and', '= ', '|g1', "=q's."]),
+    rule: '5.7.1',
+    note: 'An apostrophe and s do not stop a letter standing alone, so p and q each take the grade 1 indicator.',
+  },
+  {
+    phrase: contractedPhrase("the people's right", ['the', '= ', 'people', "='s ", 'right/initial-letter']),
+    rule: '5.7.1',
+    note: 'Here the cell is the word “people,” so there is no indicator. “right” is a two-cell word.',
+  },
+  {
+    phrase: contractedPhrase('What have you d…', ['^wh', '=at ', 'have', '= ', 'you', '= ', '|g1', '=d…']),
+    rule: '5.7.1',
+    note: 'A cut-off d still stands alone. Without the indicator it would read as “do.”',
+  },
+  {
+    phrase: contractedPhrase('al dente', ['|g1', '=al d', 'en', '=te']),
+    rule: '5.7.2',
+    note: 'Without the indicator, the letters al would read as the shortform for “also.”',
+  },
+  {
+    phrase: contractedPhrase('Use the ALT key.', ['=Use ', 'the', '= ', '|g1', '=ALT key.']),
+    rule: '5.7.2',
+    note: 'The letters ALT would read as the shortform for “altogether,” so the grade 1 indicator comes first.',
+  },
+];
+
 const STRONG_CONTRACTION_TEXTS = CONTRACTIONS.filter((c) => c.kind === 'strong-contraction').map((c) => c.text);
 
 /** The three first cells, each with the words it starts ("“day”, “ever”, …"). */
@@ -855,7 +958,51 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'review' },
-        tip: 'When two signs could fit, count the cells: the shorter spelling wins. Next, read whole sentences that mix every family.',
+        tip: 'When two signs could fit, count the cells: the shorter spelling wins. Next, how to write a letter on its own, now that most letters are also words.',
+      },
+      {
+        slug: 'letters-on-their-own',
+        title: 'Letters on Their Own',
+        moduleId: 'grade2',
+        summary: 'Now that b means “but,” how to write just the letter b.',
+        intro: [
+          'In contracted braille most letters are also words: on its own, b is “but” and p is “people.” So how do you write just the letter? ICEB rule 5.7.1 answers: put the grade 1 indicator in front.',
+          P(
+            'The {name:grade1Symbol} ({dots:grade1Symbol}) says “the next cell is a plain letter, not a contraction.” You need it whenever a letter stands alone, with a space or punctuation on each side: a list of letters, an initial, “plan b.”',
+          ),
+          `${WORDSIGN_LETTERS.length} letters, b to z without i and o, are alphabetic wordsigns, so a lone one takes the indicator. a, i and o never need it, because on their own they have no contraction meaning (rule 5.2.1).`,
+          'With a capital, the grade 1 indicator comes first, then the capital indicator, as in “Mrs X” (rule 5.8.1). Inside a word, or touching a number, a letter is not standing alone and needs nothing: “p7.”',
+          'Letter groups need it too when they would read as a shortform: “al” on its own is the shortform for “also,” so the letters al take the grade 1 indicator (rule 5.7.2).',
+          `Write the indicator and three lone letters below, then read ${GRADE1_EXAMPLES.length} examples, every one printed in the rulebook under rule 5.2.1 or 5.7.`,
+        ],
+        chars: [
+          signItem(INDICATORS.grade1Symbol, 'Before a letter standing alone: {dots:grade1Symbol}.'),
+          {
+            print: 'b on its own',
+            cells: letterOnItsOwn('b'),
+            cellNames: ['grade 1 indicator', 'letter b'],
+            note: 'Without the indicator, b on its own reads as “but.”',
+            source: 'standalone',
+          },
+          {
+            print: 'X on its own',
+            cells: letterOnItsOwn('X'),
+            cellNames: ['grade 1 indicator', 'capital letter indicator', 'letter x'],
+            note: 'The grade 1 indicator comes before the capital indicator.',
+            source: 'standalone',
+          },
+          letter('a', 'a, i and o need no indicator on their own.'),
+        ],
+        readingWords: GRADE1_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: GRADE1_EXAMPLES.map((e) => e.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find every grade 1 indicator and say why it is there.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'standalone' },
+        tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator.',
       },
     ],
   },
@@ -945,6 +1092,8 @@ export function brailleInventory(): InventoryItem[] {
   }
   // Words the lessons spell out in contracted braille.
   items.push({ where: 'lesson:strong-groupsigns', print: 'bath', table: 'g2', cells: BATH.cells });
+  for (const l of ['b', 'X'])
+    items.push({ where: 'lesson:letters-on-their-own', print: l, table: 'g2', cells: letterOnItsOwn(l) });
   for (const lesson of ALL_LESSONS)
     for (const w of lesson.readingWords ?? [])
       items.push({ where: `lesson:${lesson.slug}`, print: w.word, table: 'g2', cells: w.cells });

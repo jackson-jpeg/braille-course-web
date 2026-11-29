@@ -118,6 +118,14 @@ describe('every taught cell comes from the canonical data', () => {
           expect(c.cells).toEqual(sign!.cells);
           break;
         }
+        case 'standalone': {
+          // "b on its own": grade 1 indicator, a capital indicator for a capital, then the letter (ICEB 5.7.1, 5.8.1).
+          const l = c.print.split(' ')[0];
+          const cap = l === l.toUpperCase() ? [...INDICATORS.capitalLetter.cells] : [];
+          expect(c.print).toBe(`${l} on its own`);
+          expect(c.cells).toEqual([...INDICATORS.grade1Symbol.cells, ...cap, LETTER_CELLS[l.toLowerCase()]]);
+          break;
+        }
         case 'contraction': {
           const found = [
             ...CONTRACTIONS,
