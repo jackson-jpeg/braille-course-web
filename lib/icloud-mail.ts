@@ -42,6 +42,8 @@ export interface ImapEmail {
   to: string | string[];
   subject: string;
   created_at: string;
+  /** iCloud's own read state (the \\Seen flag), the same on every device. */
+  seen?: boolean;
   attachments?: { filename: string; content_type: string; size?: number }[];
 }
 
@@ -91,6 +93,7 @@ export async function listReceivedEmails(limit = 50, offset = 0): Promise<Receiv
       for await (const msg of client.fetch(`${startSeq}:${endSeq}`, {
         uid: true,
         envelope: true,
+        flags: true,
         bodyStructure: true,
       })) {
         const env = msg.envelope;
@@ -113,6 +116,7 @@ export async function listReceivedEmails(limit = 50, offset = 0): Promise<Receiv
           to: to.length === 1 ? to[0] : to,
           subject: env.subject || '',
           created_at: env.date?.toISOString() || new Date().toISOString(),
+          seen: !!msg.flags?.has('\\Seen'),
           ...(attachments.length > 0 ? { attachments } : {}),
         });
       }
@@ -221,7 +225,11 @@ function walkStructure(node: BodyStructureNode, out: { filename: string; content
   }
 }
 
-export async function getReceivedEmail(uid: string): Promise<ImapEmailDetail | null> {
+/**
+ * One message in full. Opening it marks it read in iCloud, on purpose and only that: the body is read without
+ * touching flags (EXAMINE), then the \\Seen flag alone is added, so the admin and Mail on her phone agree.
+ */
+export async function getReceivedEmail(uid: string, markSeen = true): Promise<ImapEmailDetail | null> {
   if (!process.env.ICLOUD_EMAIL || !process.env.ICLOUD_APP_PASSWORD) {
     throw new Error('Missing ICLOUD_EMAIL or ICLOUD_APP_PASSWORD env vars');
   }
@@ -229,12 +237,25 @@ export async function getReceivedEmail(uid: string): Promise<ImapEmailDetail | n
 
   try {
     await client.connect();
-    const lock = await client.getMailboxLock('INBOX');
-
+    let result: Awaited<ReturnType<typeof client.fetchOne>>;
+    const peek = await client.getMailboxLock('INBOX', { readOnly: true });
     try {
-      const result = await client.fetchOne(uid, { source: true }, { uid: true });
-      if (!result || !result.source) return null;
+      result = await client.fetchOne(uid, { source: true }, { uid: true });
+    } finally {
+      peek.release();
+    }
+    if (!result || !result.source) return null;
 
+    if (markSeen) {
+      const lock = await client.getMailboxLock('INBOX');
+      try {
+        await client.messageFlagsAdd(uid, ['\\Seen'], { uid: true });
+      } finally {
+        lock.release();
+      }
+    }
+
+    {
       const parsed = await parseEmail(result.source);
 
       const attachments = (parsed.attachments || []).map((a) => ({
@@ -255,10 +276,9 @@ export async function getReceivedEmail(uid: string): Promise<ImapEmailDetail | n
         created_at: parsed.date?.toISOString() || new Date().toISOString(),
         html: parsed.html || '',
         text: parsed.text || '',
+        seen: true,
         ...(attachments.length > 0 ? { attachments } : {}),
       };
-    } finally {
-      lock.release();
     }
   } finally {
     await client.logout();

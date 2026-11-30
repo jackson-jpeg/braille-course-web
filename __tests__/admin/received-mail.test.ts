@@ -7,7 +7,7 @@
  */
 import { NextRequest } from 'next/server';
 
-type Msg = { uid: number; from: string; date: Date };
+type Msg = { uid: number; from: string; date: Date; seen?: boolean };
 
 const state = {
   inbox: [] as Msg[],
@@ -39,7 +39,11 @@ jest.mock('imapflow', () => ({
         msgs = state.inbox.slice(a - 1, b); // sequence numbers are 1-based positions, oldest first
       }
       for (const m of msgs)
-        yield { uid: m.uid, envelope: { from: [{ address: m.from }], to: [], subject: `s${m.uid}`, date: m.date } };
+        yield {
+          uid: m.uid,
+          flags: new Set(m.seen ? ['\\Seen'] : []),
+          envelope: { from: [{ address: m.from }], to: [], subject: `s${m.uid}`, date: m.date },
+        };
     }
     async messageMove(range: string, dest: string, opts: { uid?: boolean }) {
       state.calls.push(`move ${range} -> ${dest} uid=${!!opts?.uid}`);
@@ -51,8 +55,12 @@ jest.mock('imapflow', () => ({
       state.calls.push('DELETE');
       return true;
     }
-    async messageFlagsAdd() {
-      state.calls.push('FLAGS');
+    async fetchOne(uid: string) {
+      state.calls.push(`fetchOne ${uid} readOnly=${state.readOnly[state.readOnly.length - 1]}`);
+      return { source: Buffer.from(`From: a@b.com\r\nSubject: hi\r\n\r\nbody`) };
+    }
+    async messageFlagsAdd(range: string, flags: string[], opts: { uid?: boolean }) {
+      state.calls.push(`flags ${range} +${flags.join(',')} uid=${!!opts?.uid}`);
       return true;
     }
   },
@@ -74,7 +82,7 @@ beforeEach(() => {
   state.readOnly = [];
 });
 
-import { listReceivedEmails, moveReceivedEmails, pickFolder } from '@/lib/icloud-mail';
+import { getReceivedEmail, listReceivedEmails, moveReceivedEmails, pickFolder } from '@/lib/icloud-mail';
 
 describe('listing pages through the whole inbox', () => {
   test('102 messages: the first page of 50 is the newest and says there is more; later pages reach the oldest', async () => {
@@ -129,10 +137,29 @@ describe('Archive and Delete move messages; nothing is expunged', () => {
     expect(pickFolder([{ path: 'INBOX', name: 'INBOX' }], 'trash')).toBeNull();
   });
 
-  test('the library never calls an expunge or a delete flag', () => {
+  test('the library never expunges or sets a delete flag; the only flag it ever adds is Seen', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const src = require('fs').readFileSync(require('path').join(process.cwd(), 'lib/icloud-mail.ts'), 'utf8');
-    expect(src).not.toMatch(/messageDelete|expunge|\\\\Deleted|messageFlagsAdd/);
+    expect(src).not.toMatch(/messageDelete|expunge|Deleted'/);
+    const adds = [...src.matchAll(/messageFlagsAdd\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(adds).toEqual(["uid, ['\\\\Seen'], { uid: true }"]);
+  });
+});
+
+describe('read state comes from iCloud', () => {
+  test('the list reports each message as seen or not, from its flags', async () => {
+    state.inbox[101].seen = true;
+    const p = await listReceivedEmails(2, 0);
+    expect(p.emails.map((e) => [e.id, e.seen])).toEqual([
+      ['102', true],
+      ['101', false],
+    ]);
+  });
+
+  test('opening a message reads it without touching flags, then adds Seen and nothing else', async () => {
+    const e = await getReceivedEmail('7');
+    expect(e?.seen).toBe(true);
+    expect(state.calls).toEqual(['fetchOne 7 readOnly=true', 'flags 7 +\\Seen uid=true']);
   });
 });
 

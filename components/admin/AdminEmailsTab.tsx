@@ -259,6 +259,8 @@ export default function AdminEmailsTab({
   }
 
   function markEmailRead(id: string) {
+    // iCloud now holds the read state (opening an email marks it read there); keep the list in step.
+    setReceivedEmails((prev) => prev.map((e) => (e.id === id ? { ...e, seen: true } : e)));
     setReadEmailIds((prev) => {
       const next = new Set(prev);
       next.add(id);
@@ -271,9 +273,15 @@ export default function AdminEmailsTab({
     });
   }
 
+  /** Unread = iCloud says so; an older server reply without `seen` falls back to this browser's memory. */
+  function isUnreadEmail(e: ReceivedEmail) {
+    return e.seen === undefined ? !readEmailIds.has(e.id) : !e.seen;
+  }
+
   // Unread count for received emails
   const unreadCount = useMemo(() => {
-    return receivedEmails.filter((e) => !readEmailIds.has(e.id)).length;
+    return receivedEmails.filter((e) => isUnreadEmail(e)).length;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [receivedEmails, readEmailIds]);
 
   // Live preview HTML
@@ -1566,7 +1574,7 @@ export default function AdminEmailsTab({
                 </div>
               ) : (
                 filteredReceivedEmails.map((em) => {
-                  const isUnread = !readEmailIds.has(em.id);
+                  const isUnread = isUnreadEmail(em);
                   const label = `email from ${em.from}: ${em.subject || '(no subject)'}`;
                   if (selectMode)
                     return (
@@ -1607,7 +1615,7 @@ export default function AdminEmailsTab({
                       }}
                       tabIndex={0}
                       role="button"
-                      aria-label={`View ${label}`}
+                      aria-label={`${isUnread ? 'Unread. ' : ''}View ${label}`}
                     >
                       <div className="admin-thread-line1">
                         <span className="admin-thread-recipient">

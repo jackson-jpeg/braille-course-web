@@ -48,6 +48,8 @@ export interface ReceivedEmail {
   to: string | string[];
   subject: string;
   created_at: string;
+  /** iCloud's read state. */
+  seen?: boolean;
   attachments?: { filename: string; content_type: string; size?: number }[];
 }
 
