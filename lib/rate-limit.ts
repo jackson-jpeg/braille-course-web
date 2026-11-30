@@ -3,6 +3,9 @@
 // For stricter guarantees, swap to Vercel KV or Upstash Redis.
 
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+/** Admin login: a wrong password costs this long, so guessing is slow even across many server instances. */
+export const WRONG_PASSWORD_DELAY_MS = 1000;
 const DEFAULT_MAX = 5;
 
 // Routes that need higher limits
