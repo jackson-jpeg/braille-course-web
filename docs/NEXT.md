@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [x] New lesson Money, Percent and Other Symbols (ICEB section 3: & @ $ ¢ € £ # % and the math signs), lesson 24 of 26, with Contraction Sprint set "Symbols": 12 section 3 examples (rulebook fixture + liblouis), LIVE 2026-11-29 23:46Z (`593e949`). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Italic, Bold and Underline (ICEB 9.2 to 9.4, typeform indicators), lesson 23 of 25, with Contraction Sprint set "Italic, bold, underline": 12 section 9 examples (rulebook fixture + liblouis with typeforms; the oracle now passes print emphasis). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Letters on Their Own (ICEB 5.2.1, 5.7, 5.8.1: the grade 1 indicator before a lone letter in contracted braille), lesson 22 of 24, with Contraction Sprint set "Letters on their own": 12 rule 5 examples (rulebook fixture + liblouis). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Choosing Contractions (ICEB 10.10, Preference), lesson 21 of 23, the review of every family: 12 rule 10.10 example words (rulebook fixture + liblouis), Contraction Sprint set "Mixed review" (all families plus "which sign won?"). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
