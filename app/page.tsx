@@ -26,6 +26,8 @@ export default function HubPage() {
         <div className="hub-hero-content">
           <BrailleHero />
 
+          {/* Photo spot: Delaney's portrait goes here, above her name, once she picks one (.hub-hero-photo). */}
+
           <h1>
             <em>Delaney Costello</em>
             <br />
@@ -33,6 +35,15 @@ export default function HubPage() {
           </h1>
 
           <p className="hub-hero-subtitle">Braille Instruction &amp; TVI Services</p>
+
+          <div className="hub-hero-actions">
+            <Link href="/appointments" className="cta-button">
+              Book a session
+            </Link>
+            <Link href="/learn" className="hub-hero-secondary">
+              Start the free course
+            </Link>
+          </div>
         </div>
       </section>
 

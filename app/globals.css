@@ -1211,10 +1211,12 @@ body::after {
   box-shadow: 0 4px 20px rgba(212, 168, 83, 0.3);
   position: relative;
   overflow: hidden;
+  isolation: isolate; /* the sheen below paints under the label, not over it */
 }
 .cta-button::before {
   content: '';
   position: absolute;
+  z-index: -1;
   top: 0;
   left: -100%;
   width: 200%;
@@ -3378,6 +3380,59 @@ body::after {
   font-weight: 500;
   margin-bottom: 24px;
   animation: fadeDown 1s ease-out 0.45s both;
+}
+
+/* Home hero: two actions under the name and title (UX pass 2026-11-30, item 3). */
+.hub-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.hub-hero-actions .cta-button {
+  padding: 16px 34px;
+}
+.hub-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 32px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius-full);
+  color: var(--navy);
+  font-family: var(--font-body), 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background var(--transition-micro),
+    color var(--transition-micro);
+}
+.hub-hero-secondary:hover,
+.hub-hero-secondary:focus-visible {
+  background: var(--navy);
+  color: var(--cream);
+}
+/* Reserved for Delaney's portrait (not placed yet). */
+.hub-hero-photo {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+@media (max-width: 420px) {
+  .hub-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hub-hero-actions a {
+    justify-content: center;
+  }
 }
 
 .hub-hero-description {
