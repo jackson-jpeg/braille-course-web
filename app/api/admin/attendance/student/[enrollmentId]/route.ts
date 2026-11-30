@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { prisma } from '@/lib/prisma';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -53,6 +54,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ enro
       },
     });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });
   }
 }

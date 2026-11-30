@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { del } from '@vercel/blob';
 import { prisma } from '@/lib/prisma';
 import { isAuthorized } from '@/lib/admin-auth';
@@ -25,6 +26,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       material: { ...material, createdAt: material.createdAt.toISOString() },
     });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     console.error('Material update error:', (err as Error).message);
     return NextResponse.json({ error: 'Failed to update material' }, { status: 500 });
   }
@@ -52,6 +54,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     console.error('Material delete error:', (err as Error).message);
     return NextResponse.json({ error: 'Failed to delete material' }, { status: 500 });
   }

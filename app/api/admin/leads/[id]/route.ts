@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { prisma } from '@/lib/prisma';
 import { isAuthorized } from '@/lib/admin-auth';
 import { ACTIVE_LEAD } from '@/lib/leads';
@@ -47,7 +48,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         updatedAt: lead.updatedAt.toISOString(),
       },
     });
-  } catch {
+  } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: 'Failed to update lead' }, { status: 500 });
   }
 }
@@ -62,7 +64,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     const { id } = await params;
     await prisma.lead.update({ where: { id, ...ACTIVE_LEAD }, data: { deletedAt: new Date() } });
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: 'Failed to delete lead' }, { status: 500 });
   }
 }

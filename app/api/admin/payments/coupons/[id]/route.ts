@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { stripe } from '@/lib/stripe';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -18,6 +19,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const coupon = await stripe.coupons.update(id, { name });
     return NextResponse.json({ coupon });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     const message = err instanceof Error ? err.message : 'Failed to update coupon';
     return NextResponse.json({ error: message }, { status: 500 });
   }
@@ -34,6 +36,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     await stripe.coupons.del(id);
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     const message = err instanceof Error ? err.message : 'Failed to delete coupon';
     return NextResponse.json({ error: message }, { status: 500 });
   }

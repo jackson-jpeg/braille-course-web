@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { stripe } from '@/lib/stripe';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -18,6 +19,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const link = await stripe.paymentLinks.update(id, { active });
     return NextResponse.json({ link });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     const message = err instanceof Error ? err.message : 'Failed to update payment link';
     return NextResponse.json({ error: message }, { status: 500 });
   }

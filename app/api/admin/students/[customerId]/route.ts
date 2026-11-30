@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { stripe } from '@/lib/stripe';
 import { resend } from '@/lib/resend';
 import { isAuthorized } from '@/lib/admin-auth';
@@ -90,6 +91,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cust
       ),
     });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     console.error('Student detail API error:', err);
     return NextResponse.json({ error: 'Failed to fetch student details' }, { status: 500 });
   }
