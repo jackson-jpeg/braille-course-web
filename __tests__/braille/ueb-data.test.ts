@@ -24,6 +24,7 @@ import {
   PUNCTUATION,
   RULEBOOK,
   SYMBOLS,
+  MODIFIERS,
   type Cell,
   cellKey,
   cellToGrid,
@@ -224,6 +225,16 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
     ['euro', /^euro sign/],
     ['pound', /^pound sign \(pound sterling\)/],
     ['hash', /^number sign \(crosshatch, hash, pound sign\)/],
+    ['grave', /grave accent above following letter$/],
+    ['acute', /acute accent above following letter$/],
+    ['circumflex', /^circumflex above following letter$/],
+    ['tilde', /tilde above following letter$/],
+    ['diaeresis', /^diaeresis \(umlaut\) above following letter$/],
+    ['ring', /^ring \(circle\) above following letter$/],
+    ['caron', /^caron \(hacek, wedge\) above following letter$/],
+    ['cedilla', /^cedilla below following letter$/],
+    ['breve', /^breve above following letter$/],
+    ['macron', /^macron above following letter$/],
     ['percent', /^percent sign/],
     ['plus', /^plus sign/],
     ['minus', /^minus sign/],
@@ -235,8 +246,20 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
 
   test('every indicator, punctuation mark and symbol on the site is covered by this test', () => {
     const covered = new Set([...expected.map(([id]) => id), 'capitalLetter', 'numeric']);
-    const all = [...Object.keys(INDICATORS), ...Object.keys(PUNCTUATION), ...Object.keys(SYMBOLS)];
+    const all = [
+      ...Object.keys(INDICATORS),
+      ...Object.keys(PUNCTUATION),
+      ...Object.keys(SYMBOLS),
+      ...Object.keys(MODIFIERS),
+    ];
     expect(all.filter((id) => !covered.has(id))).toEqual([]);
+  });
+
+  test('each modifier is the combining mark the rulebook table shows for it', () => {
+    for (const m of Object.values(MODIFIERS)) {
+      const e = entries.find((x) => x.section === '4.2' && x.braille === cellsToUnicode(m.cells))!;
+      expect([m.id, e.print ?? e.text[0]]).toEqual([m.id, m.print]);
+    }
   });
 
   test.each(expected)('%s matches the rulebook table in its cited section', (id, words) => {

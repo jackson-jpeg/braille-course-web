@@ -12,7 +12,15 @@ import { transcribeTokens } from '@/lib/braille/transcribe';
 import { contractedWord } from '@/lib/braille/contracted';
 import type { ContractedSentenceSpec } from './sentence-bank';
 
-export type DecoderTokenKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol' | 'space' | 'contraction';
+export type DecoderTokenKind =
+  | 'letter'
+  | 'digit'
+  | 'indicator'
+  | 'punctuation'
+  | 'symbol'
+  | 'modifier'
+  | 'space'
+  | 'contraction';
 
 export interface DecoderToken {
   kind: DecoderTokenKind;

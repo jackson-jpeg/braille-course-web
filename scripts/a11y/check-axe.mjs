@@ -128,6 +128,7 @@ for (const width of [1280, 390]) {
     'letters-on-their-own',
     'italic-bold-underline',
     'symbols',
+    'accented-letters',
   ]) {
     const reading = `/learn/${slug}`;
     // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:

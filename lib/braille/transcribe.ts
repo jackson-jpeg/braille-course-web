@@ -25,6 +25,9 @@
  *   - 7.5.3 / 7.5.4   a question mark at the start of a symbols-sequence (or after a hyphen or
  *                     dash) takes the grade 1 indicator.
  *   - 7.6.5           straight double quotes are treated as directional (opening / closing).
+ *   - 4.2.1 / 4.2.2   a letter with an accent (é, ñ, ü…) is the modifier, then the letter; a capital
+ *                     indicator goes before the modifier (É → ⠠⠘⠌⠑); modifiers do not end
+ *                     capitalized word mode (4.2.3, AOÛT → ⠠⠠⠁⠕⠘⠩⠥⠞).
  */
 
 import {
@@ -33,12 +36,13 @@ import {
   DIGIT_CELLS,
   INDICATORS,
   LETTER_CELLS,
+  MODIFIER_BY_MARK,
   PUNCTUATION,
   SYMBOLS,
   cellsToUnicode,
 } from './ueb';
 
-export type TokenKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol' | 'space';
+export type TokenKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol' | 'modifier' | 'space';
 
 /** One piece of the braille output: a sign (one or more cells) and the print it came from. */
 export interface BrailleToken {
@@ -57,7 +61,18 @@ export class TranscriptionError extends Error {}
 const BLANK: Cell = [];
 const OPENERS = new Set(['(', '“', '‘', '"']);
 const CLOSER_TO_OPENER: Readonly<Record<string, string>> = { ')': '(', '”': '“', '’': '‘', '"': '"' };
-const LETTER_RE = /[A-Za-z]/;
+const PLAIN_LETTER_RE = /[A-Za-z]/;
+
+/** A letter with one accent: its plain letter and the modifier (ICEB 4.2), or undefined. */
+function accented(ch: string): { base: string; modifier: Sign } | undefined {
+  const [base, mark, ...rest] = [...ch.normalize('NFD')];
+  if (rest.length || !mark || !PLAIN_LETTER_RE.test(base)) return undefined;
+  const modifier = MODIFIER_BY_MARK.get(mark);
+  return modifier && { base, modifier };
+}
+
+/** Letters: a to z, either case, plain or with one accent the site knows. */
+const LETTER_RE = { test: (s: string) => [...s].some((c) => PLAIN_LETTER_RE.test(c) || accented(c) !== undefined) };
 const DIGIT_RE = /[0-9]/;
 const LOWER_A_TO_J = /[a-j]/;
 
@@ -277,7 +292,11 @@ export function transcribeTokens(text: string): BrailleToken[] {
         numeric = false;
         afterNumericSymbol = false;
         out.push(...(capPrefix.get(k) ?? []));
-        out.push(letterToken(ch));
+        const acc = accented(ch);
+        if (acc) {
+          out.push(signToken(acc.modifier, ''));
+          out.push({ ...letterToken(acc.base), print: ch });
+        } else out.push(letterToken(ch));
         if (terminatorAfter.has(k)) out.push(signToken(INDICATORS.capitalsTerminator, ''));
       } else if ((ch === '.' || ch === ',') && numeric && (DIGIT_RE.test(next) || next === '.')) {
         // Period and comma are numeric-mode symbols (6.2.1): a decimal point, a digit-group comma,

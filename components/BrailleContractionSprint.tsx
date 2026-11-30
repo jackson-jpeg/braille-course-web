@@ -88,7 +88,14 @@ const SYMBOL_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Find the cells for this symbol',
   application: '',
 };
+/** Accents: the modifiers of ICEB 4.2. */
+const ACCENT_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which accent is this?',
+  recall: 'Find the cells for this accent',
+  application: '',
+};
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];
   if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];
   if (set === 'typeforms') return TYPEFORM_LABELS[spec.prompt.kind];
   if (set === 'standalone') return STANDALONE_LABELS[spec.prompt.kind];
@@ -395,7 +402,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                 <span
                   className={`csprint-cells${promptCells.length >= LONG_SIGN ? ' csprint-cells-long' : ''}`}
                   role="img"
-                  aria-label={`${focus === 'typeforms' ? 'Indicator' : focus === 'symbols' ? 'Symbol' : 'Contraction'} cells, ${describeCells(promptCells)}`}
+                  aria-label={`${focus === 'typeforms' ? 'Indicator' : focus === 'symbols' ? 'Symbol' : focus === 'accents' ? 'Accent' : 'Contraction'} cells, ${describeCells(promptCells)}`}
                 >
                   {promptCells.map((c, j) => (
                     <BrailleCell

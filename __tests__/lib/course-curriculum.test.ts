@@ -23,6 +23,7 @@ import {
   INDICATORS,
   LETTER_CELLS,
   SYMBOLS,
+  MODIFIERS,
   PUNCTUATION,
   cellsKey,
   dotPosition,
@@ -114,9 +115,12 @@ describe('every taught cell comes from the canonical data', () => {
           expect(cellsKey(c.cells)).toBe(cellsKey(transcribe(c.print)));
           break;
         case 'sign': {
-          const sign = [...Object.values(INDICATORS), ...Object.values(PUNCTUATION), ...Object.values(SYMBOLS)].find(
-            (s) => s.name === c.print,
-          );
+          const sign = [
+            ...Object.values(INDICATORS),
+            ...Object.values(PUNCTUATION),
+            ...Object.values(SYMBOLS),
+            ...Object.values(MODIFIERS),
+          ].find((s) => s.name === c.print);
           expect(sign).toBeDefined();
           expect(c.cells).toEqual(sign!.cells);
           break;

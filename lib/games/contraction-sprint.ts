@@ -29,6 +29,8 @@ import {
   SHORTFORMS,
   SYMBOLS,
   type SymbolId,
+  MODIFIERS,
+  type ModifierId,
   MIDDLE_GROUPSIGNS,
   cellKey,
   cellsKey,
@@ -408,14 +410,22 @@ export function nextFocusQuestion(
 /* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
 
 /** A practice set: one family (a focus set) or the mixed review of all of them. */
-export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms' | 'symbols';
-export const SPRINT_SETS: readonly SprintSet[] = [...SPRINT_FOCUSES, 'review', 'standalone', 'typeforms', 'symbols'];
+export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms' | 'symbols' | 'accents';
+export const SPRINT_SETS: readonly SprintSet[] = [
+  ...SPRINT_FOCUSES,
+  'review',
+  'standalone',
+  'typeforms',
+  'symbols',
+  'accents',
+];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
   review: 'Mixed review',
   standalone: 'Letters on their own',
   typeforms: 'Italic, bold, underline',
   symbols: 'Symbols',
+  accents: 'Accents',
 };
 
 /**
@@ -561,7 +571,7 @@ export function typeformSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> 
 
 /** A set of signs with their own cells each: recognition (cells → name) and recall (name → cells). */
 function signSpecsByKind(
-  set: 'typeforms' | 'symbols',
+  set: 'typeforms' | 'symbols' | 'accents',
   signs: readonly { id: string; name: string; cells: readonly Cell[] }[],
 ): Record<SprintQuestionKind, SprintSpec[]> {
   const name = (s: (typeof signs)[number]): SprintChoice => ({ key: s.id, label: s.name });
@@ -601,6 +611,20 @@ export function symbolSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
 }
 let symbolCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
+/* ── Accents: the modifiers of ICEB 4.2, for the Accented Letters lesson ── */
+
+/** Every modifier in lib/braille/ueb.ts: the accents and other marks written before a letter. */
+export const MODIFIER_IDS: readonly ModifierId[] = Object.keys(MODIFIERS) as ModifierId[];
+
+/** recognition: a modifier's cells → its name; recall: its name → its cells. Each has its own cells. */
+export function accentSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  return signSpecsByKind(
+    'accents',
+    MODIFIER_IDS.map((id) => MODIFIERS[id]),
+  );
+}
+let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
 const TYPEFORM_WEIGHTS: readonly [SprintQuestionKind, number][] = [
   ['recognition', 0.5],
   ['recall', 0.5],
@@ -613,6 +637,10 @@ export function nextSetQuestion(
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
+  if (set === 'accents') {
+    accentCache ??= accentSpecsByKind();
+    return pickFrom(TYPEFORM_WEIGHTS, accentCache, recentIds, random);
+  }
   if (set === 'symbols') {
     symbolCache ??= symbolSpecsByKind();
     return pickFrom(TYPEFORM_WEIGHTS, symbolCache, recentIds, random);

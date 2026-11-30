@@ -25,11 +25,11 @@ const book = (
 
 beforeEach(() => clearProgress());
 
-test('it comes after Italic, Bold and Underline and before Reading Contracted Sentences, with its Sprint set', () => {
+test('it comes after Italic, Bold and Underline and before Accented Letters, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
   expect(ALL_LESSONS[i - 1].slug).toBe('italic-bold-underline');
-  expect(ALL_LESSONS[i + 1].slug).toBe('reading-sentences');
+  expect(ALL_LESSONS[i + 1].slug).toBe('accented-letters');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'symbols' });
 });

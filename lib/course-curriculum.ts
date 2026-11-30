@@ -30,6 +30,7 @@ import {
   SHORTFORMS,
   MIDDLE_GROUPSIGNS,
   SYMBOLS,
+  MODIFIERS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
@@ -647,6 +648,77 @@ export const SYMBOL_EXAMPLES: readonly SymbolExample[] = [
     phrase: contractedPhrase('as easy as 2 + 2 = 4', ['as', '= easy ', 'as', '= 2 + 2 = 4']),
     rule: '3.17.1',
     note: 'The plus and equals signs keep the spaces print gives them. Each number takes its own numeric indicator.',
+  },
+];
+
+export interface AccentExample {
+  phrase: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+/** Examples printed under ICEB 4.2.1 to 4.2.4 (rulebook fixture). */
+export const ACCENT_EXAMPLES: readonly AccentExample[] = [
+  {
+    phrase: contractedPhrase('crème brûlée', ['=crème brûlée']),
+    rule: '4.2.1',
+    note: 'Three accents: grave on è, circumflex on û, acute on é. Each modifier comes just before its letter.',
+  },
+  {
+    phrase: contractedPhrase('curação', ['=curação']),
+    rule: '4.2.1',
+    note: 'The cedilla goes below the c in print, but in braille it still comes before the letter. Then a tilde on ã.',
+  },
+  {
+    phrase: contractedPhrase('skål!', ['=skål!']),
+    rule: '4.2.1',
+    note: 'The ring above the a.',
+  },
+  {
+    phrase: contractedPhrase("maître d'hôtel", ["=maître d'hôtel"]),
+    rule: '4.2.1',
+    note: 'A circumflex on î and another on ô.',
+  },
+  {
+    phrase: contractedPhrase('háček', ['=háček']),
+    rule: '4.2.1',
+    note: 'An acute on á and a caron (háček) on č.',
+  },
+  {
+    phrase: contractedPhrase('Im Frühling', ['=Im Frühl', 'ing']),
+    rule: '4.2.1',
+    note: 'The diaeresis (umlaut) on ü. The rest of the word still uses contractions: ing at the end.',
+  },
+  {
+    phrase: contractedPhrase('Étienne', ['=Éti', 'en', '=ne']),
+    rule: '4.2.1',
+    note: 'A capital with an accent: the capital indicator first, then the modifier, then the letter.',
+  },
+  {
+    phrase: contractedPhrase('Händel', ['=Händel']),
+    rule: '4.2.4',
+    note: 'The a has an umlaut, so “and” is not contracted: a modified letter is never part of a contraction.',
+  },
+  {
+    phrase: contractedPhrase('AOÛT', ['=AOÛT']),
+    rule: '4.2.3',
+    note: 'A word in capitals: one capitalized word indicator covers it all. The modifier does not end it.',
+  },
+  {
+    phrase: contractedPhrase('blessèd', ['=b', 'less/final-groupsign', '=èd']),
+    rule: '4.2.4',
+    note: 'The less groupsign is used, but è has a grave accent, so “ed” is written letter by letter.',
+  },
+  {
+    phrase: contractedPhrase('théâtre', ['th', '=éâtre']),
+    rule: '4.2.4',
+    note: 'The é is accented, so “the” is not contracted. The th groupsign is used instead.',
+  },
+  {
+    phrase: contractedPhrase('Général de Gaulle', ['=Général de Gaulle']),
+    rule: '4.2.4',
+    note: 'With é accented, neither “en” nor “er” is contracted in Général.',
   },
 ];
 
@@ -1312,6 +1384,40 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'symbols' },
         tip: `A first cell of ${describeCell(SYMBOLS.dollar.cells[0])} alone often starts a symbol. Read the next cell to learn which one.`,
+      },
+      {
+        slug: 'accented-letters',
+        title: 'Accented Letters',
+        moduleId: 'grade2',
+        summary: 'How braille writes é, è, ê, ü, ç, ñ and other letters with accents.',
+        intro: [
+          'English borrows words with accents: café, crème brûlée, señor, naïve. Braille writes each accent with a modifier, a sign of its own (ICEB 4.2).',
+          'The modifier always comes before the letter it marks, whether print puts the accent above, below or through the letter. “é” is the acute accent, then e.',
+          P(
+            `Most modifiers start with ${describeCell(MODIFIERS.acute.cells[0])}: the {name:acute} is {dots:acute}, the {name:grave} is {dots:grave}, the {name:circumflex} is {dots:circumflex}, the {name:diaeresis} is {dots:diaeresis}, the {name:cedilla} is {dots:cedilla} and the {name:tilde} is {dots:tilde}.`,
+          ),
+          'Before a capital, the capital indicator comes first: “É” is the capital indicator, the acute accent, then e.',
+          'A letter with an accent is never part of a contraction. In “théâtre” the é is accented, so “the” is not contracted, and th is.',
+          `Write the six accents below, then read ${ACCENT_EXAMPLES.length} examples, every one printed in the rulebook under rule 4.2.`,
+        ],
+        chars: [
+          signItem(MODIFIERS.acute),
+          signItem(MODIFIERS.grave),
+          signItem(MODIFIERS.circumflex),
+          signItem(MODIFIERS.diaeresis),
+          signItem(MODIFIERS.cedilla),
+          signItem(MODIFIERS.tilde),
+        ],
+        readingWords: ACCENT_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: ACCENT_EXAMPLES.map((e) => e.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Find each modifier, then the letter after it.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'accents' },
+        tip: 'When you meet a cell you do not expect before a letter, check whether it is an accent.',
       },
     ],
   },

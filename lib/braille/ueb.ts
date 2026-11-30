@@ -32,7 +32,7 @@ export const RULEBOOK = {
   sha256: 'bf742499ee2eb3cbdf4914d97bbf0b2857bd3e91621f04a4990091b64e5a105e',
 } as const;
 
-export type SignKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol';
+export type SignKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol' | 'modifier';
 
 export interface Sign {
   /** Stable id used in code, tests and prose templates, e.g. "capitalWord". */
@@ -436,6 +436,124 @@ export const SYMBOLS = {
 
 export type SymbolId = keyof typeof SYMBOLS;
 
+/* ── Modifiers (ICEB 4.2): accents and other marks on a letter ──────────────────────────────────── */
+
+/**
+ * A modifier comes before the letter it marks, wherever print puts the mark (4.2.1); before a capital,
+ * the capital indicator comes first (4.2.2). `print` is the Unicode combining mark (NFD) it stands for.
+ */
+export const MODIFIERS = {
+  grave: {
+    id: 'grave',
+    kind: 'modifier',
+    name: 'grave accent',
+    print: '\u0300',
+    cells: [
+      [4, 5],
+      [1, 6],
+    ],
+    rule: '4.2',
+  },
+  acute: {
+    id: 'acute',
+    kind: 'modifier',
+    name: 'acute accent',
+    print: '\u0301',
+    cells: [
+      [4, 5],
+      [3, 4],
+    ],
+    rule: '4.2',
+  },
+  circumflex: {
+    id: 'circumflex',
+    kind: 'modifier',
+    name: 'circumflex',
+    print: '\u0302',
+    cells: [
+      [4, 5],
+      [1, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  tilde: {
+    id: 'tilde',
+    kind: 'modifier',
+    name: 'tilde',
+    print: '\u0303',
+    cells: [
+      [4, 5],
+      [1, 2, 4, 5, 6],
+    ],
+    rule: '4.2',
+  },
+  diaeresis: {
+    id: 'diaeresis',
+    kind: 'modifier',
+    name: 'diaeresis (umlaut)',
+    print: '\u0308',
+    cells: [
+      [4, 5],
+      [2, 5],
+    ],
+    rule: '4.2',
+  },
+  ring: {
+    id: 'ring',
+    kind: 'modifier',
+    name: 'ring',
+    print: '\u030a',
+    cells: [
+      [4, 5],
+      [1, 2, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  caron: {
+    id: 'caron',
+    kind: 'modifier',
+    name: 'caron (háček)',
+    print: '\u030c',
+    cells: [
+      [4, 5],
+      [3, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  cedilla: {
+    id: 'cedilla',
+    kind: 'modifier',
+    name: 'cedilla',
+    print: '\u0327',
+    cells: [
+      [4, 5],
+      [1, 2, 3, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  breve: {
+    id: 'breve',
+    kind: 'modifier',
+    name: 'breve',
+    print: '\u0306',
+    cells: [[4], [3, 4, 6]],
+    rule: '4.2',
+  },
+  macron: {
+    id: 'macron',
+    kind: 'modifier',
+    name: 'macron',
+    print: '\u0304',
+    cells: [[4], [3, 6]],
+    rule: '4.2',
+  },
+} as const satisfies Record<string, Sign>;
+
+export type ModifierId = keyof typeof MODIFIERS;
+
+/** The modifier for a Unicode combining mark, by the mark. */
+export const MODIFIER_BY_MARK: ReadonlyMap<string, Sign> = new Map(Object.values(MODIFIERS).map((m) => [m.print, m]));
+
 /* ── All non-contraction signs ───────────────────────────────────────────── */
 
 export const DIGIT_SIGNS: readonly Sign[] = DIGITS_IN_ORDER.map((d) => ({
@@ -453,6 +571,7 @@ export const ALL_SIGNS: readonly Sign[] = [
   ...Object.values(INDICATORS),
   ...Object.values(PUNCTUATION),
   ...Object.values(SYMBOLS),
+  ...Object.values(MODIFIERS),
 ];
 
 const SIGN_BY_ID = new Map<string, Sign>(ALL_SIGNS.map((s) => [s.id, s]));
