@@ -5878,7 +5878,7 @@ body::after {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 20px;
+  padding: 10px 16px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -19528,4 +19528,77 @@ body::after {
   outline: 2px solid var(--gold-text);
   outline-offset: 2px;
   border-radius: 8px;
+}
+
+/* ── Admin on phones (2026-11-30): nothing wider than the screen, a tidy tab grid, no ⌘K on touch ── */
+.admin-activity-feed .admin-activity-item {
+  /* Recent Activity rows are buttons: without this they took the browser's grey box and system font. They also
+     share a class name with the student timeline, whose connector line and spacing must not show here. */
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+  font-family: inherit;
+  text-align: left;
+  padding: 12px 20px;
+}
+.admin-activity-feed .admin-activity-item:last-child {
+  border-bottom: none;
+}
+.admin-activity-feed .admin-activity-item:hover {
+  background: rgba(212, 168, 83, 0.04);
+}
+.admin-activity-feed .admin-activity-item::before {
+  content: none;
+}
+@media (hover: none) {
+  .admin-cmdk-hint {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    position: static;
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+  .admin-tabs::before,
+  .admin-tabs::after {
+    content: none;
+  }
+  .admin-tab {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+    border: 1px solid rgba(212, 168, 83, 0.15);
+    border-radius: var(--radius-md);
+    background: white;
+  }
+  .admin-tab-active {
+    border-color: var(--gold);
+    background: rgba(212, 168, 83, 0.1);
+  }
+  .admin-roster-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-roster-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .admin-payments-toolbar {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .admin-email-subtabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+    border-radius: var(--radius-md);
+  }
+  .admin-analytics-section {
+    overflow-x: auto;
+  }
 }
