@@ -8,6 +8,9 @@
   --gold-light: #f0deb4;
   --gold-soft: #f7edd5;
   --gold-text: #7a5f1a; /* WCAG AA on cream/white (4.5:1+) */
+  /* Gold gradient headline words: every stop is 3:1+ on cream and gold-soft (large text). */
+  --gold-display: #8f6b1e;
+  --gold-display-light: #a67c26;
   --gold-glow: rgba(212, 168, 83, 0.35);
   --navy: #1b2a4a;
   --navy-deep: #141f35;
@@ -15,6 +18,7 @@
   --slate: #4a5568;
   --sage: #a8bfa0;
   --sage-dark: #7a9b6d;
+  --sage-text: #4f6e43; /* green script taglines: 4.5:1+ on cream and gold-soft */
   --text-primary: #1b2a4a;
   --text-secondary: #4a5568;
   --section-bg: #fefcf7;
@@ -447,7 +451,7 @@ body::after {
 }
 .hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -468,7 +472,7 @@ body::after {
 .hero-subtitle {
   font-family: var(--font-accent), 'Caveat', cursive;
   font-size: clamp(1.3rem, 3vw, 1.7rem);
-  color: var(--sage-dark);
+  color: var(--sage-text);
   font-weight: 500;
   margin-bottom: 28px;
   animation: fadeDown 1s ease-out 0.45s both;
@@ -3390,7 +3394,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .hub-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -3401,7 +3405,7 @@ details.faq-item.reveal:nth-child(6) {
 .hub-hero-subtitle {
   font-family: var(--font-accent), 'Caveat', cursive;
   font-size: clamp(1.3rem, 3vw, 1.7rem);
-  color: var(--sage-dark);
+  color: var(--sage-text);
   font-weight: 500;
   margin-bottom: 24px;
   animation: fadeDown 1s ease-out 0.45s both;
@@ -3688,7 +3692,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .appointments-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4151,7 +4155,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .services-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4669,7 +4673,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .games-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -8689,7 +8693,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .intro-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
