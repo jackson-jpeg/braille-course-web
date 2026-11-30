@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminSubTab } from '@/lib/admin-nav';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import AdminStudentModal from './AdminStudentModal';
 import AdminTodoWidget from './AdminTodoWidget';
@@ -59,7 +60,7 @@ export default function AdminOverviewTab({
   const [paymentSummary, setPaymentSummary] = useState<PaymentSummary | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Enrollment | null>(null);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'calendar'>('dashboard');
+  const [viewMode, setViewMode] = useAdminSubTab('overview', ['dashboard', 'calendar'] as const, 'dashboard');
 
   const [loadingPayments, setLoadingPayments] = useState(true);
 

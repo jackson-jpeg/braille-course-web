@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminSubTab } from '@/lib/admin-nav';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import AdminRefundDialog from './AdminRefundDialog';
 import AdminInvoiceDialog from './AdminInvoiceDialog';
@@ -18,7 +19,8 @@ import type {
 } from './admin-types';
 import { formatDate, formatCurrency, sortArrow, lastUpdatedText, formatDollars } from './admin-utils';
 
-type PaymentSubTab = 'overview' | 'payouts' | 'coupons' | 'links';
+const PAYMENT_SUBTABS = ['overview', 'payouts', 'coupons', 'links'] as const;
+type PaymentSubTab = (typeof PAYMENT_SUBTABS)[number];
 
 interface ConfirmAction {
   title: string;
@@ -39,7 +41,7 @@ interface Props {
 
 export default function AdminPaymentsTab({ enrollments }: Props) {
   const { showToast } = useToast();
-  const [paymentSubTab, setPaymentSubTab] = useState<PaymentSubTab>('overview');
+  const [paymentSubTab, setPaymentSubTab] = useAdminSubTab<PaymentSubTab>('payments', PAYMENT_SUBTABS, 'overview');
   const [data, setData] = useState<PaymentsData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminSubTab } from '@/lib/admin-nav';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import AdminStudentModal from './AdminStudentModal';
 import AdminConfirmDialog from './AdminConfirmDialog';
@@ -24,6 +25,8 @@ interface Props {
   onLeadsChange?: (leads: Lead[]) => void;
 }
 
+const STUDENT_SUBTABS = ['enrolled', 'prospective', 'attendance', 'progress'] as const;
+
 export default function AdminStudentsTab({
   sections,
   enrollments,
@@ -33,7 +36,7 @@ export default function AdminStudentsTab({
   onLeadsChange,
 }: Props) {
   const { showToast } = useToast();
-  const [subTab, setSubTab] = useState<'enrolled' | 'prospective' | 'attendance' | 'progress'>('enrolled');
+  const [subTab, setSubTab] = useAdminSubTab('students', STUDENT_SUBTABS, 'enrolled');
   const waitlistedCount = enrollments.filter((e) => e.paymentStatus === 'WAITLISTED').length;
 
   // ── Enrolled state ──

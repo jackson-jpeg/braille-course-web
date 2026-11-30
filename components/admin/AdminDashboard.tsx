@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminTab } from '@/lib/admin-nav';
 import { useState, useMemo, useEffect, useCallback, useRef, type JSX } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -179,7 +180,7 @@ export default function AdminDashboard({
   // Server-rendered at page load, then kept current by the Students tab (sync, add, edit, delete),
   // so the Students badge and the overview never show a stale count.
   const [leads, setLeads] = useState(initialLeads);
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useAdminTab(Object.keys(TAB_META) as Tab[], 'overview');
   const [emailComposeTo, setEmailComposeTo] = useState('');
   const [emailInitialTemplate, setEmailInitialTemplate] = useState('');
   const [pendingAttachmentIds, setPendingAttachmentIds] = useState<string[]>([]);

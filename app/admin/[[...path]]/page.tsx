@@ -46,6 +46,8 @@ export default async function AdminPage() {
           <p style={{ color: 'var(--text-secondary)', margin: '12px 0 24px' }}>
             The database may be temporarily unavailable. Please try refreshing.
           </p>
+          {/* A full reload on purpose: it asks the database again. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/admin" style={{ color: 'var(--gold)' }}>
             Refresh page
           </a>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminSubTab } from '@/lib/admin-nav';
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import AdminEmailModal from './AdminEmailModal';
 import AdminConfirmDialog from './AdminConfirmDialog';
@@ -110,7 +111,7 @@ export default function AdminEmailsTab({
   onComposeDirty,
 }: Props) {
   const { showToast } = useToast();
-  const [emailSubTab, setEmailSubTab] = useState<'sent' | 'received' | 'scheduled'>('sent');
+  const [emailSubTab, setEmailSubTab] = useAdminSubTab('emails', ['sent', 'received', 'scheduled'] as const, 'sent');
   const [sendMode, setSendMode] = useState<'now' | 'schedule'>('now');
   const [scheduleDateTime, setScheduleDateTime] = useState('');
   const [emails, setEmails] = useState<ResendEmail[]>([]);
