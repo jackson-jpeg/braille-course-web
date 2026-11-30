@@ -48,6 +48,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Preferred callback time must be less than 200 characters' }, { status: 400 });
     }
 
+    // Someone Delaney marked as spam: thank them as usual, but save nothing and email no one.
+    const known = await prisma.lead.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      select: { status: true },
+    });
+    if (known?.status === 'SPAM') return NextResponse.json({ success: true });
+
     // Save to database first (critical operation)
     const lead = await prisma.lead.upsert({
       where: { email: email.toLowerCase().trim() },
