@@ -444,17 +444,23 @@ export default function AdminEmailsTab({
     }
   }, []);
 
+  // Each list loads once, the first time its sub-tab is shown; Refresh loads it again. (It used to reload whenever
+  // the list was empty, so an empty Sent or inbox, e.g. after archiving everything, refetched without end.)
+  const sentRequested = useRef(false);
+  const receivedRequested = useRef(false);
   useEffect(() => {
-    if (emailSubTab === 'sent' && emails.length === 0 && !emailsLoading) {
+    if (emailSubTab === 'sent' && !sentRequested.current) {
+      sentRequested.current = true;
       fetchEmails();
     }
-  }, [emailSubTab, emails.length, emailsLoading, fetchEmails]);
+  }, [emailSubTab, fetchEmails]);
 
   useEffect(() => {
-    if (emailSubTab === 'received' && receivedEmails.length === 0 && !receivedLoading && !receivedError) {
+    if (emailSubTab === 'received' && !receivedRequested.current) {
+      receivedRequested.current = true;
       fetchReceivedEmails();
     }
-  }, [emailSubTab, receivedEmails.length, receivedLoading, receivedError, fetchReceivedEmails]);
+  }, [emailSubTab, fetchReceivedEmails]);
 
   async function loadMoreReceived() {
     setReceivedLoadingMore(true);

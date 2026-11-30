@@ -1,7 +1,7 @@
 'use client';
 
 import { useAdminSubTab } from '@/lib/admin-nav';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import AdminRefundDialog from './AdminRefundDialog';
 import AdminInvoiceDialog from './AdminInvoiceDialog';
 import AdminConfirmDialog from './AdminConfirmDialog';
@@ -115,13 +115,24 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
     }
   }, []);
 
+  // Each list loads once, the first time its view opens; Refresh loads it again. (They used to reload whenever the
+  // list was empty or failed, so an account with no coupons, or a Stripe error, called Stripe without end.)
+  const couponsRequested = useRef(false);
+  const paymentsRequested = useRef(false);
+  const payoutsRequested = useRef(false);
+  const linksRequested = useRef(false);
+
   useEffect(() => {
-    if (!data && !loading) fetchPayments();
-  }, [data, loading, fetchPayments]);
+    if (!paymentsRequested.current) {
+      paymentsRequested.current = true;
+      fetchPayments();
+    }
+  }, [fetchPayments]);
 
   // Fetch payouts when sub-tab opens
   useEffect(() => {
-    if (paymentSubTab === 'payouts' && !payoutsData && !payoutsLoading) {
+    if (paymentSubTab === 'payouts' && !payoutsRequested.current) {
+      payoutsRequested.current = true;
       setPayoutsLoading(true);
       fetch('/api/admin/payments/payouts')
         .then((r) => r.json())
@@ -129,11 +140,12 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
         .catch((err) => console.error('Failed to fetch payouts:', err))
         .finally(() => setPayoutsLoading(false));
     }
-  }, [paymentSubTab, payoutsData, payoutsLoading]);
+  }, [paymentSubTab]);
 
   // Fetch coupons when sub-tab opens
   useEffect(() => {
-    if (paymentSubTab === 'coupons' && coupons.length === 0 && !couponsLoading) {
+    if (paymentSubTab === 'coupons' && !couponsRequested.current) {
+      couponsRequested.current = true;
       setCouponsLoading(true);
       fetch('/api/admin/payments/coupons')
         .then((r) => r.json())
@@ -141,11 +153,12 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
         .catch((err) => console.error('Failed to fetch coupons:', err))
         .finally(() => setCouponsLoading(false));
     }
-  }, [paymentSubTab, coupons.length, couponsLoading]);
+  }, [paymentSubTab]);
 
   // Fetch links when sub-tab opens
   useEffect(() => {
-    if (paymentSubTab === 'links' && paymentLinks.length === 0 && !linksLoading) {
+    if (paymentSubTab === 'links' && !linksRequested.current) {
+      linksRequested.current = true;
       setLinksLoading(true);
       fetch('/api/admin/payments/links')
         .then((r) => r.json())
@@ -153,7 +166,7 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
         .catch((err) => console.error('Failed to fetch payment links:', err))
         .finally(() => setLinksLoading(false));
     }
-  }, [paymentSubTab, paymentLinks.length, linksLoading]);
+  }, [paymentSubTab]);
 
   async function loadMoreCharges() {
     if (!data || !data.pagination?.hasMoreCharges || !data.pagination.lastChargeId) return;
