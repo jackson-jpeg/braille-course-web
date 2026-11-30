@@ -5,6 +5,8 @@
  * and say there were no more), and Archive and Delete MOVE messages to the Archive or Trash folder. Nothing here
  * ever expunges or flags a message deleted. With onlyFrom, a message from anyone else is skipped.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { NextRequest } from 'next/server';
 
 type Msg = { uid: number; from: string; date: Date; seen?: boolean };
@@ -50,6 +52,11 @@ jest.mock('imapflow', () => ({
       const ids = new Set(range.split(',').map(Number));
       state.inbox = state.inbox.filter((m) => !ids.has(m.uid));
       return { path: 'INBOX', destination: dest };
+    }
+    async mailboxCreate(path: string) {
+      state.calls.push(`create ${path}`);
+      state.folders.push({ path, name: path });
+      return { path, created: true };
     }
     async messageDelete() {
       state.calls.push('DELETE');
@@ -125,9 +132,28 @@ describe('Archive and Delete move messages; nothing is expunged', () => {
     expect(state.calls).toEqual(['move 5 -> Deleted Messages uid=true']);
   });
 
-  test('no destination folder: it refuses rather than deleting', async () => {
+  test('no Archive folder (the live iCloud account, 2026-11-30): it creates "Archive" once, then moves there', async () => {
+    state.folders = [{ path: 'INBOX', name: 'INBOX' }, ICLOUD.trash];
+    const r = await moveReceivedEmails(['12'], 'archive');
+    expect(r.folder).toBe('Archive');
+    expect(state.calls).toEqual(['create Archive', 'move 12 -> Archive uid=true']);
+    state.calls = [];
+    await moveReceivedEmails(['13'], 'archive');
+    expect(state.calls).toEqual(['move 13 -> Archive uid=true']); // found the second time, not made again
+  });
+
+  test('an archive folder under another name or flag is used as it is', async () => {
+    state.folders = [
+      { path: 'INBOX', name: 'INBOX' },
+      { path: 'Saved', name: 'Saved', specialUse: '\\Archive' },
+    ];
+    expect((await moveReceivedEmails(['12'], 'archive')).folder).toBe('Saved');
+    expect(state.calls).not.toContain('create Archive');
+  });
+
+  test('no Trash folder: it refuses, names the folders it saw, and creates nothing', async () => {
     state.folders = [{ path: 'INBOX', name: 'INBOX' }];
-    await expect(moveReceivedEmails(['5'], 'archive')).rejects.toThrow(/No Archive folder/);
+    await expect(moveReceivedEmails(['5'], 'trash')).rejects.toThrow(/No Trash folder.*INBOX/);
     expect(state.calls).toEqual([]);
   });
 
@@ -138,8 +164,7 @@ describe('Archive and Delete move messages; nothing is expunged', () => {
   });
 
   test('the library never expunges or sets a delete flag; the only flag it ever adds is Seen', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const src = require('fs').readFileSync(require('path').join(process.cwd(), 'lib/icloud-mail.ts'), 'utf8');
+    const src = readFileSync(join(process.cwd(), 'lib/icloud-mail.ts'), 'utf8');
     expect(src).not.toMatch(/messageDelete|expunge|Deleted'/);
     const adds = [...src.matchAll(/messageFlagsAdd\(([^)]*)\)/g)].map((m) => m[1]);
     expect(adds).toEqual(["uid, ['\\\\Seen'], { uid: true }"]);

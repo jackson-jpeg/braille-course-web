@@ -140,6 +140,9 @@ export interface MoveResult {
   folder: string;
 }
 
+/** Made on first Archive when the account has no archive folder (iCloud Mail shows it under its own name). */
+export const ARCHIVE_FOLDER = 'Archive';
+
 /** The special-use flag that marks each destination folder (RFC 6154). */
 const SPECIAL_USE: Record<MoveAction, string> = { trash: '\\Trash', archive: '\\Archive' };
 
@@ -150,7 +153,7 @@ export function pickFolder(
 ): string | null {
   const flagged = folders.find((f) => f.specialUse === SPECIAL_USE[action]);
   if (flagged) return flagged.path;
-  const names = action === 'trash' ? ['Deleted Messages', 'Trash'] : ['Archive'];
+  const names = action === 'trash' ? ['Deleted Messages', 'Trash'] : ['Archive', 'Archives'];
   return folders.find((f) => names.includes(f.name ?? f.path))?.path ?? null;
 }
 
@@ -169,8 +172,17 @@ export async function moveReceivedEmails(ids: string[], action: MoveAction, only
 
   try {
     await client.connect();
-    const folder = pickFolder(await client.list(), action);
-    if (!folder) throw new Error(`No ${action === 'trash' ? 'Trash' : 'Archive'} folder in this mailbox`);
+    const folders = await client.list();
+    let folder = pickFolder(folders, action);
+    if (!folder && action === 'archive') {
+      // This iCloud account has no Archive folder (none flagged \Archive, none named so): make one, once.
+      await client.mailboxCreate(ARCHIVE_FOLDER);
+      folder = ARCHIVE_FOLDER;
+    }
+    if (!folder) {
+      const names = folders.map((f) => f.path).join(', ');
+      throw new Error(`No Trash folder in this mailbox (folders: ${names})`);
+    }
 
     const lock = await client.getMailboxLock('INBOX');
     try {
