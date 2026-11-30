@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   'enrollment.enabled': 'true',
   'enrollment.waitlistEnabled': 'true',
   'enrollment.maxWaitlist': '10',
-  'email.depositSubject': `Your $${PRICING.deposit} Deposit Is Confirmed: Summer Braille Course`,
+  'email.depositSubject': 'Your {deposit} Deposit Is Confirmed: Summer Braille Course',
   'email.fullPaymentSubject': "You're Enrolled: Summer Braille Course",
   'email.balanceReminderSubject': 'Balance Reminder: Summer Braille Course',
 };
@@ -34,6 +34,23 @@ export async function getSettings(): Promise<Record<string, string>> {
     map[row.key] = row.value;
   }
   return map;
+}
+
+/** The deposit subject as it was saved before it took {deposit}: it named the price as text. */
+const LEGACY_DEPOSIT_SUBJECT = `Your $${PRICING.deposit} Deposit Is Confirmed: Summer Braille Course`;
+
+/**
+ * Fill an email subject from the settings: {deposit}, {full} and {balance} become the prices set under Pricing
+ * (e.g. "$150"). The old built-in deposit subject, saved word for word, is read as the template, so changing the
+ * Deposit price changes it too.
+ */
+export function fillSubject(subject: string, map: Record<string, string>): string {
+  const template = subject === LEGACY_DEPOSIT_SUBJECT ? DEFAULT_SETTINGS['email.depositSubject'] : subject;
+  const price = (key: string) => `$${map[key] ?? DEFAULT_SETTINGS[key]}`;
+  return template
+    .replace(/\{deposit\}/g, price('pricing.deposit'))
+    .replace(/\{full\}/g, price('pricing.full'))
+    .replace(/\{balance\}/g, price('pricing.balance'));
 }
 
 /** Read a single setting from a pre-loaded settings map, with a fallback. */
