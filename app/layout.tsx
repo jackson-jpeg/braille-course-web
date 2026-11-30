@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import SiteAnalytics from '@/components/SiteAnalytics';
 import NavBar from '@/components/NavBar';
-import ScrollRevealInit from '@/components/ScrollRevealInit';
 import './globals.css';
 
 // Self-hosted (2026-11-27): next/font/google failed builds when Google served Caveat
@@ -118,7 +117,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <div className="braille-bg" aria-hidden="true"></div>
         <NavBar />
-        <ScrollRevealInit />
         <main id="main-content">{children}</main>
         <SiteAnalytics />
       </body>

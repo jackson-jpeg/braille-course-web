@@ -124,10 +124,15 @@ a {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
-    opacity: 1;
-    transform: none;
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
     transition-delay: 0s !important;
+  }
+  /* The gold headline words hold still. */
+  h1 em {
+    animation: none !important;
   }
 }
 
@@ -1406,42 +1411,6 @@ body::after {
     transform: translateY(0);
   }
 }
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.8s var(--ease-out);
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-details.faq-item.reveal:nth-child(2) {
-  transition-delay: 0.08s;
-}
-details.faq-item.reveal:nth-child(3) {
-  transition-delay: 0.16s;
-}
-details.faq-item.reveal:nth-child(4) {
-  transition-delay: 0.24s;
-}
-details.faq-item.reveal:nth-child(5) {
-  transition-delay: 0.32s;
-}
-details.faq-item.reveal:nth-child(6) {
-  transition-delay: 0.4s;
-}
-
-/* Stagger reveal for grid children */
-.reveal-stagger > .reveal:nth-child(2) {
-  transition-delay: 0.06s;
-}
-.reveal-stagger > .reveal:nth-child(3) {
-  transition-delay: 0.12s;
-}
-.reveal-stagger > .reveal:nth-child(4) {
-  transition-delay: 0.18s;
-}
-
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .hero {

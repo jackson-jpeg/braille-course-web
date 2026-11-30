@@ -38,7 +38,7 @@ export default function ServicesPage() {
 
       {/* ========== PROFESSIONAL BACKGROUND + TIMELINE ========== */}
       <section className="services-about" aria-labelledby="services-about-heading">
-        <div className="services-about-inner reveal">
+        <div className="services-about-inner">
           <h2 id="services-about-heading">Professional Background</h2>
           <div className="services-timeline-track">
             <div className="services-timeline-item">
@@ -81,7 +81,7 @@ export default function ServicesPage() {
 
       {/* ========== SERVICES OFFERED ========== */}
       <section className="services-offered" aria-labelledby="services-offered-heading">
-        <div className="services-offered-inner reveal">
+        <div className="services-offered-inner">
           <h2 id="services-offered-heading">Services Offered</h2>
           <div className="services-offered-grid">
             <div className="services-card">
@@ -159,7 +159,7 @@ export default function ServicesPage() {
 
       {/* ========== ECC DETAIL SECTION ========== */}
       <section className="services-ecc" aria-labelledby="services-ecc-heading" id="ecc">
-        <div className="services-ecc-inner reveal">
+        <div className="services-ecc-inner">
           <h2 id="services-ecc-heading">The Expanded Core Curriculum</h2>
           <p className="services-ecc-intro">
             The ECC encompasses 9 skill areas essential for students with visual impairments. Delaney provides direct
@@ -258,7 +258,7 @@ export default function ServicesPage() {
 
       {/* ========== BENEFIT CALLOUT ========== */}
       <section className="benefit-callout" aria-labelledby="services-benefit-heading">
-        <div className="benefit-inner reveal">
+        <div className="benefit-inner">
           <div className="benefit-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
@@ -277,7 +277,7 @@ export default function ServicesPage() {
 
       {/* ========== STATS BANNER ========== */}
       <section className="services-stats-banner" aria-label="Impact statistics">
-        <div className="services-stats-inner reveal">
+        <div className="services-stats-inner">
           <div className="stats-item">
             <span className="stats-number">9+</span>
             <span className="stats-label">Years Teaching Experience</span>
@@ -305,7 +305,7 @@ export default function ServicesPage() {
 
       {/* ========== CONTACT FORM ========== */}
       <section className="services-contact" aria-labelledby="services-contact-heading">
-        <div className="services-contact-inner reveal">
+        <div className="services-contact-inner">
           <h2 id="services-contact-heading">Get in Touch</h2>
           <p className="services-contact-intro">
             Fill out the form below and Delaney will reach out within 2 business days to discuss your vision service
@@ -320,7 +320,7 @@ export default function ServicesPage() {
 
       {/* ========== CROSS-LINKS ========== */}
       <section className="services-crosslink">
-        <div className="services-crosslink-inner reveal">
+        <div className="services-crosslink-inner">
           <p>
             Looking for individual braille lessons? <Link href="/appointments">Book an Appointment &rarr;</Link>
           </p>

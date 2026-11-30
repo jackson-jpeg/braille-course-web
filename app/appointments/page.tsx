@@ -36,7 +36,7 @@ export default function AppointmentsPage() {
 
       {/* ========== MEET DELANEY ========== */}
       <section className="appointments-about" aria-labelledby="appt-about-heading">
-        <div className="appointments-about-inner reveal">
+        <div className="appointments-about-inner">
           <h2 id="appt-about-heading">Delaney Costello</h2>
           <p className="appointments-about-text">
             Delaney is a <strong>Teacher of the Visually Impaired</strong> with{' '}
@@ -53,7 +53,7 @@ export default function AppointmentsPage() {
 
       {/* ========== WHY PRIVATE SESSIONS ========== */}
       <section className="appointments-why" aria-labelledby="appt-why-heading">
-        <div className="appointments-why-inner reveal">
+        <div className="appointments-why-inner">
           <h2 id="appt-why-heading">Why Choose Private Sessions?</h2>
           <div className="appointments-why-grid">
             <div className="appointments-why-item">
@@ -95,7 +95,7 @@ export default function AppointmentsPage() {
               <p>No 8-week commitment required. Book sessions as you need them, on a schedule that works for you.</p>
             </div>
           </div>
-          <div className="appointments-who reveal">
+          <div className="appointments-who">
             <h3>Who Are Sessions For?</h3>
             <p>
               Parents, family members, educators, paraprofessionals, and anyone interested in learning Unified English
@@ -107,7 +107,7 @@ export default function AppointmentsPage() {
 
       {/* ========== HOW IT WORKS ========== */}
       <section className="appointments-how" aria-labelledby="how-heading">
-        <div className="appointments-how-inner reveal">
+        <div className="appointments-how-inner">
           <h2 id="how-heading">How It Works</h2>
           <div className="appointments-steps">
             <div className="appointments-step">
@@ -137,7 +137,7 @@ export default function AppointmentsPage() {
 
       {/* ========== BOOKING / CTA ========== */}
       <section className="appointments-booking" aria-labelledby="booking-heading">
-        <div className="appointments-booking-inner reveal">
+        <div className="appointments-booking-inner">
           <h2 id="booking-heading">Schedule a Session</h2>
           {CALENDLY_URL ? (
             <div className="calendly-embed">
@@ -158,7 +158,7 @@ export default function AppointmentsPage() {
 
       {/* ========== CROSS-LINK ========== */}
       <section className="appointments-crosslink">
-        <div className="appointments-crosslink-inner reveal">
+        <div className="appointments-crosslink-inner">
           <p>
             Looking for a group course? <Link href="/summer">View the Summer Braille Course &rarr;</Link>
           </p>

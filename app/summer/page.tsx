@@ -134,7 +134,7 @@ export default async function SummerPage() {
 
       {/* ========== WHY THIS COURSE EXISTS ========== */}
       <section className="about-section" aria-labelledby="about-heading">
-        <div className="about-inner reveal">
+        <div className="about-inner">
           <div className="section-label">Why This Course Exists</div>
           <h2 id="about-heading">Built From a Parent&apos;s Request</h2>
           <p className="about-text">
@@ -144,7 +144,7 @@ export default async function SummerPage() {
             inspired this course, so more families can share that same experience.
           </p>
 
-          <blockquote className="pullquote reveal">
+          <blockquote className="pullquote">
             <p>
               A summer Braille course for parents is one of the best ways I can think to spend <em>my summer.</em>
             </p>
@@ -155,13 +155,13 @@ export default async function SummerPage() {
       {/* ========== FAQ ========== */}
       <section className="details-section" aria-labelledby="faq-heading">
         <div className="details-inner">
-          <div className="details-header reveal">
+          <div className="details-header">
             <div className="section-label">Everything You Need to Know</div>
             <h2 id="faq-heading">Course Details</h2>
           </div>
 
           <div className="faq-grid">
-            <details className="faq-item reveal" open>
+            <details className="faq-item" open>
               <summary className="faq-question">
                 <span className="faq-q-mark" aria-hidden="true">
                   Q
@@ -174,7 +174,7 @@ export default async function SummerPage() {
               </p>
             </details>
 
-            <details className="faq-item reveal">
+            <details className="faq-item">
               <summary className="faq-question">
                 <span className="faq-q-mark" aria-hidden="true">
                   Q
@@ -189,7 +189,7 @@ export default async function SummerPage() {
               </p>
             </details>
 
-            <details className="faq-item reveal">
+            <details className="faq-item">
               <summary className="faq-question">
                 <span className="faq-q-mark" aria-hidden="true">
                   Q
@@ -208,7 +208,7 @@ export default async function SummerPage() {
               </ul>
             </details>
 
-            <details className="faq-item reveal">
+            <details className="faq-item">
               <summary className="faq-question">
                 <span className="faq-q-mark" aria-hidden="true">
                   Q
@@ -222,7 +222,7 @@ export default async function SummerPage() {
               </p>
             </details>
 
-            <details className="faq-item reveal">
+            <details className="faq-item">
               <summary className="faq-question">
                 <span className="faq-q-mark" aria-hidden="true">
                   Q
@@ -235,7 +235,7 @@ export default async function SummerPage() {
               </p>
             </details>
 
-            <details className="faq-item reveal">
+            <details className="faq-item">
               <summary className="faq-question">
                 <span className="faq-q-mark" aria-hidden="true">
                   Q
@@ -257,12 +257,12 @@ export default async function SummerPage() {
       {/* ========== WHAT'S INCLUDED ========== */}
       <section className="includes-section" aria-labelledby="includes-heading">
         <div className="includes-inner">
-          <div className="includes-header reveal">
+          <div className="includes-header">
             <div className="section-label">What You&apos;ll Receive</div>
             <h2 id="includes-heading">Included With Your Enrollment</h2>
           </div>
 
-          <div className="includes-list reveal" role="list">
+          <div className="includes-list" role="list">
             <div className="include-item" role="listitem">
               <div className="include-check" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
@@ -299,7 +299,7 @@ export default async function SummerPage() {
 
       {/* ========== MATERIALS ========== */}
       <section className="materials-section" aria-labelledby="materials-heading">
-        <div className="materials-inner reveal">
+        <div className="materials-inner">
           <h3 id="materials-heading">Materials Needed to Participate</h3>
           <div className="materials-tags" role="list">
             <span className="mat-tag" role="listitem">
@@ -337,7 +337,7 @@ export default async function SummerPage() {
 
       {/* ========== CTA ========== */}
       <section className="cta-section" id="cta" aria-labelledby="cta-heading">
-        <div className="cta-inner reveal">
+        <div className="cta-inner">
           <h2 id="cta-heading">
             Ready to Learn
             <br />

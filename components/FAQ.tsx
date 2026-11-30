@@ -38,7 +38,7 @@ export default function FAQ() {
 
   return (
     <section className="services-faq" aria-labelledby="faq-heading">
-      <div className="services-faq-inner reveal">
+      <div className="services-faq-inner">
         <div className="section-label">Common Questions</div>
         <h2 id="faq-heading">Frequently Asked Questions</h2>
         <div className="faq-list" role="list">

@@ -147,7 +147,7 @@ export default function IntroPage() {
         <div className="intro-history-inner">
           <h2 id="intro-history-heading">What Is Braille?</h2>
 
-          <div className="intro-history-grid reveal">
+          <div className="intro-history-grid">
             <p className="intro-history-text">
               Braille is a tactile writing system used by people who are blind or visually impaired. It was created by{' '}
               <strong>Louis Braille</strong>, who devised it as a teenager (he was 15 in 1824) while studying at the
@@ -163,7 +163,7 @@ export default function IntroPage() {
             </div>
           </div>
 
-          <div className="intro-history-highlight reveal">
+          <div className="intro-history-highlight">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
@@ -174,7 +174,7 @@ export default function IntroPage() {
             </p>
           </div>
 
-          <div className="intro-history-grid intro-history-grid--reversed reveal">
+          <div className="intro-history-grid intro-history-grid--reversed">
             <p className="intro-history-text">
               Each braille character is formed within a <strong>cell of 6 dot positions</strong> arranged in 3 rows and
               2 columns, giving <strong>64 possible patterns</strong> including the blank cell. This compact system can
@@ -191,7 +191,7 @@ export default function IntroPage() {
 
       {/* ========== THE BRAILLE CELL ========== */}
       <section className="intro-cell" aria-labelledby="intro-cell-heading">
-        <div className="intro-cell-inner reveal">
+        <div className="intro-cell-inner">
           <h2 id="intro-cell-heading">The Braille Cell</h2>
           <p className="intro-history-text">
             Every braille character lives inside a cell of six dot positions: {CELL_LAYOUT}. Different combinations of
@@ -211,7 +211,7 @@ export default function IntroPage() {
 
       {/* ========== INTERACTIVE ALPHABET ========== */}
       <section className="intro-alphabet" aria-labelledby="intro-alpha-heading">
-        <div className="intro-alphabet-inner reveal">
+        <div className="intro-alphabet-inner">
           <div className="section-label">Explore</div>
           <h2 id="intro-alpha-heading">The A–Z Alphabet</h2>
           <p className="intro-history-text">Tap any letter to see its braille dot pattern up close.</p>
@@ -228,7 +228,7 @@ export default function IntroPage() {
             millions of people around the world.
           </p>
 
-          <div className="intro-impact-stats reveal">
+          <div className="intro-impact-stats">
             <div className="intro-history-stat-card">
               <span className="intro-stat-number">43M</span>
               <span className="intro-stat-label">Blind People</span>
@@ -253,7 +253,7 @@ export default function IntroPage() {
             </div>
           </div>
 
-          <div className="intro-history-highlight reveal">
+          <div className="intro-history-highlight">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
@@ -276,7 +276,7 @@ export default function IntroPage() {
             shortforms to save space and speed up reading.
           </p>
 
-          <div className="intro-grades-compare reveal">
+          <div className="intro-grades-compare">
             <div className="intro-grades-card intro-grades-card--g1">
               <h3>Grade 1</h3>
               <p>Uncontracted: letter for letter</p>
@@ -303,7 +303,7 @@ export default function IntroPage() {
             few common ones:
           </p>
 
-          <div className="intro-grades-examples reveal">
+          <div className="intro-grades-examples">
             {CONTRACTIONS.map((c) => (
               <div key={c.text} className="intro-grades-example">
                 <BrailleCell
@@ -343,7 +343,7 @@ export default function IntroPage() {
             What&rsquo;s Next?
           </div>
           <h2 className="intro-next-steps-heading">Keep Going</h2>
-          <div className="intro-cta-grid reveal">
+          <div className="intro-cta-grid">
             <Link href="/games" className="intro-cta-card">
               <div className="intro-cta-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

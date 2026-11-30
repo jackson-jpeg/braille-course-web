@@ -32,7 +32,7 @@ const testimonials = [
 export default function Testimonials() {
   return (
     <section className="services-testimonials" aria-labelledby="testimonials-heading">
-      <div className="services-testimonials-inner reveal">
+      <div className="services-testimonials-inner">
         <div className="section-label">What People Are Saying</div>
         <h2 id="testimonials-heading">Trusted by Schools &amp; Families</h2>
         <div className="testimonials-grid">
