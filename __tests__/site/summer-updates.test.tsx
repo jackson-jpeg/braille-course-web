@@ -37,7 +37,7 @@ describe('SummerUpdatesForm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Email Me Updates' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/on the list/));
     const call = fetchMock.mock.calls.find(([url]) => url === '/api/waitlist-signup');
-    expect(JSON.parse(call[1].body)).toEqual({ email: 'Pat@Example.com', list: 'summer-updates' });
+    expect(JSON.parse(call[1].body)).toEqual({ email: 'Pat@Example.com', list: 'summer-updates', website: '' });
   });
 
   test('shows the server error', async () => {
