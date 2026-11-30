@@ -65,6 +65,10 @@ export interface EmailDetail {
 
 /* ── Stripe payment types (from /api/admin/payments) ── */
 export interface PaymentSummary {
+  /** Charged successfully, before refunds (lib/revenue.ts). */
+  grossCharged: number;
+  refunded: number;
+  /** Charged minus refunded. */
   totalCollected: number;
   pendingInvoices: number;
   stripeFees: number;

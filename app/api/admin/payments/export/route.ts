@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
 import { isAuthorized } from '@/lib/admin-auth';
+import { allCharges, chargeNet, refundLabel } from '@/lib/revenue';
 
 /* GET /api/admin/payments/export — CSV export of charges */
 export async function GET(req: NextRequest) {
@@ -9,19 +9,33 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const charges = await stripe.charges.list({ limit: 100, expand: ['data.customer'] });
+    const charges = await allCharges(true);
 
-    const headers = ['Date', 'Email', 'Name', 'Amount', 'Currency', 'Status', 'Refunded', 'Receipt URL'];
-    const rows = charges.data.map((c) => {
+    // Net is what the charge brought in: 0 for a failed charge, less any refund (lib/revenue.ts).
+    const headers = [
+      'Date',
+      'Email',
+      'Name',
+      'Amount',
+      'Amount Refunded',
+      'Net',
+      'Currency',
+      'Status',
+      'Refunded',
+      'Receipt URL',
+    ];
+    const rows = charges.map((c) => {
       const customer = c.customer && typeof c.customer === 'object' && 'email' in c.customer ? c.customer : null;
       return [
         new Date(c.created * 1000).toISOString(),
         customer?.email || '',
         customer?.name || '',
         (c.amount / 100).toFixed(2),
+        (c.amount_refunded / 100).toFixed(2),
+        (chargeNet(c) / 100).toFixed(2),
         c.currency.toUpperCase(),
         c.status,
-        c.refunded ? 'Yes' : 'No',
+        refundLabel(c),
         c.receipt_url || '',
       ];
     });

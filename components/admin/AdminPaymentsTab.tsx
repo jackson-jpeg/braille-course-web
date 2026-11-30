@@ -16,7 +16,7 @@ import type {
   StripeCoupon,
   StripePaymentLink,
 } from './admin-types';
-import { formatDate, formatCurrency, sortArrow, lastUpdatedText } from './admin-utils';
+import { formatDate, formatCurrency, sortArrow, lastUpdatedText, formatDollars } from './admin-utils';
 
 type PaymentSubTab = 'overview' | 'payouts' | 'coupons' | 'links';
 
@@ -593,27 +593,24 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
           {/* Summary Cards */}
           <div className="admin-payments-cards">
             <div className="admin-payments-card admin-payments-card-green">
-              <div className="admin-payments-card-value">
-                ${data.summary.totalCollected.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.totalCollected)}</div>
               <div className="admin-payments-card-label">Revenue Collected</div>
+              {data.summary.refunded > 0 && (
+                <div className="admin-payments-card-sub">
+                  {formatDollars(data.summary.grossCharged)} charged, {formatDollars(data.summary.refunded)} refunded
+                </div>
+              )}
             </div>
             <div className="admin-payments-card admin-payments-card-gold">
-              <div className="admin-payments-card-value">
-                ${data.summary.pendingInvoices.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.pendingInvoices)}</div>
               <div className="admin-payments-card-label">Upcoming Charges</div>
             </div>
             <div className="admin-payments-card">
-              <div className="admin-payments-card-value">
-                ${data.summary.stripeFees.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.stripeFees)}</div>
               <div className="admin-payments-card-label">Processing Fees</div>
             </div>
             <div className="admin-payments-card admin-payments-card-navy">
-              <div className="admin-payments-card-value">
-                ${data.summary.netRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.netRevenue)}</div>
               <div className="admin-payments-card-label">Take-Home Revenue</div>
             </div>
           </div>
