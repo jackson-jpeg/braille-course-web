@@ -12657,6 +12657,58 @@ body::after {
 .admin-thread-item:last-child {
   border-bottom: none;
 }
+/* Received: Select mode, Archive and Delete (2026-11-30) */
+.admin-email-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 168, 83, 0.25);
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+}
+.admin-email-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+.admin-thread-item-selectable {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.admin-thread-check {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+}
+.admin-thread-select-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.admin-thread-select-body .admin-thread-line1 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-email-delete-btn {
+  color: #a32b2b;
+  border-color: rgba(163, 43, 43, 0.4);
+}
+.admin-thread-load-more {
+  display: block;
+  width: calc(100% - 2 * var(--space-md));
+  margin: 12px var(--space-md);
+}
 .admin-thread-item:hover {
   background: rgba(212, 168, 83, 0.04);
 }

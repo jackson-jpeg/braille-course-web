@@ -16,11 +16,24 @@ interface Props {
   onClose: () => void;
   onReply?: (email: EmailDetail) => void;
   onForward?: (email: EmailDetail) => void;
+  /** Received emails only: ask to move this email to Archive / to Trash (the caller confirms first). */
+  onArchive?: (email: EmailDetail) => void;
+  onDelete?: (email: EmailDetail) => void;
   inline?: boolean;
   desktopHide?: boolean;
 }
 
-export default function AdminEmailModal({ email, loading, onClose, onReply, onForward, inline, desktopHide }: Props) {
+export default function AdminEmailModal({
+  email,
+  loading,
+  onClose,
+  onReply,
+  onForward,
+  onArchive,
+  onDelete,
+  inline,
+  desktopHide,
+}: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const handleIframeLoad = useCallback(() => {
@@ -114,6 +127,16 @@ export default function AdminEmailModal({ email, loading, onClose, onReply, onFo
                     Forward
                   </button>
                 )}
+                {onArchive && (
+                  <button className="admin-refresh-btn" onClick={() => onArchive(email)}>
+                    Archive
+                  </button>
+                )}
+                {onDelete && (
+                  <button className="admin-refresh-btn admin-email-delete-btn" onClick={() => onDelete(email)}>
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
             <div className="admin-modal-body">
@@ -205,6 +228,16 @@ export default function AdminEmailModal({ email, loading, onClose, onReply, onFo
                     }}
                   >
                     Forward
+                  </button>
+                )}
+                {onArchive && (
+                  <button className="admin-refresh-btn" onClick={() => onArchive(email)}>
+                    Archive
+                  </button>
+                )}
+                {onDelete && (
+                  <button className="admin-refresh-btn admin-email-delete-btn" onClick={() => onDelete(email)}>
+                    Delete
                   </button>
                 )}
               </div>
