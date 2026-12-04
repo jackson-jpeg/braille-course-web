@@ -2,7 +2,18 @@
 // node scripts/a11y/check-visible-on-load.mjs [base]
 import { chromium } from 'playwright';
 const base = process.argv[2] ?? 'http://localhost:3000';
-const PAGES = ['/', '/intro', '/learn', '/learn/the-braille-cell', '/appointments', '/services', '/games', '/summer'];
+const PAGES = [
+  '/',
+  '/intro',
+  '/learn',
+  '/learn/the-braille-cell',
+  '/appointments',
+  '/services',
+  '/games',
+  '/games/wordgame',
+  '/games/brailler-challenge',
+  '/summer',
+];
 const b = await chromium.launch();
 let bad = 0;
 for (const motion of ['no-preference', 'reduce'])

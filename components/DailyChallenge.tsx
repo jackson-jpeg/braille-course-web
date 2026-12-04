@@ -30,19 +30,19 @@ export default function DailyChallengeBanner() {
         </span>
       </div>
 
-      {/* Scrolls sideways on phones, so it takes keyboard focus (WCAG 2.1.1). */}
-      <div className="daily-challenge-list" tabIndex={0} role="region" aria-label="Today’s challenges">
+      {/* Wraps onto more lines instead of scrolling sideways, so every challenge reads in full. */}
+      <ul className="daily-challenge-list" aria-label="Today’s challenges">
         {challenges.map((challenge, i) => (
-          <div key={challenge.id} className={`daily-challenge-item ${completed[i] ? 'completed' : ''}`}>
+          <li key={challenge.id} className={`daily-challenge-item ${completed[i] ? 'completed' : ''}`}>
             <span className="daily-challenge-check">{completed[i] ? '✓' : '○'}</span>
             <div className="daily-challenge-info">
               <span className="daily-challenge-name">{challenge.title}</span>
               <span className="daily-challenge-desc">{challenge.description}</span>
             </div>
             <span className="daily-challenge-xp">+{challenge.xp} XP</span>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

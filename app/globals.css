@@ -19602,3 +19602,201 @@ body::after {
     overflow-x: auto;
   }
 }
+
+/* ── Games index and game pages (UX pass item 4, 2026-12-04) ── */
+.games-index {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+.games-index-title {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  color: var(--navy);
+  margin: 0 0 20px;
+}
+.games-index-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.games-index-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px 22px;
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.15);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition:
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out),
+    border-color 0.3s;
+}
+.games-index-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 168, 83, 0.4);
+  box-shadow: 0 10px 30px rgba(27, 42, 74, 0.08);
+}
+.games-index-card:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 3px;
+}
+.games-index-skill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.games-index-name {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  color: var(--navy);
+}
+.games-index-blurb {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.game-page-nav {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.game-page-back,
+.game-page-next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--gold-text);
+  text-decoration: none;
+}
+.game-page-back:hover,
+.game-page-next:hover {
+  text-decoration: underline;
+}
+.activity-consent {
+  width: calc(100% - 48px);
+  max-width: 900px;
+  margin: 16px auto;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.2);
+  border-radius: var(--radius-md);
+}
+.activity-consent-text {
+  flex: 1 1 320px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.activity-consent-actions {
+  display: flex;
+  gap: 8px;
+}
+.activity-consent-yes,
+.activity-consent-no {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.activity-consent-yes {
+  background: var(--navy);
+  color: white;
+  border: 1px solid var(--navy);
+}
+.activity-consent-no {
+  background: white;
+  color: var(--navy);
+  border: 1px solid rgba(27, 42, 74, 0.25);
+}
+
+/* Daily Challenges: every line in full, wrapping, instead of one sideways strip with cut-off text. */
+.daily-challenge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  overflow: visible;
+}
+.daily-challenge-item {
+  min-width: 0;
+}
+.daily-challenge-desc {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.4;
+}
+
+/* On-screen keys on phones: letters and dots big enough to read (they were 9px letters and 4px dots). */
+@media (max-width: 640px) {
+  .wordgame-key,
+  .hangman-key {
+    height: 58px;
+    gap: 3px;
+  }
+  .wordgame-key .key-braille,
+  .hangman-key-braille {
+    gap: 2px;
+    width: 14px;
+    height: 22px;
+  }
+  .wordgame-key .key-dot,
+  .hangman-key-dot {
+    width: 6px;
+    height: 6px;
+  }
+  .wordgame-key .key-letter,
+  .hangman-key-letter {
+    font-size: 0.78rem;
+  }
+}
+ul.daily-challenge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+}
+/* The narrowest phones keep the whole Word Game board and keyboard on one screen: a little smaller there. */
+@media (max-width: 360px) {
+  .wordgame-key,
+  .hangman-key {
+    height: 50px;
+    gap: 2px;
+  }
+  .wordgame-key .key-braille,
+  .hangman-key-braille {
+    gap: 1px;
+    width: 12px;
+    height: 19px;
+  }
+  .wordgame-key .key-dot,
+  .hangman-key-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .wordgame-key .key-letter,
+  .hangman-key-letter {
+    font-size: 0.7rem;
+  }
+}
