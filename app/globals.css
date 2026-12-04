@@ -19800,3 +19800,51 @@ ul.daily-challenge-list {
     font-size: 0.7rem;
   }
 }
+
+/* ── Lessons: cells read as cells (UX pass item 5, 2026-12-04) ── */
+/* A small drawn cell after each dot pattern in the lesson text. */
+.prose-cells {
+  display: inline-flex;
+  gap: 6px;
+  margin: 0 4px 0 6px;
+  vertical-align: middle;
+}
+.prose-cell {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 6px);
+  grid-auto-rows: 6px;
+  gap: 3px;
+  padding: 3px 4px;
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.3);
+  border-radius: 4px;
+}
+.prose-cell-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.prose-cell-dot.filled {
+  background: var(--navy);
+}
+.prose-cell-dot.empty {
+  box-shadow: inset 0 0 0 1px rgba(27, 42, 74, 0.18);
+}
+/* Example lines: the space between cells is about three times the space between dots, so each cell reads as a
+   cell. Dots are 6px apart in the letter list and 5px apart in examples and reading words. */
+.lesson-char-cells {
+  gap: 18px;
+}
+.lesson-example-braille .braille-text-cells,
+.lesson-reading .lesson-reading-cells,
+.lesson-reading-run {
+  gap: 16px;
+}
+/* Between print characters: 12px plus each token's 4px padding either side, 20px. */
+.lesson-example-braille.braille-text {
+  gap: 14px 12px;
+}
+/* Between words of a phrase: one blank cell (14px dots, 5px gap: 33px) plus the 16px either side. */
+.lesson-reading .lesson-reading-cells:has(.lesson-reading-run) {
+  column-gap: 65px;
+}

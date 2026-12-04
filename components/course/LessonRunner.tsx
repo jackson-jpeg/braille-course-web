@@ -13,6 +13,7 @@ import { describeCells } from '@/lib/braille/prose';
 import type { Cell } from '@/lib/braille/ueb';
 import type { Emphasis } from '@/lib/braille/inventory';
 import BrailleText from '@/components/BrailleText';
+import ProseWithCells from '@/components/course/ProseWithCells';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
 import { APP_STORE_URL } from '@/lib/app-store';
@@ -163,7 +164,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
           </h2>
           {lesson.intro.map((para, i) => (
             <p key={i} className="lesson-text">
-              {para}
+              <ProseWithCells text={para} />
             </p>
           ))}
 
