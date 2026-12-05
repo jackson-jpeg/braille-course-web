@@ -13,7 +13,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
 - [x] UX pass items 1 to 11 (lead 05:37Z 2026-11-30): ALL LIVE 2026-12-05. 4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 11 one FAQ icon. Shots in For Jackson ("2026-12-05 Teach Braille UX pass").
-- [ ] Follow-up (item 6, ask the lead): small h3 subheads on /support (3) and /policies (11) are still the body face (Outfit bold). Left as is: sans subheads under serif headings are the same two-face system. Switch them only if the lead wants every heading serif.
+- [x] Follow-up to item 6 (lead 16:45Z 2026-12-05: yes): /support and /policies h3 subheads in the display face, LIVE 2026-12-05.
 - [ ] BLOCKED, not workable until the lead answers Inbox 4766f630 (the answer arrives in this session): Mark as spam, branch `lead-spam`; after the SPAM SQL runs on Neon, merge, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
 - [x] New lesson Accented Letters (ICEB 4.2, modifiers), lesson 25 of 27, with Contraction Sprint set "Accents": 12 rule 4.2 examples (rulebook fixture + liblouis), LIVE 2026-11-30 02:44Z (`ed7dc25`). Detail: docs/sessions/2026-11-22.md.
 - [x] New lesson Money, Percent and Other Symbols (ICEB section 3: & @ $ ¢ € £ # % and the math signs), lesson 24 of 26, with Contraction Sprint set "Symbols": 12 section 3 examples (rulebook fixture + liblouis), LIVE 2026-11-29 23:46Z (`593e949`). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
