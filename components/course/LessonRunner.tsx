@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import BrailleCell from '@/components/BrailleCell';
@@ -14,6 +22,7 @@ import type { Cell } from '@/lib/braille/ueb';
 import type { Emphasis } from '@/lib/braille/inventory';
 import BrailleText from '@/components/BrailleText';
 import ProseWithCells from '@/components/course/ProseWithCells';
+import { lessonCharColumns } from '@/lib/grid-columns';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
 import { APP_STORE_URL } from '@/lib/app-store';
@@ -26,6 +35,12 @@ function GameSkeleton() {
       <div className="game-skeleton-shimmer" />
     </div>
   );
+}
+
+/** Column counts per width, so a lesson's letter cards never end on one card alone (UX pass item 8). */
+function charColumnsStyle(count: number): CSSProperties {
+  const c = lessonCharColumns(count);
+  return { '--cols-wide': c.wide, '--cols-mid': c.mid, '--cols-narrow': c.narrow } as CSSProperties;
 }
 
 // Reuse the existing games whole as each lesson's deeper-practice step.
@@ -169,7 +184,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
           ))}
 
           {hasChars && (
-            <ul className="lesson-chars" role="list">
+            <ul className="lesson-chars" role="list" style={charColumnsStyle(lesson.chars.length)}>
               {lesson.chars.map((c, i) => (
                 <li key={i} className="lesson-char">
                   <span className="lesson-char-cells">

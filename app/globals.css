@@ -19907,3 +19907,82 @@ ul.daily-challenge-list {
     display: none;
   }
 }
+
+/* ── No lone last card (UX pass item 8, 2026-12-05) ── */
+/* Home and Services, five cards: three then two on wide screens; below that two columns with the fifth across. */
+.hub-cards-grid > :last-child:nth-child(odd),
+.services-offered-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1024px) {
+  .hub-cards-grid,
+  .services-offered-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .hub-cards-grid > *,
+  .services-offered-grid > * {
+    grid-column: span 2;
+  }
+  /* A last row of two (5, 8 cards...) shares the width; a last row of one takes it all. */
+  .hub-cards-grid > :nth-child(3n + 1):nth-last-child(2),
+  .hub-cards-grid > :nth-child(3n + 1):nth-last-child(2) ~ *,
+  .services-offered-grid > :nth-child(3n + 1):nth-last-child(2),
+  .services-offered-grid > :nth-child(3n + 1):nth-last-child(2) ~ * {
+    grid-column: span 3;
+  }
+  .hub-cards-grid > :nth-child(3n + 1):last-child,
+  .services-offered-grid > :nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 768px) {
+  .hub-cards-grid > :last-child:nth-child(odd),
+  .services-offered-grid > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+/* Games index, 16 cards: 1, 2 or 4 across, never 3. */
+.games-index-grid {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 560px) {
+  .games-index-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 960px) {
+  .games-index-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+/* Daily Challenges, three: one column, or all three in a row. */
+.daily-challenge-list {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .daily-challenge-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* Lesson letter cards: column counts chosen per lesson from the card count (lib/grid-columns.ts). */
+.lesson-chars {
+  grid-template-columns: repeat(var(--cols-wide, 5), minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .lesson-chars {
+    grid-template-columns: repeat(var(--cols-mid, 4), minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .lesson-chars {
+    grid-template-columns: repeat(var(--cols-narrow, 3), minmax(0, 1fr));
+  }
+}
+/* Intro, five grade examples: three then two on a phone, centred. */
+@media (max-width: 520px) {
+  .intro-grades-example {
+    flex: 0 0 calc((100% - 24px) / 3);
+    min-width: 0;
+    padding: 12px 8px;
+  }
+}
