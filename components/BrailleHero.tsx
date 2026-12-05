@@ -32,7 +32,7 @@ export default function BrailleHero({
 
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [hintVisible, setHintVisible] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false); // no hover: a phone or tablet
 
   // Easter egg state
   const [popKey, setPopKey] = useState<string | null>(null);
@@ -46,7 +46,8 @@ export default function BrailleHero({
   const uniqueLettersRef = useRef<Set<string>>(new Set(tokens.filter((t) => t.kind !== 'space').map((t) => t.signId)));
 
   useEffect(() => {
-    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    // Same test as the CSS that hides the hint before hydration; a touch laptop with a mouse still hovers.
+    setIsTouchDevice(window.matchMedia('(hover: none)').matches);
   }, []);
 
   useEffect(() => {
@@ -182,9 +183,12 @@ export default function BrailleHero({
           );
         })}
       </div>
-      <div className={`braille-hint${hintVisible ? ' visible' : ''}`}>
-        {allDiscovered ? 'you can read braille!' : isTouchDevice ? 'tap each letter' : 'hover over each letter'}
-      </div>
+      {/* The hover hint is for a mouse; on a touch screen only the celebration shows (UX pass item 7). */}
+      {(!isTouchDevice || allDiscovered) && (
+        <div className={`braille-hint${hintVisible ? ' visible' : ''}`}>
+          {allDiscovered ? 'you can read braille!' : 'hover over each letter'}
+        </div>
+      )}
     </div>
   );
 }

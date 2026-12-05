@@ -19806,7 +19806,7 @@ ul.daily-challenge-list {
 .prose-cells {
   display: inline-flex;
   gap: 6px;
-  margin: 0 4px 0 6px;
+  margin: 0 1px 0 6px; /* tight on the right, so a comma after the cell stays with it */
   vertical-align: middle;
 }
 .prose-cell {
@@ -19865,4 +19865,45 @@ ul.daily-challenge-list {
 .course-hero h1 em {
   font-style: italic;
   color: var(--gold-display);
+}
+
+/* ── Decorative braille headers, smaller; no hover hint on touch (UX pass item 7, 2026-12-05) ──
+   About a quarter smaller at every width. Each letter stays a 24px target (min-width on .braille-letter-group). */
+.braille-cell {
+  width: 22px;
+  height: 34px;
+  padding: 3px;
+  gap: 3px;
+}
+.braille-dot {
+  width: 7px;
+  height: 7px;
+}
+@media (max-width: 768px) {
+  .braille-cell {
+    width: 16px;
+    height: 25px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .braille-dot {
+    width: 5px;
+    height: 5px;
+  }
+}
+@media (max-width: 420px) {
+  .braille-cell {
+    width: 13px;
+    height: 21px;
+  }
+  .braille-dot {
+    width: 4px;
+    height: 4px;
+  }
+}
+/* Before hydration the component cannot know it is on a touch screen; CSS hides the hint there meanwhile. */
+@media (hover: none) {
+  .braille-decoration:not(.celebration) ~ .braille-hint {
+    display: none;
+  }
 }
