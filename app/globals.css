@@ -19894,6 +19894,10 @@ ul.daily-challenge-list {
   .braille-decoration:not(.celebration) ~ .braille-hint {
     display: none;
   }
+  /* The writer's keyboard keys line is for keyboards; phones and tablets tap the dots (lesson 1 read, 2026-12-05). */
+  .brailler-hint {
+    display: none;
+  }
 }
 
 /* ── No lone last card (UX pass item 8, 2026-12-05) ── */
