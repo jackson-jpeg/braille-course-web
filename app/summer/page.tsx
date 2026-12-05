@@ -111,6 +111,13 @@ export default async function SummerPage() {
               </svg>
               {PRICING.totalSessions} Sessions
             </span>
+            <span className="meta-chip meta-chip--price" role="listitem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                <line x1="7" y1="7" x2="7.01" y2="7" />
+              </svg>
+              {formatPrice(PRICING.full)} per learner
+            </span>
             <span className="meta-chip" role="listitem">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -359,14 +366,6 @@ export default async function SummerPage() {
             Pay in full today, or put down a {formatPrice(PRICING.deposit)} deposit with the remaining{' '}
             {formatPrice(PRICING.balance)} charged on {PRICING.balanceDueDate}.
           </p>
-
-          <div className="stripe-badge" aria-label="Secure checkout powered by Stripe">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-            Secure checkout powered by Stripe
-          </div>
 
           <SummerUpdatesForm />
 

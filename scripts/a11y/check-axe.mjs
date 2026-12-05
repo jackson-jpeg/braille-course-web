@@ -50,7 +50,9 @@ for (const width of [1280, 390]) {
     // Measure from the top of the page: otherwise whatever happens to sit under the sticky nav at
     // the last scroll position is reported as an obscured target.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(200);
+    // Long enough for the scroll handler to run and React to apply the class that starts the fade
+    // (200 ms was not always: the fade could start after the finish() below, 2026-12-05).
+    await page.waitForTimeout(600);
     // Scrolling back starts transitions of its own (the home and /summer floating "Reserve Your Spot"
     // button fades out once the hero is back in view, 0.4 s): finish those too, or axe measures the
     // button half faded into the page (2026-11-18: 1.06 contrast on /summer at 390 px, intermittent).
