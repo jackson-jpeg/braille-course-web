@@ -12,7 +12,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Queue
 
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
-- [ ] UX pass items 5 to 11 (Thursday, lead 05:37Z 2026-11-30), in order: 5 lesson cell gaps and drawn cells, 6 one type system, 7 hover hint and headers, 8 grid orphans, 9 Summer price, 10 Request a session, 11 FAQ icons. 1 to 4 LIVE (4 games index, 2026-12-04). Small pushes, read back at 390 and 1280, shots to For Jackson.
+- [ ] UX pass items 6 to 11 (Thursday, lead 05:37Z 2026-11-30), in order: 6 one type system, 7 hover hint and headers, 8 grid orphans, 9 Summer price, 10 Request a session, 11 FAQ icons. 1 to 5 LIVE (4 games index, 5 lesson cells, 2026-12-04/05). Small pushes, read back at 390 and 1280, shots to For Jackson.
 - [ ] BLOCKED, not workable until the lead answers Inbox 4766f630 (the answer arrives in this session): Mark as spam, branch `lead-spam`; after the SPAM SQL runs on Neon, merge, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
 - [x] New lesson Accented Letters (ICEB 4.2, modifiers), lesson 25 of 27, with Contraction Sprint set "Accents": 12 rule 4.2 examples (rulebook fixture + liblouis), LIVE 2026-11-30 02:44Z (`ed7dc25`). Detail: docs/sessions/2026-11-22.md.
 - [x] New lesson Money, Percent and Other Symbols (ICEB section 3: & @ $ ¢ € £ # % and the math signs), lesson 24 of 26, with Contraction Sprint set "Symbols": 12 section 3 examples (rulebook fixture + liblouis), LIVE 2026-11-29 23:46Z (`593e949`). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
