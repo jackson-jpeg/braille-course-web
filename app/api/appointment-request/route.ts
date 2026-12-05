@@ -32,7 +32,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please enter a valid name (2-100 characters)' }, { status: 400 });
     }
 
-    if (!phone || typeof phone !== 'string' || phone.trim().length < 10) {
+    // Phone is optional (UX pass item 10, 2026-12-05); when given it must look like a phone number.
+    if (phone !== undefined && phone !== null && typeof phone !== 'string') {
+      return NextResponse.json({ error: 'Please enter a valid phone number' }, { status: 400 });
+    }
+    const phoneValue = typeof phone === 'string' ? phone.trim() : '';
+    if (phoneValue && phoneValue.replace(/\D/g, '').length < 10) {
       return NextResponse.json({ error: 'Please enter a valid phone number' }, { status: 400 });
     }
 
@@ -53,7 +58,7 @@ export async function POST(req: NextRequest) {
       where: { email: email.toLowerCase().trim() },
       update: {
         name: name.trim(),
-        phone: phone.trim(),
+        ...(phoneValue ? { phone: phoneValue } : {}),
         subject: 'Appointment Request',
         notes: questions?.trim() || null,
         preferredCallbackTime: preferredCallbackTime?.trim() || null,
@@ -63,7 +68,7 @@ export async function POST(req: NextRequest) {
       create: {
         email: email.toLowerCase().trim(),
         name: name.trim(),
-        phone: phone.trim(),
+        phone: phoneValue || null,
         subject: 'Appointment Request',
         notes: questions?.trim() || null,
         preferredCallbackTime: preferredCallbackTime?.trim() || null,
@@ -78,11 +83,11 @@ export async function POST(req: NextRequest) {
       resend.emails.send({
         from: SYSTEM_NOREPLY_EMAIL,
         to: ADMIN_EMAIL,
-        subject: 'New Appointment Request',
+        subject: 'New Session Request',
         html: appointmentRequestAdminEmail({
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim(),
+          phone: phoneValue || null,
           questions: questions?.trim(),
           preferredCallbackTime: preferredCallbackTime?.trim(),
         }),
@@ -91,7 +96,7 @@ export async function POST(req: NextRequest) {
       resend.emails.send({
         from: NOREPLY_EMAIL,
         to: email.trim(),
-        subject: 'Appointment Request Received: TeachBraille.org',
+        subject: 'Session Request Received: TeachBraille.org',
         html: appointmentRequestConfirmationEmail({ name: name.trim() }),
       }),
     ]);

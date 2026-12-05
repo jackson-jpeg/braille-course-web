@@ -262,7 +262,7 @@ export function enrollmentConfirmation(opts: { isDeposit: boolean; schedule: str
 export function appointmentRequestAdminEmail(opts: {
   name: string;
   email: string;
-  phone: string;
+  phone?: string | null;
   questions?: string;
   preferredCallbackTime?: string;
 }) {
@@ -274,12 +274,12 @@ export function appointmentRequestAdminEmail(opts: {
   });
 
   const body = `
-  ${header('New Appointment Request', 'Someone wants to schedule a 1-on-1 session')}
+  ${header('New Session Request', 'Someone wants a 1-on-1 session: get back to them within 24 hours')}
 
   <!-- main copy -->
   <tr>
     <td style="padding:32px 40px 0;font-family:${FONT_BODY};font-size:15px;color:${C.slate};line-height:1.7;">
-      A new appointment request has been submitted. Here are the details:
+      A new session request has been submitted. Here are the details:
     </td>
   </tr>
 
@@ -289,7 +289,7 @@ export function appointmentRequestAdminEmail(opts: {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         ${detailRow('Name', escapeHtml(name))}
         ${detailRow('Email', `<a href="mailto:${escapeHtml(email)}" style="color:${C.gold};text-decoration:none;border-bottom:1px solid ${C.goldLight};">${escapeHtml(email)}</a>`)}
-        ${detailRow('Phone', `<a href="tel:${escapeHtml(phone)}" style="color:${C.gold};text-decoration:none;border-bottom:1px solid ${C.goldLight};">${escapeHtml(phone)}</a>`)}
+        ${detailRow('Phone', phone ? `<a href="tel:${escapeHtml(phone)}" style="color:${C.gold};text-decoration:none;border-bottom:1px solid ${C.goldLight};">${escapeHtml(phone)}</a>` : '<em style="color:#999;">Not given (reply by email)</em>')}
         ${detailRow('Preferred Times', preferredCallbackTime ? escapeHtml(preferredCallbackTime) : '<em style="color:#999;">Not specified</em>')}
         ${questions ? detailRow('Questions/Notes', escapeHtml(questions).replace(/\n/g, '<br />')) : detailRow('Questions/Notes', '<em style="color:#999;">None provided</em>')}
         ${detailRow('Submitted', now)}
@@ -301,7 +301,7 @@ export function appointmentRequestAdminEmail(opts: {
 
   ${footer('This lead has been added to your Prospective Students list with status NEW.')}`;
 
-  return shell(body, `New appointment request from ${name} (${email})`);
+  return shell(body, `New session request from ${name} (${email})`);
 }
 
 /** Admin alert for a new lead from any path that has no richer email of its own. */
@@ -383,7 +383,7 @@ export function appointmentRequestConfirmationEmail(opts: { name: string }) {
   </tr>
   <tr>
     <td style="padding:16px 40px 0;font-family:${FONT_BODY};font-size:15px;color:${C.slate};line-height:1.7;">
-      Thank you for your interest in personalized braille instruction! I've received your appointment request and will reach out within <strong style="color:${C.navy};">24 hours</strong> to discuss your goals and schedule a time that works for you.
+      Thank you for your interest in personalized braille instruction! I've received your session request and will reach out within <strong style="color:${C.navy};">24 hours</strong> to discuss your goals and schedule a time that works for you.
     </td>
   </tr>
 
@@ -401,7 +401,7 @@ export function appointmentRequestConfirmationEmail(opts: { name: string }) {
 
   ${footer('If you have any questions in the meantime, feel free to reply to this email.')}`;
 
-  return shell(body, `Hi ${name}, your appointment request has been received. I'll be in touch within 24 hours.`);
+  return shell(body, `Hi ${name}, your session request has been received. I'll be in touch within 24 hours.`);
 }
 
 export function schoolContactAdminEmail(opts: {

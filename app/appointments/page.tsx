@@ -3,14 +3,15 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import BrailleHero from '@/components/BrailleHero';
 import AppointmentRequestForm from '@/components/AppointmentRequestForm';
+import { sessionTermsLine } from '@/lib/sessions';
 
 export const metadata: Metadata = {
-  title: 'Book a Braille Lesson: 1-on-1 TVI Instruction',
+  title: 'Request a Braille Session: 1-on-1 TVI Instruction',
   description:
-    'Learn braille at your own pace with personalized 1-on-1 instruction from Delaney Costello, a certified Teacher of the Visually Impaired. Schedule a session today.',
+    'Learn braille at your own pace with personalized 1-on-1 instruction from Delaney Costello, a certified Teacher of the Visually Impaired. Request a session and Delaney will get back to you within 24 hours.',
   alternates: { canonical: 'https://teachbraille.org/appointments' },
   openGraph: {
-    title: 'Book a Braille Lesson: 1-on-1 TVI Instruction | TeachBraille.org',
+    title: 'Request a Braille Session: 1-on-1 TVI Instruction | TeachBraille.org',
     description: 'Personalized braille instruction at your own pace from a certified Teacher of the Visually Impaired.',
   },
 };
@@ -18,19 +19,22 @@ export const metadata: Metadata = {
 const CALENDLY_URL = process.env.NEXT_PUBLIC_CALENDLY_URL;
 
 export default function AppointmentsPage() {
+  const terms = sessionTermsLine();
   return (
     <>
       {/* ========== HERO ========== */}
       <section className="appointments-hero" id="top">
         <div className="appointments-hero-content">
-          <BrailleHero word="BOOK AN APPOINTMENT" />
+          <BrailleHero word="REQUEST A SESSION" />
           <div className="section-label">1-on-1 Instruction</div>
           <h1>
-            Book an <em>Appointment</em>
+            Request a <em>Session</em>
           </h1>
           <p className="appointments-hero-sub">
-            Personalized braille instruction tailored to your pace, your goals, and your schedule.
+            Personalized braille instruction tailored to your pace, your goals, and your schedule. Send a request and
+            Delaney gets back to you within 24 hours to plan your first session.
           </p>
+          {terms && <p className="appointments-hero-terms">{terms}</p>}
         </div>
       </section>
 
@@ -114,15 +118,15 @@ export default function AppointmentsPage() {
               <div className="appointments-step-number" aria-hidden="true">
                 1
               </div>
-              <h3>Reach Out</h3>
-              <p>Send an email with your name, experience level, and goals.</p>
+              <h3>Send a Request</h3>
+              <p>Fill in the short form below with your name, email and goals. A phone number is optional.</p>
             </div>
             <div className="appointments-step">
               <div className="appointments-step-number" aria-hidden="true">
                 2
               </div>
               <h3>Plan Your Sessions</h3>
-              <p>Delaney will follow up to discuss scheduling and a plan tailored to you.</p>
+              <p>Delaney emails or calls you back within 24 hours to discuss scheduling and a plan tailored to you.</p>
             </div>
             <div className="appointments-step">
               <div className="appointments-step-number" aria-hidden="true">
@@ -138,7 +142,7 @@ export default function AppointmentsPage() {
       {/* ========== BOOKING / CTA ========== */}
       <section className="appointments-booking" aria-labelledby="booking-heading">
         <div className="appointments-booking-inner">
-          <h2 id="booking-heading">Schedule a Session</h2>
+          <h2 id="booking-heading">Request a Session</h2>
           {CALENDLY_URL ? (
             <div className="calendly-embed">
               <iframe
@@ -146,7 +150,7 @@ export default function AppointmentsPage() {
                 width="100%"
                 height="700"
                 style={{ border: 0 }}
-                title="Schedule an appointment"
+                title="Request a session"
                 loading="lazy"
               />
             </div>

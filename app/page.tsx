@@ -38,7 +38,7 @@ export default function HubPage() {
 
           <div className="hub-hero-actions">
             <Link href="/appointments" className="cta-button">
-              Book a session
+              Request a session
             </Link>
             <Link href="/learn" className="hub-hero-secondary">
               Start the free course
@@ -182,7 +182,7 @@ export default function HubPage() {
                 pace and goals.
               </p>
               <span className="hub-card-cta">
-                Book a session
+                Request a session
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />

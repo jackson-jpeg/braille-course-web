@@ -19976,3 +19976,18 @@ ul.daily-challenge-list {
   font-weight: 700;
   color: var(--navy);
 }
+
+/* ── Request a session (UX pass item 10, 2026-12-05) ── */
+.appointments-who {
+  margin-top: 40px;
+}
+.appointments-hero-terms {
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.appointment-form-optional {
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-size: 0.85em;
+}

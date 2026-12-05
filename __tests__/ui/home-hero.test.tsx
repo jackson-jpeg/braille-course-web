@@ -2,10 +2,10 @@
 import { render, screen } from '@testing-library/react';
 import HubPage from '@/app/page';
 
-test('the hero offers "Book a session" and "Start the free course" right after the heading', () => {
+test('the hero offers "Request a session" and "Start the free course" right after the heading', () => {
   const { container } = render(<HubPage />);
   const hero = container.querySelector('.hub-hero')!;
-  const book = screen.getByRole('link', { name: 'Book a session' });
+  const book = screen.getByRole('link', { name: 'Request a session' });
   const course = screen.getByRole('link', { name: 'Start the free course' });
   expect(book.getAttribute('href')).toBe('/appointments');
   expect(course.getAttribute('href')).toBe('/learn');

@@ -12,7 +12,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Queue
 
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
-- [ ] UX pass items 10 to 11 (Thursday, lead 05:37Z 2026-11-30), in order: 10 Request a session, 11 FAQ icons. 1 to 9 LIVE (4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 2026-12-04/05). Small pushes, read back at 390 and 1280, shots to For Jackson.
+- [ ] UX pass item 11 (Thursday, lead 05:37Z 2026-11-30), in order: 11 FAQ icons. 1 to 10 LIVE (4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 2026-12-04/05). Small pushes, read back at 390 and 1280, shots to For Jackson.
 - [ ] Follow-up (item 6, ask the lead): small h3 subheads on /support (3) and /policies (11) are still the body face (Outfit bold). Left as is: sans subheads under serif headings are the same two-face system. Switch them only if the lead wants every heading serif.
 - [ ] BLOCKED, not workable until the lead answers Inbox 4766f630 (the answer arrives in this session): Mark as spam, branch `lead-spam`; after the SPAM SQL runs on Neon, merge, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
 - [x] New lesson Accented Letters (ICEB 4.2, modifiers), lesson 25 of 27, with Contraction Sprint set "Accents": 12 rule 4.2 examples (rulebook fixture + liblouis), LIVE 2026-11-30 02:44Z (`ed7dc25`). Detail: docs/sessions/2026-11-22.md.
@@ -68,6 +68,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Needs Jackson
 
+- [ ] Delaney's private session length and price (Inbox de443c75, jackson lane; suggested 60 minutes, $75). When answered, set both in lib/sessions.ts and its test; /appointments then shows "Sessions are <length>, <price> each."
 - **DONE 2026-11-20 ~02:05Z: d1 to d4, both previews on 1.1.1 (COMPLETE), nothing submitted.** Was: **WAITS until 19:00Z UTC 2026-11-19 (peak hours, not a Jackson decision; lead item `teachbraille-preview-peak`)**: (UNBLOCKED 2026-11-19 14:21Z: Jackson restarted the Mac 14:17Z, swap 0 MB, `mac-sim` free. OFF-PEAK ONLY: start after 19:00Z. Check swap first (`ssh macbook "sysctl vm.swapusage"`, under 6144), then `cd /root/teachbraille-ios && git checkout preview-turn-split && TB_SKIP_STUDIO=1 hub-lock mac-sim --label "teachbraille preview turn iphone" -- bash scripts/preview-turn.sh iphone`, then d2 to d4 as in Needs Jackson. Do not push teachbraille-ios) Listing (d1) to (d4): preview turn, after 19:00Z
   - 2026-11-19 14:22Z: foreman sent it during peak (weekday 13:00 to 19:00 UTC); held, not started. Not a stop:
     it starts after 19:00Z.

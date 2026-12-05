@@ -322,7 +322,7 @@ export default function ServicesPage() {
       <section className="services-crosslink">
         <div className="services-crosslink-inner">
           <p>
-            Looking for individual braille lessons? <Link href="/appointments">Book an Appointment &rarr;</Link>
+            Looking for individual braille lessons? <Link href="/appointments">Request a Session &rarr;</Link>
           </p>
           <p>
             New to braille? <Link href="/intro">Start with Intro to Braille &rarr;</Link>
