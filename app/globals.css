@@ -821,7 +821,9 @@ body::after {
   display: none;
   content: '';
 }
-.faq-question::after {
+/* The chevron is for the <details> FAQ (Summer). The Services FAQ is a button with its own +/- icon; the chevron
+   used to land there too, two icons on one row (UX pass item 11, 2026-12-05). */
+summary.faq-question::after {
   content: '';
   flex-shrink: 0;
   width: 12px;
