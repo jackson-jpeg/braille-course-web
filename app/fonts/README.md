@@ -12,5 +12,8 @@ Latin subsets as served by Google Fonts on 2026-11-27 (css2 API, woff2):
 | `dm-serif-display-italic-latin.woff2` | DM Serif Display v17 | 400 italic                 |
 | `caveat-latin.woff2`                  | Caveat v23           | wght 500 to 600 (variable) |
 
+`dm-serif-display-regular.ttf` (DM Serif Display, 400, from github.com/google/fonts `ofl/dmserifdisplay`,
+2026-12-05) is for the share cards only (`lib/og-card.tsx`): the image renderer reads TTF, not woff2.
+
 All three families are licensed under the SIL Open Font License 1.1
 (https://openfontlicense.org), which allows bundling and self-hosting.
