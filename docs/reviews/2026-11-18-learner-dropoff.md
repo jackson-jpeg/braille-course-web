@@ -100,3 +100,23 @@ which keep over half. So no drill is split. More likely causes: the material (lo
 down a row, easy to confuse; lesson 11 has the longest reading, 6 examples) and small samples (25 to 34 openers).
 Nothing changed for this; revisit with the 4-week numbers after the 2026-11-26/27 changes (next step after each
 lesson, the /games line, the goal line under each lesson title).
+
+## Follow-up, 2026-12-05: lesson 1 read as a newcomer (idea 1)
+
+Read on the live site at 390x844 (touch), 2026-12-05. Shots: For Jackson, "2026-12-05 Teach Braille lesson 1 read".
+
+- The goal line is clear ("To finish this lesson, write 3 characters in the braille writer. Go to the writer"),
+  the page is short (299 words) and the drill is 3 characters (a, c, l).
+- The writer starts 1,328 px down, about 1.6 phone screens. The three example cells (a = dot 1, c = dots 1 and 4,
+  l = dots 1, 2, 3) sit about 500 px above the dot pad, so on a phone you cannot see the example and the pad at
+  once. The pad shows "WRITE: a" and nothing about which dots.
+- A wrong answer is handled well: "Not quite. You wrote dot 2. 'a' is dot 1. Adjust the dots and check again."
+  So a newcomer is never stuck; at worst they miss once per character.
+- On a phone the line "Keys F D S and J K L (or 1 to 6) raise dots, Enter checks" still shows. It is for keyboards
+  only.
+
+Proposed change (one, to measure): in lesson 1 only, say the dots under the target ("WRITE: a, dot 1"), from
+`lib/braille/prose.ts`, because lesson 1 teaches where the dots are, not recall. Hide the keyboard line where
+`(hover: none)`, as item 7 did for the hover hint. Measure lesson 1 completed of opened for 4 weeks against 62%.
+Caveat: counting has been opt-in since 2026-11-17 and the consent note changed with the games index (item 4,
+2026-12-04), so compare the rate only, and only from 2026-12-05 on.
