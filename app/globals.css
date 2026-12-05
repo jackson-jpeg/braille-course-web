@@ -8527,8 +8527,10 @@ summary.faq-question::after {
 }
 
 .policy-section h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
+  /* Subheads on /support and /policies: the display face, like every heading (type system, lead 2026-12-05). */
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
   color: var(--navy);
   margin-top: 24px;
   margin-bottom: 10px;
