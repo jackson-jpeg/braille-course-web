@@ -19848,3 +19848,21 @@ ul.daily-challenge-list {
 .lesson-reading .lesson-reading-cells:has(.lesson-reading-run) {
   column-gap: 65px;
 }
+
+/* ── One type system (UX pass item 6, 2026-12-04) ──
+   Home's pair across the site: DM Serif Display (regular weight) for headings, Outfit for everything else.
+   The course pages had bold Outfit headings; they switch to the display face here. */
+.course-hero h1,
+.lesson-hero h1,
+.lesson-section-heading,
+.course-module-title,
+.lesson-examples-heading {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-weight: 400;
+  color: var(--navy);
+  letter-spacing: normal;
+}
+.course-hero h1 em {
+  font-style: italic;
+  color: var(--gold-display);
+}
