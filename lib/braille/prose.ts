@@ -35,6 +35,30 @@ export function describeCells(cells: readonly Cell[]): string {
   return cells.map(describeCell).join(', then ');
 }
 
+export type ProsePart = { text: string; cells?: Cell[] };
+
+const DOT_PHRASE = /\bdots? [1-6](?:, [1-6])*(?:, then (?:dots? [1-6](?:, [1-6])*|blank cell))*/g;
+
+/**
+ * Split prose at each dot description that describeCell(s) wrote ("dots 1, 2, 5", "dot 6, then dots 1, 4"), so a
+ * page can draw the cells beside the words (UX pass item 5). A phrase that continues by hand ("dots 1, 2 and 3",
+ * "dots 3 and 6 added") names dots, not one cell, so it is left as plain text.
+ */
+export function proseParts(text: string): ProsePart[] {
+  const parts: ProsePart[] = [];
+  let at = 0;
+  for (const m of text.matchAll(DOT_PHRASE)) {
+    const end = m.index! + m[0].length;
+    if (/^(,? (and|or) [1-6]|-|\d)/.test(text.slice(end, end + 8))) continue;
+    if (m.index! > at) parts.push({ text: text.slice(at, m.index) });
+    const cells = m[0].split(', then ').map((d) => (d === 'blank cell' ? [] : (d.match(/[1-6]/g) ?? []).map(Number)));
+    parts.push({ text: m[0], cells: cells.map((c) => toCell(c as Dot[])) });
+    at = end;
+  }
+  if (at < text.length) parts.push({ text: text.slice(at) });
+  return parts;
+}
+
 /** Short form for compact captions: "1-2-5", "6", "blank". */
 export function shortDots(cell: Cell): string {
   return cell.length === 0 ? 'blank' : cell.join('-');

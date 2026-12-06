@@ -1,11 +1,12 @@
 'use client';
 
+import { useAdminSubTab } from '@/lib/admin-nav';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import AdminStudentModal from './AdminStudentModal';
 import AdminTodoWidget from './AdminTodoWidget';
 import AdminCalendarView from './AdminCalendarView';
 import type { Section, Enrollment, Lead, SchoolInquiry, PaymentSummary } from './admin-types';
-import { relativeTime } from './admin-utils';
+import { relativeTime, formatDollars } from './admin-utils';
 
 interface AnalyticsData {
   monthlyRevenue: { month: string; amount: number }[];
@@ -59,18 +60,12 @@ export default function AdminOverviewTab({
   const [paymentSummary, setPaymentSummary] = useState<PaymentSummary | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Enrollment | null>(null);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'calendar'>('dashboard');
+  const [viewMode, setViewMode] = useAdminSubTab('overview', ['dashboard', 'calendar'] as const, 'dashboard');
 
   const [loadingPayments, setLoadingPayments] = useState(true);
 
-  // Fallback estimates while real data loads
-  const fullCount = enrollments.filter((e) => e.plan === 'FULL' && e.paymentStatus === 'COMPLETED').length;
-  const depositCount = enrollments.filter((e) => e.plan === 'DEPOSIT' && e.paymentStatus === 'COMPLETED').length;
-  const fallbackRevenue = fullCount * 500 + depositCount * 150;
-  const fallbackPending = depositCount * 350;
-
-  const revenueCollected = paymentSummary ? paymentSummary.totalCollected : fallbackRevenue;
-  const pendingBalance = paymentSummary ? paymentSummary.pendingInvoices : fallbackPending;
+  // Money comes only from Stripe (lib/revenue.ts). If Stripe can't be reached the cards say so, rather than
+  // guessing from enrollments at list price.
 
   const fetchPaymentSummary = useCallback(async () => {
     try {
@@ -110,7 +105,7 @@ export default function AdminOverviewTab({
     newLeads.length > 0 ||
     waitlisted.length > 0 ||
     newSchoolInquiries.length > 0 ||
-    (pendingBalance > 0 && paymentSummary);
+    (!!paymentSummary && paymentSummary.pendingInvoices > 0);
 
   // Trend: enrollments this week vs last week
   const enrollmentTrend = useMemo(() => {
@@ -291,24 +286,19 @@ export default function AdminOverviewTab({
               <>
                 <div className="admin-overview-card admin-overview-card-green">
                   <div className="admin-overview-card-value">
-                    $
-                    {paymentSummary
-                      ? revenueCollected.toLocaleString(undefined, { minimumFractionDigits: 2 })
-                      : revenueCollected.toLocaleString()}
+                    {paymentSummary ? formatDollars(paymentSummary.totalCollected) : 'Unavailable'}
                   </div>
                   <div className="admin-overview-card-label">Revenue Collected</div>
-                  {paymentSummary && paymentSummary.netRevenue > 0 && (
+                  {paymentSummary && (
                     <div className="admin-overview-card-trend">
-                      Net: ${paymentSummary.netRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      Take-home: {formatDollars(paymentSummary.netRevenue)}
+                      {paymentSummary.refunded > 0 && ` (${formatDollars(paymentSummary.refunded)} refunded)`}
                     </div>
                   )}
                 </div>
                 <div className="admin-overview-card admin-overview-card-gold">
                   <div className="admin-overview-card-value">
-                    $
-                    {paymentSummary
-                      ? pendingBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })
-                      : pendingBalance.toLocaleString()}
+                    {paymentSummary ? formatDollars(paymentSummary.pendingInvoices) : 'Unavailable'}
                   </div>
                   <div className="admin-overview-card-label">Pending Balance</div>
                 </div>
@@ -373,12 +363,11 @@ export default function AdminOverviewTab({
                     <span className="admin-attention-action">Manage &rarr;</span>
                   </button>
                 )}
-                {pendingBalance > 0 && paymentSummary && (
+                {paymentSummary && paymentSummary.pendingInvoices > 0 && (
                   <button className="admin-attention-item" onClick={() => onNavigate('payments')}>
                     <span className="admin-attention-dot admin-attention-dot-gold" />
                     <span className="admin-attention-text">
-                      <strong>${pendingBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong> in
-                      deposit balances due May 1
+                      <strong>{formatDollars(paymentSummary.pendingInvoices)}</strong> in deposit balances due May 1
                     </span>
                     <span className="admin-attention-action">View &rarr;</span>
                   </button>

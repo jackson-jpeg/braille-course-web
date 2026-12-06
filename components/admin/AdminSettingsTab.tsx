@@ -26,7 +26,7 @@ const DEFAULT_SETTINGS: CourseSettingsMap = {
   'enrollment.enabled': 'true',
   'enrollment.waitlistEnabled': 'true',
   'enrollment.maxWaitlist': '10',
-  'email.depositSubject': `Your $${PRICING.deposit} Deposit Is Confirmed: Summer Braille Course`,
+  'email.depositSubject': 'Your {deposit} Deposit Is Confirmed: Summer Braille Course',
   'email.fullPaymentSubject': "You're Enrolled: Summer Braille Course",
   'email.balanceReminderSubject': 'Balance Reminder: Summer Braille Course',
 };
@@ -217,7 +217,7 @@ const FIELD_GROUPS: FieldGroup[] = [
         key: 'email.depositSubject',
         label: 'Deposit Confirmation Subject',
         type: 'text',
-        hint: 'Subject line for deposit confirmation emails',
+        hint: 'Subject line for deposit confirmation emails. {deposit} becomes the Deposit price.',
         width: 'full',
       },
       {
@@ -388,6 +388,8 @@ function SettingsSkeleton() {
 export default function AdminSettingsTab() {
   const { showToast } = useToast();
   const [settings, setSettings] = useState<CourseSettingsMap>({ ...DEFAULT_SETTINGS });
+  // Keys with a value saved in the database; any other field shows "Using default".
+  const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
   const [original, setOriginal] = useState<CourseSettingsMap>({ ...DEFAULT_SETTINGS });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -415,6 +417,7 @@ export default function AdminSettingsTab() {
         const merged = { ...DEFAULT_SETTINGS, ...data.settings };
         setSettings(merged);
         setOriginal(merged);
+        setSavedKeys(new Set(Object.keys(data.settings)));
       }
     } catch (err) {
       console.error('Failed to fetch settings:', err);
@@ -474,6 +477,7 @@ export default function AdminSettingsTab() {
       const merged = { ...DEFAULT_SETTINGS, ...data.settings };
       setSettings(merged);
       setOriginal(merged);
+      setSavedKeys(new Set(Object.keys(data.settings ?? {})));
       setLastSaved(new Date());
       setJustSaved(true);
       setTimeout(() => setJustSaved(false), 1500);
@@ -494,6 +498,7 @@ export default function AdminSettingsTab() {
       }
       setSettings({ ...DEFAULT_SETTINGS });
       setOriginal({ ...DEFAULT_SETTINGS });
+      setSavedKeys(new Set());
       setLastSaved(new Date());
       setShowResetConfirm(false);
       showToast('Settings reset to defaults');
@@ -552,11 +557,8 @@ export default function AdminSettingsTab() {
           ? 'admin-settings-field-full'
           : '';
     const fieldDirty = settings[field.key] !== original[field.key];
-    const isDefault =
-      !fieldDirty &&
-      field.type !== 'boolean' &&
-      field.type !== 'days' &&
-      settings[field.key] === DEFAULT_SETTINGS[field.key];
+    // Only when nothing is saved for this field (a saved value that equals the default is still saved).
+    const isDefault = !fieldDirty && field.type !== 'boolean' && field.type !== 'days' && !savedKeys.has(field.key);
 
     return (
       <div

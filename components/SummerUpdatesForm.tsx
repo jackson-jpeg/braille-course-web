@@ -7,6 +7,7 @@ import { useSpots } from '@/lib/spots-context';
 export default function SummerUpdatesForm() {
   const { totalRemaining } = useSpots();
   const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -20,7 +21,7 @@ export default function SummerUpdatesForm() {
       const res = await fetch('/api/waitlist-signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), list: 'summer-updates' }),
+        body: JSON.stringify({ email: email.trim(), list: 'summer-updates', website }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -63,6 +64,17 @@ export default function SummerUpdatesForm() {
             className="enrollment-waitlist-input"
             aria-label="Email address for summer course updates"
             disabled={submitting}
+          />
+          {/* Honeypot: hidden from people; a bot that fills it is turned away. */}
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            style={{ display: 'none' }}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
           />
           <button type="submit" className="summer-updates-button" disabled={submitting}>
             {submitting ? 'Saving...' : 'Email Me Updates'}

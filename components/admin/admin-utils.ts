@@ -45,6 +45,12 @@ export function formatCurrency(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+/** Dollars with cents and the sign in front: 2 -> "$2.00", -0.66 -> "-$0.66". */
+export function formatDollars(dollars: number): string {
+  const abs = Math.abs(dollars).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (dollars < 0 ? '-' : '') + '$' + abs;
+}
+
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;

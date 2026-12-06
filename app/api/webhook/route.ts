@@ -6,7 +6,7 @@ import { stripe } from '@/lib/stripe';
 import { resend, SENDER_EMAIL } from '@/lib/resend';
 import { getSchedule } from '@/lib/schedule';
 import { enrollmentConfirmation } from '@/lib/email-templates';
-import { getSettings, getSetting } from '@/lib/settings';
+import { getSettings, getSetting, DEFAULT_SETTINGS, fillSubject } from '@/lib/settings';
 import { PRICING } from '@/lib/pricing';
 
 export async function POST(req: NextRequest) {
@@ -143,15 +143,13 @@ export async function POST(req: NextRequest) {
           const isDeposit = plan === 'deposit';
 
           const settings = await getSettings();
-          const depositSubject = getSetting(
+          const depositSubject = fillSubject(
+            getSetting(settings, 'email.depositSubject', DEFAULT_SETTINGS['email.depositSubject']),
             settings,
-            'email.depositSubject',
-            `Your $${PRICING.deposit} Deposit Is Confirmed: Summer Braille Course`,
           );
-          const fullSubject = getSetting(
+          const fullSubject = fillSubject(
+            getSetting(settings, 'email.fullPaymentSubject', DEFAULT_SETTINGS['email.fullPaymentSubject']),
             settings,
-            'email.fullPaymentSubject',
-            "You're Enrolled: Summer Braille Course",
           );
 
           await resend.emails.send({

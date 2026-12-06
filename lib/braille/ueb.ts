@@ -32,7 +32,7 @@ export const RULEBOOK = {
   sha256: 'bf742499ee2eb3cbdf4914d97bbf0b2857bd3e91621f04a4990091b64e5a105e',
 } as const;
 
-export type SignKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol';
+export type SignKind = 'letter' | 'digit' | 'indicator' | 'punctuation' | 'symbol' | 'modifier';
 
 export interface Sign {
   /** Stable id used in code, tests and prose templates, e.g. "capitalWord". */
@@ -218,6 +218,63 @@ export const INDICATORS = {
     cells: [[4, 5, 6], [2]],
     rule: '9.3',
   },
+  italicPassage: {
+    id: 'italicPassage',
+    kind: 'indicator',
+    name: 'italic passage indicator',
+    cells: [
+      [4, 6],
+      [2, 3, 5, 6],
+    ],
+    rule: '9.4',
+    usage: 'Starts a passage of three or more italic words. Ended by the italic terminator.',
+  },
+  italicTerminator: {
+    id: 'italicTerminator',
+    kind: 'indicator',
+    name: 'italic terminator',
+    cells: [[4, 6], [3]],
+    rule: '9.4',
+    usage: 'Ends a italic passage, or ends italic partway through a word.',
+  },
+  boldPassage: {
+    id: 'boldPassage',
+    kind: 'indicator',
+    name: 'boldface passage indicator',
+    cells: [
+      [4, 5],
+      [2, 3, 5, 6],
+    ],
+    rule: '9.4',
+    usage: 'Starts a passage of three or more boldface words. Ended by the boldface terminator.',
+  },
+  boldTerminator: {
+    id: 'boldTerminator',
+    kind: 'indicator',
+    name: 'boldface terminator',
+    cells: [[4, 5], [3]],
+    rule: '9.4',
+    usage: 'Ends a boldface passage, or ends boldface partway through a word.',
+  },
+  underlinePassage: {
+    id: 'underlinePassage',
+    kind: 'indicator',
+    name: 'underlined passage indicator',
+    cells: [
+      [4, 5, 6],
+      [2, 3, 5, 6],
+    ],
+    rule: '9.4',
+    usage: 'Starts a passage of three or more underlined words. Ended by the underlined terminator.',
+  },
+  underlineTerminator: {
+    id: 'underlineTerminator',
+    kind: 'indicator',
+    name: 'underlined terminator',
+    cells: [[4, 5, 6], [3]],
+    rule: '9.4',
+    usage: 'Ends a underlined passage, or ends underlined partway through a word.',
+  },
 } as const satisfies Record<string, Sign>;
 
 export type IndicatorId = keyof typeof INDICATORS;
@@ -338,6 +395,20 @@ export const SYMBOLS = {
   },
   at: { id: 'at', kind: 'symbol', name: 'at sign', print: '@', cells: [[4], [1]], rule: '3.7' },
   dollar: { id: 'dollar', kind: 'symbol', name: 'dollar sign', print: '$', cells: [[4], [2, 3, 4]], rule: '3.10' },
+  cent: { id: 'cent', kind: 'symbol', name: 'cent sign', print: '¢', cells: [[4], [1, 4]], rule: '3.10' },
+  euro: { id: 'euro', kind: 'symbol', name: 'euro sign', print: '€', cells: [[4], [1, 5]], rule: '3.10' },
+  pound: { id: 'pound', kind: 'symbol', name: 'pound sign', print: '£', cells: [[4], [1, 2, 3]], rule: '3.10' },
+  hash: {
+    id: 'hash',
+    kind: 'symbol',
+    name: 'hash sign',
+    print: '#',
+    cells: [
+      [4, 5, 6],
+      [1, 4, 5, 6],
+    ],
+    rule: '3.19',
+  },
   percent: {
     id: 'percent',
     kind: 'symbol',
@@ -365,6 +436,124 @@ export const SYMBOLS = {
 
 export type SymbolId = keyof typeof SYMBOLS;
 
+/* ── Modifiers (ICEB 4.2): accents and other marks on a letter ──────────────────────────────────── */
+
+/**
+ * A modifier comes before the letter it marks, wherever print puts the mark (4.2.1); before a capital,
+ * the capital indicator comes first (4.2.2). `print` is the Unicode combining mark (NFD) it stands for.
+ */
+export const MODIFIERS = {
+  grave: {
+    id: 'grave',
+    kind: 'modifier',
+    name: 'grave accent',
+    print: '\u0300',
+    cells: [
+      [4, 5],
+      [1, 6],
+    ],
+    rule: '4.2',
+  },
+  acute: {
+    id: 'acute',
+    kind: 'modifier',
+    name: 'acute accent',
+    print: '\u0301',
+    cells: [
+      [4, 5],
+      [3, 4],
+    ],
+    rule: '4.2',
+  },
+  circumflex: {
+    id: 'circumflex',
+    kind: 'modifier',
+    name: 'circumflex',
+    print: '\u0302',
+    cells: [
+      [4, 5],
+      [1, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  tilde: {
+    id: 'tilde',
+    kind: 'modifier',
+    name: 'tilde',
+    print: '\u0303',
+    cells: [
+      [4, 5],
+      [1, 2, 4, 5, 6],
+    ],
+    rule: '4.2',
+  },
+  diaeresis: {
+    id: 'diaeresis',
+    kind: 'modifier',
+    name: 'diaeresis (umlaut)',
+    print: '\u0308',
+    cells: [
+      [4, 5],
+      [2, 5],
+    ],
+    rule: '4.2',
+  },
+  ring: {
+    id: 'ring',
+    kind: 'modifier',
+    name: 'ring',
+    print: '\u030a',
+    cells: [
+      [4, 5],
+      [1, 2, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  caron: {
+    id: 'caron',
+    kind: 'modifier',
+    name: 'caron (háček)',
+    print: '\u030c',
+    cells: [
+      [4, 5],
+      [3, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  cedilla: {
+    id: 'cedilla',
+    kind: 'modifier',
+    name: 'cedilla',
+    print: '\u0327',
+    cells: [
+      [4, 5],
+      [1, 2, 3, 4, 6],
+    ],
+    rule: '4.2',
+  },
+  breve: {
+    id: 'breve',
+    kind: 'modifier',
+    name: 'breve',
+    print: '\u0306',
+    cells: [[4], [3, 4, 6]],
+    rule: '4.2',
+  },
+  macron: {
+    id: 'macron',
+    kind: 'modifier',
+    name: 'macron',
+    print: '\u0304',
+    cells: [[4], [3, 6]],
+    rule: '4.2',
+  },
+} as const satisfies Record<string, Sign>;
+
+export type ModifierId = keyof typeof MODIFIERS;
+
+/** The modifier for a Unicode combining mark, by the mark. */
+export const MODIFIER_BY_MARK: ReadonlyMap<string, Sign> = new Map(Object.values(MODIFIERS).map((m) => [m.print, m]));
+
 /* ── All non-contraction signs ───────────────────────────────────────────── */
 
 export const DIGIT_SIGNS: readonly Sign[] = DIGITS_IN_ORDER.map((d) => ({
@@ -382,6 +571,7 @@ export const ALL_SIGNS: readonly Sign[] = [
   ...Object.values(INDICATORS),
   ...Object.values(PUNCTUATION),
   ...Object.values(SYMBOLS),
+  ...Object.values(MODIFIERS),
 ];
 
 const SIGN_BY_ID = new Map<string, Sign>(ALL_SIGNS.map((s) => [s.id, s]));
@@ -400,7 +590,10 @@ export type ContractionKind =
   | 'strong-contraction'
   | 'strong-groupsign'
   | 'lower-wordsign'
-  | 'lower-groupsign';
+  | 'lower-groupsign'
+  | 'final-groupsign'
+  | 'initial-letter'
+  | 'shortform';
 
 export interface Contraction {
   /** The print letters it stands for, e.g. "the", "ch". */
@@ -509,6 +702,224 @@ export const CONTRACTIONS: readonly Contraction[] = [
   contraction('in', [3, 5], 'lower-groupsign', '10.6.8', 'Used anywhere in a word.'),
 ];
 
+/**
+ * ICEB 10.6.5: the five lower groupsigns used only between letters inside a word (ea, bb, cc, ff,
+ * gg). Taught in the middle-groupsigns lesson; the same cells are punctuation or wordsigns elsewhere.
+ */
+export const MIDDLE_GROUPSIGNS: readonly Contraction[] = CONTRACTIONS.filter(
+  (c) => c.kind === 'lower-groupsign' && c.rule === '10.6.5',
+);
+
+/**
+ * ICEB 10.8: the twelve final-letter groupsigns, two cells each (dots 4-6 or 5-6, then the last
+ * letter of the group). Kept out of CONTRACTIONS on purpose: the games, the Explorer and the admin
+ * tools read CONTRACTIONS as one-cell signs. Taught in the final-groupsigns lesson.
+ */
+const FINAL_USAGE = 'Only in the middle or at the end of a word, never at the beginning.';
+const DOTS_46: Cell = [4, 6];
+const DOTS_56: Cell = [5, 6];
+function finalGroupsign(text: string, first: Cell, lastLetter: string): Contraction {
+  return { text, cells: [first, LETTER_CELLS[lastLetter]], kind: 'final-groupsign', rule: '10.8', usage: FINAL_USAGE };
+}
+export const FINAL_LETTER_GROUPSIGNS: readonly Contraction[] = [
+  finalGroupsign('ound', DOTS_46, 'd'),
+  finalGroupsign('ance', DOTS_46, 'e'),
+  finalGroupsign('sion', DOTS_46, 'n'),
+  finalGroupsign('less', DOTS_46, 's'),
+  finalGroupsign('ount', DOTS_46, 't'),
+  finalGroupsign('ence', DOTS_56, 'e'),
+  finalGroupsign('ong', DOTS_56, 'g'),
+  finalGroupsign('ful', DOTS_56, 'l'),
+  finalGroupsign('tion', DOTS_56, 'n'),
+  finalGroupsign('ness', DOTS_56, 's'),
+  finalGroupsign('ment', DOTS_56, 't'),
+  finalGroupsign('ity', DOTS_56, 'y'),
+];
+
+export function getFinalGroupsign(text: string): Contraction {
+  const found = FINAL_LETTER_GROUPSIGNS.find((c) => c.text === text);
+  if (!found) throw new Error(`ueb: unknown final-letter groupsign "${text}"`);
+  return found;
+}
+
+/**
+ * ICEB 10.7: the 33 initial-letter contractions, two cells each (dots 5, 4-5 or 4-5-6, then the
+ * cell of the word's first letter, or of its first strong contraction: "the" in there, "th" in
+ * those, "wh" in where, "ch" in character, "ou" in ought). Kept out of CONTRACTIONS like the
+ * final-letter groupsigns. Taught in the initial-letter-contractions lesson.
+ */
+const INITIAL_USAGE = 'Used as a whole word, and in many longer words that contain it, like someone.';
+const DOTS_5: Cell = [5];
+const DOTS_45: Cell = [4, 5];
+const DOTS_456: Cell = [4, 5, 6];
+function initialLetter(text: string, first: Cell, second: string): Contraction {
+  const secondCell =
+    second.length === 1
+      ? LETTER_CELLS[second]
+      : CONTRACTIONS.find((c) => c.text === second && c.cells.length === 1)?.cells[0];
+  if (!secondCell) throw new Error(`ueb: no cell for "${second}"`);
+  return { text, cells: [first, secondCell], kind: 'initial-letter', rule: '10.7', usage: INITIAL_USAGE };
+}
+export const INITIAL_LETTER_CONTRACTIONS: readonly Contraction[] = [
+  // Dot 5
+  initialLetter('day', DOTS_5, 'd'),
+  initialLetter('ever', DOTS_5, 'e'),
+  initialLetter('father', DOTS_5, 'f'),
+  initialLetter('here', DOTS_5, 'h'),
+  initialLetter('know', DOTS_5, 'k'),
+  initialLetter('lord', DOTS_5, 'l'),
+  initialLetter('mother', DOTS_5, 'm'),
+  initialLetter('name', DOTS_5, 'n'),
+  initialLetter('one', DOTS_5, 'o'),
+  initialLetter('part', DOTS_5, 'p'),
+  initialLetter('question', DOTS_5, 'q'),
+  initialLetter('right', DOTS_5, 'r'),
+  initialLetter('some', DOTS_5, 's'),
+  initialLetter('time', DOTS_5, 't'),
+  initialLetter('under', DOTS_5, 'u'),
+  initialLetter('work', DOTS_5, 'w'),
+  initialLetter('young', DOTS_5, 'y'),
+  initialLetter('there', DOTS_5, 'the'),
+  initialLetter('character', DOTS_5, 'ch'),
+  initialLetter('through', DOTS_5, 'th'),
+  initialLetter('where', DOTS_5, 'wh'),
+  initialLetter('ought', DOTS_5, 'ou'),
+  // Dots 4-5
+  initialLetter('upon', DOTS_45, 'u'),
+  initialLetter('word', DOTS_45, 'w'),
+  initialLetter('these', DOTS_45, 'the'),
+  initialLetter('those', DOTS_45, 'th'),
+  initialLetter('whose', DOTS_45, 'wh'),
+  // Dots 4-5-6
+  initialLetter('cannot', DOTS_456, 'c'),
+  initialLetter('had', DOTS_456, 'h'),
+  initialLetter('many', DOTS_456, 'm'),
+  initialLetter('spirit', DOTS_456, 's'),
+  initialLetter('world', DOTS_456, 'w'),
+  initialLetter('their', DOTS_456, 'the'),
+];
+
+export function getInitialLetter(text: string): Contraction {
+  const found = INITIAL_LETTER_CONTRACTIONS.find((c) => c.text === text);
+  if (!found) throw new Error(`ueb: unknown initial-letter contraction "${text}"`);
+  return found;
+}
+
+/**
+ * ICEB 10.9: the 75 shortforms, each spelled with letter cells and one-cell contractions (st, er,
+ * ch, th, the, sh, ou, the groupsigns be and con) and, in oneself, the 10.7 sign for "one".
+ * Pieces are written as print, so "f st" is the letter f then the "st" cell. Taught in the
+ * shortforms lesson; kept out of CONTRACTIONS like the 10.7 and 10.8 signs.
+ */
+const SHORTFORM_ANYWHERE = ['braille', 'great'];
+const SHORTFORM_NOT_BEFORE_VOWEL = ['children'];
+const SHORTFORM_AT_START = ['blind', 'first', 'friend', 'good', 'letter', 'little', 'quick'];
+function shortformUsage(text: string): string {
+  if (SHORTFORM_ANYWHERE.includes(text)) return 'Used as a whole word, and anywhere inside a longer word.';
+  if (SHORTFORM_NOT_BEFORE_VOWEL.includes(text))
+    return 'Used as a whole word, and inside a longer word when no vowel or y comes after it.';
+  if (SHORTFORM_AT_START.includes(text))
+    return 'Used as a whole word, and at the start of a longer word when no vowel or y comes after it, like friends.';
+  return 'Used as a whole word, and only in the longer words on the ICEB Shortforms List.';
+}
+function shortform(text: string, pieces: string): Contraction {
+  const cells = pieces.split(' ').flatMap((p): readonly Cell[] => {
+    if (p.length === 1) {
+      const cell = LETTER_CELLS[p];
+      if (!cell) throw new Error(`ueb: no letter "${p}"`);
+      return [cell];
+    }
+    if (p === 'one') return getInitialLetter('one').cells;
+    const c = CONTRACTIONS.find((x) => x.text === p && x.cells.length === 1);
+    if (!c) throw new Error(`ueb: no one-cell contraction "${p}"`);
+    return c.cells;
+  });
+  return { text, cells, kind: 'shortform', rule: '10.9', usage: shortformUsage(text) };
+}
+export const SHORTFORMS: readonly Contraction[] = [
+  shortform('about', 'a b'),
+  shortform('above', 'a b v'),
+  shortform('according', 'a c'),
+  shortform('across', 'a c r'),
+  shortform('after', 'a f'),
+  shortform('afternoon', 'a f n'),
+  shortform('afterward', 'a f w'),
+  shortform('again', 'a g'),
+  shortform('against', 'a g st'),
+  shortform('also', 'a l'),
+  shortform('almost', 'a l m'),
+  shortform('already', 'a l r'),
+  shortform('altogether', 'a l t'),
+  shortform('although', 'a l th'),
+  shortform('always', 'a l w'),
+  shortform('blind', 'b l'),
+  shortform('braille', 'b r l'),
+  shortform('could', 'c d'),
+  shortform('declare', 'd c l'),
+  shortform('declaring', 'd c l g'),
+  shortform('deceive', 'd c v'),
+  shortform('deceiving', 'd c v g'),
+  shortform('either', 'e i'),
+  shortform('friend', 'f r'),
+  shortform('first', 'f st'),
+  shortform('good', 'g d'),
+  shortform('great', 'g r t'),
+  shortform('him', 'h m'),
+  shortform('himself', 'h m f'),
+  shortform('herself', 'h er f'),
+  shortform('immediate', 'i m m'),
+  shortform('little', 'l l'),
+  shortform('letter', 'l r'),
+  shortform('myself', 'm y f'),
+  shortform('much', 'm ch'),
+  shortform('must', 'm st'),
+  shortform('necessary', 'n e c'),
+  shortform('neither', 'n e i'),
+  shortform('paid', 'p d'),
+  shortform('perceive', 'p er c v'),
+  shortform('perceiving', 'p er c v g'),
+  shortform('perhaps', 'p er h'),
+  shortform('quick', 'q k'),
+  shortform('receive', 'r c v'),
+  shortform('receiving', 'r c v g'),
+  shortform('rejoice', 'r j c'),
+  shortform('rejoicing', 'r j c g'),
+  shortform('said', 's d'),
+  shortform('such', 's ch'),
+  shortform('today', 't d'),
+  shortform('together', 't g r'),
+  shortform('tomorrow', 't m'),
+  shortform('tonight', 't n'),
+  shortform('itself', 'x f'),
+  shortform('its', 'x s'),
+  shortform('your', 'y r'),
+  shortform('yourself', 'y r f'),
+  shortform('yourselves', 'y r v s'),
+  shortform('themselves', 'the m v s'),
+  shortform('children', 'ch n'),
+  shortform('should', 'sh d'),
+  shortform('thyself', 'th y f'),
+  shortform('ourselves', 'ou r v s'),
+  shortform('would', 'w d'),
+  shortform('because', 'be c'),
+  shortform('before', 'be f'),
+  shortform('behind', 'be h'),
+  shortform('below', 'be l'),
+  shortform('beneath', 'be n'),
+  shortform('beside', 'be s'),
+  shortform('between', 'be t'),
+  shortform('beyond', 'be y'),
+  shortform('conceive', 'con c v'),
+  shortform('conceiving', 'con c v g'),
+  shortform('oneself', 'one f'),
+];
+
+export function getShortform(text: string): Contraction {
+  const found = SHORTFORMS.find((c) => c.text === text);
+  if (!found) throw new Error(`ueb: unknown shortform "${text}"`);
+  return found;
+}
+
 export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> = {
   'alphabetic-wordsign': 'Alphabetic wordsign',
   'strong-wordsign': 'Strong wordsign',
@@ -516,6 +927,9 @@ export const CONTRACTION_KIND_LABELS: Readonly<Record<ContractionKind, string>> 
   'strong-groupsign': 'Strong groupsign',
   'lower-wordsign': 'Lower wordsign',
   'lower-groupsign': 'Lower groupsign',
+  'final-groupsign': 'Final-letter groupsign',
+  'initial-letter': 'Initial-letter contraction',
+  shortform: 'Shortform',
 };
 
 /** Find a contraction by its print text, optionally restricted to one kind. */

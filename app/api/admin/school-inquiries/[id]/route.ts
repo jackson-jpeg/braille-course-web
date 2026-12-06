@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { prisma } from '@/lib/prisma';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -27,7 +28,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         updatedAt: inquiry.updatedAt.toISOString(),
       },
     });
-  } catch {
+  } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: 'Failed to fetch school inquiry' }, { status: 500 });
   }
 }
@@ -132,6 +134,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       },
     });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     console.error('School inquiry update error:', (err as Error).message);
     return NextResponse.json({ error: 'Failed to update school inquiry' }, { status: 500 });
   }
@@ -148,6 +151,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     await prisma.schoolInquiry.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     console.error('School inquiry delete error:', (err as Error).message);
     return NextResponse.json({ error: 'Failed to delete school inquiry' }, { status: 500 });
   }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { getReceivedEmail } from '@/lib/icloud-mail';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -11,6 +12,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   const { id } = await params;
+  if (!/^[1-9]\d{0,9}$/.test(id)) return notFound('Email not found');
 
   try {
     const email = await getReceivedEmail(id);
@@ -21,6 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     return NextResponse.json({ email });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     const e = err as Error & { responseStatus?: string; responseText?: string };
     console.error('IMAP fetch failed:', {
       message: e.message,

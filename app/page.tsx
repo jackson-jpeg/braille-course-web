@@ -31,6 +31,8 @@ export default function HubPage() {
         <div className="hub-hero-content">
           <BrailleHero />
 
+          {/* Photo spot: Delaney's portrait goes here, above her name, once she picks one (.hub-hero-photo). */}
+
           <h1>
             <em>Delaney Costello</em>
             <br />
@@ -44,12 +46,20 @@ export default function HubPage() {
               <Link href="/world-braille-day">World Braille Day is January 4. Write your name in braille.</Link>
             </p>
           )}
+          <div className="hub-hero-actions">
+            <Link href="/appointments" className="cta-button">
+              Request a session
+            </Link>
+            <Link href="/learn" className="hub-hero-secondary">
+              Start the free course
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* ========== ABOUT ========== */}
       <section className="hub-about" aria-labelledby="hub-about-heading">
-        <div className="hub-about-inner reveal">
+        <div className="hub-about-inner">
           <h2 id="hub-about-heading">Hi, I&apos;m Delaney Costello</h2>
           <p className="hub-about-text">
             I am a <strong>Teacher of the Visually Impaired</strong> with <strong>9 years of experience</strong> helping
@@ -63,7 +73,7 @@ export default function HubPage() {
             who support them.
           </p>
 
-          <blockquote className="pullquote reveal">
+          <blockquote className="pullquote">
             <p>
               Every student and family I work with has a unique story. Being part of that journey is the most rewarding
               work I can imagine.
@@ -79,7 +89,7 @@ export default function HubPage() {
 
       {/* ========== BENEFIT CALLOUT ========== */}
       <section className="benefit-callout" aria-labelledby="hub-benefit-heading">
-        <div className="benefit-inner reveal">
+        <div className="benefit-inner">
           <div className="benefit-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
@@ -97,12 +107,12 @@ export default function HubPage() {
       {/* ========== CARD GRID ========== */}
       <section className="hub-cards" aria-labelledby="hub-cards-heading">
         <div className="hub-cards-inner">
-          <div className="hub-cards-header reveal">
+          <div className="hub-cards-header">
             <h2 id="hub-cards-heading">How Can Delaney Help?</h2>
           </div>
 
-          <div className="hub-cards-grid reveal-stagger">
-            <Link href="/intro" className="hub-card reveal">
+          <div className="hub-cards-grid">
+            <Link href="/intro" className="hub-card">
               <div className="hub-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" />
@@ -123,7 +133,7 @@ export default function HubPage() {
               </span>
             </Link>
 
-            <Link href="/learn" className="hub-card reveal">
+            <Link href="/learn" className="hub-card">
               <div className="hub-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
@@ -144,7 +154,7 @@ export default function HubPage() {
               </span>
             </Link>
 
-            <Link href="/summer" className="hub-card reveal">
+            <Link href="/summer" className="hub-card">
               <div className="hub-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -167,7 +177,7 @@ export default function HubPage() {
               </span>
             </Link>
 
-            <Link href="/appointments" className="hub-card reveal">
+            <Link href="/appointments" className="hub-card">
               <div className="hub-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -182,7 +192,7 @@ export default function HubPage() {
                 pace and goals.
               </p>
               <span className="hub-card-cta">
-                Book a session
+                Request a session
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
@@ -190,7 +200,7 @@ export default function HubPage() {
               </span>
             </Link>
 
-            <Link href="/games" className="hub-card reveal">
+            <Link href="/games" className="hub-card">
               <div className="hub-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" />

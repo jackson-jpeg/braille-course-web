@@ -7,7 +7,6 @@ import { render, act } from '@testing-library/react';
 import NavBar from '@/components/NavBar';
 import NotFound from '@/app/not-found';
 import AdminLogin from '@/components/AdminLogin';
-import OnboardingModal from '@/components/OnboardingModal';
 import BrailleInlinePreview, { inlinePreviewItems } from '@/components/admin/BrailleInlinePreview';
 import {
   CHROME_PRINT,
@@ -105,18 +104,6 @@ describe('decorative braille b icons', () => {
   test('admin login: the letter b, aria-hidden', () => {
     const { container } = render(<AdminLogin />);
     const el = container.querySelector('.admin-login-icon')!;
-    expect(el.textContent).toBe(LOUIS.b);
-    expect(el.getAttribute('aria-hidden')).toBe('true');
-  });
-
-  test('onboarding modal: the letter b, aria-hidden', async () => {
-    localStorage.clear();
-    let container!: HTMLElement;
-    await act(async () => {
-      container = render(<OnboardingModal />).container;
-    });
-    const el = container.querySelector('.onboarding-icon')!;
-    expect(el).not.toBeNull();
     expect(el.textContent).toBe(LOUIS.b);
     expect(el.getAttribute('aria-hidden')).toBe('true');
   });

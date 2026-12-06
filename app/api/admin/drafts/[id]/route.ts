@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, notFound } from '@/lib/admin-errors';
 import { prisma } from '@/lib/prisma';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       },
     });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });
   }
 }
@@ -35,6 +37,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     await prisma.materialDraft.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: (err as Error).message }, { status: 500 });
   }
 }

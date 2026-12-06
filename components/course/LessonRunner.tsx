@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import BrailleCell from '@/components/BrailleCell';
@@ -10,9 +18,15 @@ import LessonNav from '@/components/course/LessonNav';
 import { useCourseProgress } from '@/hooks/useCourseProgress';
 import { type Lesson } from '@/lib/course-curriculum';
 import { describeCells } from '@/lib/braille/prose';
+import type { Cell } from '@/lib/braille/ueb';
+import type { Emphasis } from '@/lib/braille/inventory';
 import BrailleText from '@/components/BrailleText';
+import ProseWithCells from '@/components/course/ProseWithCells';
+import { lessonCharColumns } from '@/lib/grid-columns';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
+import { APP_STORE_URL } from '@/lib/app-store';
+import { WRITER_ANCHOR } from '@/lib/lesson-goal';
 import type { GameId } from '@/lib/progress-types';
 
 function GameSkeleton() {
@@ -21,6 +35,12 @@ function GameSkeleton() {
       <div className="game-skeleton-shimmer" />
     </div>
   );
+}
+
+/** Column counts per width, so a lesson's letter cards never end on one card alone (UX pass item 8). */
+function charColumnsStyle(count: number): CSSProperties {
+  const c = lessonCharColumns(count);
+  return { '--cols-wide': c.wide, '--cols-mid': c.mid, '--cols-narrow': c.narrow } as CSSProperties;
 }
 
 // Reuse the existing games whole as each lesson's deeper-practice step.
@@ -44,13 +64,59 @@ const GAME_COMPONENTS: Record<GameId, ComponentType<any>> = {
   'brailler-challenge': dynamic(() => import('@/components/BraillerChallenge'), { loading: GameSkeleton }),
 };
 
+/** How big the next lesson is, in plain words, for the next step shown when a lesson is finished. */
+export function nextLessonSize(next: Lesson): string {
+  const n = next.chars.length;
+  if (n === 0) return 'A short read, nothing to write.';
+  return n === 1 ? '1 thing to write.' : `${n} things to write.`;
+}
+
 interface LessonRunnerProps {
   lesson: Lesson;
   prev: Lesson | null;
   next: Lesson | null;
 }
 
+/**
+ * Split cells into words at each blank cell (a space). The space is drawn as the gap between words, not as a
+ * blank cell, so a word at the end of a line is no wider than its own cells.
+ */
+function wordRuns(cells: readonly Cell[]): Cell[][] {
+  const runs: Cell[][] = [[]];
+  for (const c of cells) {
+    if (c.length === 0) runs.push([]);
+    else runs[runs.length - 1].push(c);
+  }
+  return runs.filter((r) => r.length > 0);
+}
+
+const capitalize = (t: string) => t[0].toUpperCase() + t.slice(1);
+
+const EMPHASIS_TAG = { italic: 'em', bold: 'strong', underline: 'u' } as const;
+
+/** Print with its italic, bold and underlined parts marked up (Italic, Bold and Underline lesson). */
+function emphasized(print: string, emphasis: readonly Emphasis[] | undefined): ReactNode {
+  if (!emphasis?.length) return print;
+  const parts: ReactNode[] = [];
+  let at = 0;
+  [...emphasis]
+    .sort((a, b) => a.start - b.start)
+    .forEach((e, k) => {
+      if (e.start > at) parts.push(print.slice(at, e.start));
+      const Tag = EMPHASIS_TAG[e.typeform];
+      parts.push(
+        <Tag key={k} className={`lesson-emphasis-${e.typeform}`}>
+          {print.slice(e.start, e.end)}
+        </Tag>,
+      );
+      at = e.end;
+    });
+  if (at < print.length) parts.push(print.slice(at));
+  return parts;
+}
+
 export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) {
+  const itemName = lesson.readingItemName ?? 'word';
   const hasChars = lesson.chars.length > 0;
   const { complete, markOpened, isComplete } = useCourseProgress();
 
@@ -113,12 +179,12 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
           </h2>
           {lesson.intro.map((para, i) => (
             <p key={i} className="lesson-text">
-              {para}
+              <ProseWithCells text={para} />
             </p>
           ))}
 
           {hasChars && (
-            <ul className="lesson-chars" role="list">
+            <ul className="lesson-chars" role="list" style={charColumnsStyle(lesson.chars.length)}>
               {lesson.chars.map((c, i) => (
                 <li key={i} className="lesson-char">
                   <span className="lesson-char-cells">
@@ -158,12 +224,67 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
               </ul>
             </div>
           )}
+
+          {lesson.readingWords && lesson.readingWords.length > 0 && (
+            <div className="lesson-examples lesson-reading">
+              <h3 className="lesson-examples-heading">{lesson.readingHeading ?? 'Read These Words'}</h3>
+              <p className="lesson-text lesson-examples-intro">
+                {lesson.readingIntro ??
+                  'Each word is in contracted braille and ends with one of these signs. Read it, then check yourself.'}
+              </p>
+              <ol className="lesson-example-list" role="list">
+                {lesson.readingWords.map((w, i) => (
+                  <li key={w.word} className="lesson-example lesson-reading-word">
+                    <span
+                      className="lesson-char-cells lesson-example-braille lesson-reading-cells"
+                      role="img"
+                      aria-label={`${capitalize(itemName)} ${i + 1} in braille: ${describeCells(w.cells)}`}
+                    >
+                      {w.word.includes(' ')
+                        ? // A phrase wraps between its words, never inside one.
+                          wordRuns(w.cells).map((run, k) => (
+                            <span key={k} className="lesson-reading-run">
+                              {run.map((cell, j) => (
+                                <BrailleCell
+                                  key={j}
+                                  cell={cell}
+                                  className="lesson-char-cell"
+                                  dotClassName="lesson-char-dot"
+                                />
+                              ))}
+                            </span>
+                          ))
+                        : w.cells.map((cell, j) => (
+                            <BrailleCell
+                              key={j}
+                              cell={cell}
+                              className="lesson-char-cell"
+                              dotClassName="lesson-char-dot"
+                            />
+                          ))}
+                    </span>
+                    <details className="lesson-reading-check">
+                      <summary>
+                        Show {itemName} {i + 1}
+                      </summary>
+                      <span className="lesson-reading-answer">
+                        <span className="lesson-example-print">{emphasized(w.word, lesson.readingEmphasis?.[i])}</span>{' '}
+                        <span className="lesson-example-note">
+                          ({lesson.readingNotes?.[i] ?? w.pieces.map((p) => p.print).join(' + ')})
+                        </span>
+                      </span>
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </section>
 
       {/* ===== WRITE IT (signature drill) ===== */}
       {hasChars && (
-        <section className="lesson-drill" aria-labelledby="lesson-drill-heading">
+        <section id={WRITER_ANCHOR} className="lesson-drill" aria-labelledby="lesson-drill-heading">
           <div className="lesson-inner">
             <div className="section-label">Your Turn</div>
             <h2 id="lesson-drill-heading" className="lesson-section-heading">
@@ -271,12 +392,24 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 <strong>Lesson complete.</strong>{' '}
                 {next ? (
                   <>
-                    Ready for <Link href={`/learn/${next.slug}`}>{next.title}</Link>?
+                    <span className="lesson-next-line">
+                      Next: {next.title}. {nextLessonSize(next)}
+                    </span>
+                    <Link href={`/learn/${next.slug}`} className="cta-button lesson-next-button">
+                      Start the next lesson&nbsp;→
+                    </Link>
                   </>
                 ) : (
                   <>
                     You&rsquo;ve reached the end of the course. Explore the <Link href="/games">practice games</Link>{' '}
-                    any time.
+                    any time.{' '}
+                    <span className="lesson-app-line">
+                      Or keep practicing on the go with{' '}
+                      <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
+                        Teach Braille, free for iPhone and iPad on the App Store
+                      </a>
+                      .
+                    </span>
                   </>
                 )}
               </p>

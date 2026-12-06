@@ -3143,6 +3143,454 @@
    "see": "10.8.3"
   },
   {
+   "section": "10.9",
+   "braille": "⠁⠃",
+   "text": "about",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠃⠧",
+   "text": "above",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠉",
+   "text": "according",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠉⠗",
+   "text": "across",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠋",
+   "text": "after",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠋⠝",
+   "text": "afternoon",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠋⠺",
+   "text": "afterward",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠛",
+   "text": "again",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠛⠌",
+   "text": "against",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠇",
+   "text": "also",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠇⠍",
+   "text": "almost",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠇⠗",
+   "text": "already",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠇⠞",
+   "text": "altogether",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠇⠹",
+   "text": "although",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠁⠇⠺",
+   "text": "always",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠃⠇",
+   "text": "blind",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠃⠗⠇",
+   "text": "braille",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠉⠙",
+   "text": "could",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠙⠉⠇",
+   "text": "declare",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠙⠉⠇⠛",
+   "text": "declaring",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠙⠉⠧",
+   "text": "deceive",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠙⠉⠧⠛",
+   "text": "deceiving",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠑⠊",
+   "text": "either",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠋⠗",
+   "text": "friend",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠋⠌",
+   "text": "first",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠛⠙",
+   "text": "good",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠛⠗⠞",
+   "text": "great",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠓⠍",
+   "text": "him",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠓⠍⠋",
+   "text": "himself",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠓⠻⠋",
+   "text": "herself",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠊⠍⠍",
+   "text": "immediate",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠇⠇",
+   "text": "little",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠇⠗",
+   "text": "letter",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠍⠽⠋",
+   "text": "myself",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠍⠡",
+   "text": "much",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠍⠌",
+   "text": "must",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠝⠑⠉",
+   "text": "necessary",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠝⠑⠊",
+   "text": "neither",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠏⠙",
+   "text": "paid",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠏⠻⠉⠧",
+   "text": "perceive",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠏⠻⠉⠧⠛",
+   "text": "perceiving",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠏⠻⠓",
+   "text": "perhaps",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠟⠅",
+   "text": "quick",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠗⠉⠧",
+   "text": "receive",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠗⠉⠧⠛",
+   "text": "receiving",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠗⠚⠉",
+   "text": "rejoice",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠗⠚⠉⠛",
+   "text": "rejoicing",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠎⠙",
+   "text": "said",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠎⠡",
+   "text": "such",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠞⠙",
+   "text": "today",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠞⠛⠗",
+   "text": "together",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠞⠍",
+   "text": "tomorrow",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠞⠝",
+   "text": "tonight",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠭⠋",
+   "text": "itself",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠭⠎",
+   "text": "its",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠽⠗",
+   "text": "your",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠽⠗⠋",
+   "text": "yourself",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠽⠗⠧⠎",
+   "text": "yourselves",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠮⠍⠧⠎",
+   "text": "themselves",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠡⠝",
+   "text": "children",
+   "see": "10.9.3"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠩⠙",
+   "text": "should",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠹⠽⠋",
+   "text": "thyself"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠳⠗⠧⠎",
+   "text": "ourselves",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠺⠙",
+   "text": "would",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠉",
+   "text": "because",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠋",
+   "text": "before",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠓",
+   "text": "behind",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠇",
+   "text": "below"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠝",
+   "text": "beneath",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠎",
+   "text": "beside",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠞",
+   "text": "between",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠆⠽",
+   "text": "beyond",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠒⠉⠧",
+   "text": "conceive",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠒⠉⠧⠛",
+   "text": "conceiving",
+   "see": "10.9.2"
+  },
+  {
+   "section": "10.9",
+   "braille": "⠐⠕⠋",
+   "text": "oneself",
+   "see": "10.9.2"
+  },
+  {
    "section": "11.2",
    "braille": "⠐⠖",
    "text": "plus",

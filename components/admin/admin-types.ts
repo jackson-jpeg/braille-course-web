@@ -48,6 +48,8 @@ export interface ReceivedEmail {
   to: string | string[];
   subject: string;
   created_at: string;
+  /** iCloud's read state. */
+  seen?: boolean;
   attachments?: { filename: string; content_type: string; size?: number }[];
 }
 
@@ -65,6 +67,10 @@ export interface EmailDetail {
 
 /* ── Stripe payment types (from /api/admin/payments) ── */
 export interface PaymentSummary {
+  /** Charged successfully, before refunds (lib/revenue.ts). */
+  grossCharged: number;
+  refunded: number;
+  /** Charged minus refunded. */
   totalCollected: number;
   pendingInvoices: number;
   stripeFees: number;

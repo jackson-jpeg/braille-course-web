@@ -17,8 +17,13 @@ import {
 } from '@/lib/course-curriculum';
 import {
   CONTRACTIONS,
+  FINAL_LETTER_GROUPSIGNS,
+  INITIAL_LETTER_CONTRACTIONS,
+  SHORTFORMS,
   INDICATORS,
   LETTER_CELLS,
+  SYMBOLS,
+  MODIFIERS,
   PUNCTUATION,
   cellsKey,
   dotPosition,
@@ -110,13 +115,31 @@ describe('every taught cell comes from the canonical data', () => {
           expect(cellsKey(c.cells)).toBe(cellsKey(transcribe(c.print)));
           break;
         case 'sign': {
-          const sign = [...Object.values(INDICATORS), ...Object.values(PUNCTUATION)].find((s) => s.name === c.print);
+          const sign = [
+            ...Object.values(INDICATORS),
+            ...Object.values(PUNCTUATION),
+            ...Object.values(SYMBOLS),
+            ...Object.values(MODIFIERS),
+          ].find((s) => s.name === c.print);
           expect(sign).toBeDefined();
           expect(c.cells).toEqual(sign!.cells);
           break;
         }
+        case 'standalone': {
+          // "b on its own": grade 1 indicator, a capital indicator for a capital, then the letter (ICEB 5.7.1, 5.8.1).
+          const l = c.print.split(' ')[0];
+          const cap = l === l.toUpperCase() ? [...INDICATORS.capitalLetter.cells] : [];
+          expect(c.print).toBe(`${l} on its own`);
+          expect(c.cells).toEqual([...INDICATORS.grade1Symbol.cells, ...cap, LETTER_CELLS[l.toLowerCase()]]);
+          break;
+        }
         case 'contraction': {
-          const found = CONTRACTIONS.find((x) => x.text === c.print && x.kind === c.contractionKind);
+          const found = [
+            ...CONTRACTIONS,
+            ...FINAL_LETTER_GROUPSIGNS,
+            ...INITIAL_LETTER_CONTRACTIONS,
+            ...SHORTFORMS,
+          ].find((x) => x.text === c.print && x.kind === c.contractionKind);
           expect(found).toBeDefined();
           expect(c.cells).toEqual(found!.cells);
           break;

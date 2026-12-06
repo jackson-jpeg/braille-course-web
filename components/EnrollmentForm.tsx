@@ -56,6 +56,7 @@ export default function EnrollmentForm() {
   };
 
   const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [website, setWebsite] = useState('');
   const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
   const [waitlistSuccess, setWaitlistSuccess] = useState(false);
   const [waitlistError, setWaitlistError] = useState('');
@@ -69,7 +70,7 @@ export default function EnrollmentForm() {
       const res = await fetch('/api/waitlist-signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: waitlistEmail.trim() }),
+        body: JSON.stringify({ email: waitlistEmail.trim(), website }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -123,6 +124,17 @@ export default function EnrollmentForm() {
               className="enrollment-waitlist-input"
               aria-label="Email address for waitlist"
               disabled={waitlistSubmitting}
+            />
+            {/* Honeypot: hidden from people; a bot that fills it is turned away. */}
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              style={{ display: 'none' }}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
             />
             <button type="submit" className="enrollment-sold-out-cta" disabled={waitlistSubmitting}>
               {waitlistSubmitting ? 'Joining...' : 'Join the Waitlist'}

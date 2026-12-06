@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useAdminSubTab } from '@/lib/admin-nav';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import AdminRefundDialog from './AdminRefundDialog';
 import AdminInvoiceDialog from './AdminInvoiceDialog';
 import AdminConfirmDialog from './AdminConfirmDialog';
@@ -16,9 +17,10 @@ import type {
   StripeCoupon,
   StripePaymentLink,
 } from './admin-types';
-import { formatDate, formatCurrency, sortArrow, lastUpdatedText } from './admin-utils';
+import { formatDate, formatCurrency, sortArrow, lastUpdatedText, formatDollars } from './admin-utils';
 
-type PaymentSubTab = 'overview' | 'payouts' | 'coupons' | 'links';
+const PAYMENT_SUBTABS = ['overview', 'payouts', 'coupons', 'links'] as const;
+type PaymentSubTab = (typeof PAYMENT_SUBTABS)[number];
 
 interface ConfirmAction {
   title: string;
@@ -39,7 +41,7 @@ interface Props {
 
 export default function AdminPaymentsTab({ enrollments }: Props) {
   const { showToast } = useToast();
-  const [paymentSubTab, setPaymentSubTab] = useState<PaymentSubTab>('overview');
+  const [paymentSubTab, setPaymentSubTab] = useAdminSubTab<PaymentSubTab>('payments', PAYMENT_SUBTABS, 'overview');
   const [data, setData] = useState<PaymentsData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -113,13 +115,24 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
     }
   }, []);
 
+  // Each list loads once, the first time its view opens; Refresh loads it again. (They used to reload whenever the
+  // list was empty or failed, so an account with no coupons, or a Stripe error, called Stripe without end.)
+  const couponsRequested = useRef(false);
+  const paymentsRequested = useRef(false);
+  const payoutsRequested = useRef(false);
+  const linksRequested = useRef(false);
+
   useEffect(() => {
-    if (!data && !loading) fetchPayments();
-  }, [data, loading, fetchPayments]);
+    if (!paymentsRequested.current) {
+      paymentsRequested.current = true;
+      fetchPayments();
+    }
+  }, [fetchPayments]);
 
   // Fetch payouts when sub-tab opens
   useEffect(() => {
-    if (paymentSubTab === 'payouts' && !payoutsData && !payoutsLoading) {
+    if (paymentSubTab === 'payouts' && !payoutsRequested.current) {
+      payoutsRequested.current = true;
       setPayoutsLoading(true);
       fetch('/api/admin/payments/payouts')
         .then((r) => r.json())
@@ -127,11 +140,12 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
         .catch((err) => console.error('Failed to fetch payouts:', err))
         .finally(() => setPayoutsLoading(false));
     }
-  }, [paymentSubTab, payoutsData, payoutsLoading]);
+  }, [paymentSubTab]);
 
   // Fetch coupons when sub-tab opens
   useEffect(() => {
-    if (paymentSubTab === 'coupons' && coupons.length === 0 && !couponsLoading) {
+    if (paymentSubTab === 'coupons' && !couponsRequested.current) {
+      couponsRequested.current = true;
       setCouponsLoading(true);
       fetch('/api/admin/payments/coupons')
         .then((r) => r.json())
@@ -139,11 +153,12 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
         .catch((err) => console.error('Failed to fetch coupons:', err))
         .finally(() => setCouponsLoading(false));
     }
-  }, [paymentSubTab, coupons.length, couponsLoading]);
+  }, [paymentSubTab]);
 
   // Fetch links when sub-tab opens
   useEffect(() => {
-    if (paymentSubTab === 'links' && paymentLinks.length === 0 && !linksLoading) {
+    if (paymentSubTab === 'links' && !linksRequested.current) {
+      linksRequested.current = true;
       setLinksLoading(true);
       fetch('/api/admin/payments/links')
         .then((r) => r.json())
@@ -151,7 +166,7 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
         .catch((err) => console.error('Failed to fetch payment links:', err))
         .finally(() => setLinksLoading(false));
     }
-  }, [paymentSubTab, paymentLinks.length, linksLoading]);
+  }, [paymentSubTab]);
 
   async function loadMoreCharges() {
     if (!data || !data.pagination?.hasMoreCharges || !data.pagination.lastChargeId) return;
@@ -593,27 +608,24 @@ export default function AdminPaymentsTab({ enrollments }: Props) {
           {/* Summary Cards */}
           <div className="admin-payments-cards">
             <div className="admin-payments-card admin-payments-card-green">
-              <div className="admin-payments-card-value">
-                ${data.summary.totalCollected.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.totalCollected)}</div>
               <div className="admin-payments-card-label">Revenue Collected</div>
+              {data.summary.refunded > 0 && (
+                <div className="admin-payments-card-sub">
+                  {formatDollars(data.summary.grossCharged)} charged, {formatDollars(data.summary.refunded)} refunded
+                </div>
+              )}
             </div>
             <div className="admin-payments-card admin-payments-card-gold">
-              <div className="admin-payments-card-value">
-                ${data.summary.pendingInvoices.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.pendingInvoices)}</div>
               <div className="admin-payments-card-label">Upcoming Charges</div>
             </div>
             <div className="admin-payments-card">
-              <div className="admin-payments-card-value">
-                ${data.summary.stripeFees.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.stripeFees)}</div>
               <div className="admin-payments-card-label">Processing Fees</div>
             </div>
             <div className="admin-payments-card admin-payments-card-navy">
-              <div className="admin-payments-card-value">
-                ${data.summary.netRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-              </div>
+              <div className="admin-payments-card-value">{formatDollars(data.summary.netRevenue)}</div>
               <div className="admin-payments-card-label">Take-Home Revenue</div>
             </div>
           </div>

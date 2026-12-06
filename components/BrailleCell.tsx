@@ -30,6 +30,8 @@ interface BrailleCellProps {
    */
   label?: string;
   style?: CSSProperties;
+  /** `span` to sit inside running text (a div cannot go inside a paragraph). */
+  as?: 'div' | 'span';
 }
 
 export function dotStyle(dot: Dot): CSSProperties {
@@ -46,12 +48,13 @@ export default function BrailleCell({
   showNumbers = false,
   label,
   style,
+  as: Tag = 'div',
 }: BrailleCellProps) {
   const a11y = label
     ? { role: 'img' as const, 'aria-label': `${label}, ${describeCell(cell)}` }
     : { 'aria-hidden': true as const };
   return (
-    <div className={className} data-braille-cell="" data-dots={cell.join('')} style={style} {...a11y}>
+    <Tag className={className} data-braille-cell="" data-dots={cell.join('')} style={style} {...a11y}>
       {GRID_ORDER.map((dot) => {
         const raised = cell.includes(dot);
         return (
@@ -65,6 +68,6 @@ export default function BrailleCell({
           </span>
         );
       })}
-    </div>
+    </Tag>
   );
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { isAuthorized } from '@/lib/admin-auth';
 import { translateInvoiceStatus } from '@/lib/stripe-utils';
+import { allBalanceTransactions, allCharges, summarize } from '@/lib/revenue';
 
 /* ── GET /api/admin/payments?key=... ── */
 export async function GET(req: NextRequest) {
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
     const chargesAfter = req.nextUrl.searchParams.get('charges_after') || undefined;
     const invoicesAfter = req.nextUrl.searchParams.get('invoices_after') || undefined;
 
-    const [balance, charges, invoices, refunds, transactions] = await Promise.all([
+    const [balance, charges, invoices, refunds, everyCharge, everyTxn] = await Promise.all([
       stripe.balance.retrieve(),
       stripe.charges.list({
         limit: 50,
@@ -26,12 +27,12 @@ export async function GET(req: NextRequest) {
         ...(invoicesAfter ? { starting_after: invoicesAfter } : {}),
       }),
       stripe.refunds.list({ limit: 20 }),
-      stripe.balanceTransactions.list({ limit: 100, type: 'charge' }),
+      allCharges(),
+      allBalanceTransactions(),
     ]);
 
-    // Compute fees from balance transactions
-    const totalFees = transactions.data.reduce((sum, tx) => sum + tx.fee, 0);
-    const totalCollected = charges.data.filter((c) => c.status === 'succeeded').reduce((sum, c) => sum + c.amount, 0);
+    // The summary covers the whole account, whichever page of charges is being shown (lib/revenue.ts).
+    const summary = summarize(everyCharge, everyTxn);
     const pendingInvoiceTotal = invoices.data
       .filter((inv) => inv.status === 'open' || inv.status === 'draft')
       .reduce((sum, inv) => sum + inv.amount_due, 0);
@@ -81,12 +82,7 @@ export async function GET(req: NextRequest) {
     const pendingBalance = balance.pending.reduce((sum, b) => sum + b.amount, 0);
 
     return NextResponse.json({
-      summary: {
-        totalCollected: totalCollected / 100,
-        pendingInvoices: pendingInvoiceTotal / 100,
-        stripeFees: totalFees / 100,
-        netRevenue: (totalCollected - totalFees) / 100,
-      },
+      summary: { ...summary, pendingInvoices: pendingInvoiceTotal / 100 },
       charges: serializedCharges,
       invoices: serializedInvoices,
       refunds: serializedRefunds,

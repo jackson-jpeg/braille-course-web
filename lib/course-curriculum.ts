@@ -22,11 +22,20 @@ import {
   LETTER_CELLS,
   PUNCTUATION,
   getContraction,
+  getFinalGroupsign,
+  getInitialLetter,
+  FINAL_LETTER_GROUPSIGNS,
+  INITIAL_LETTER_CONTRACTIONS,
+  getShortform,
+  SHORTFORMS,
+  MIDDLE_GROUPSIGNS,
+  SYMBOLS,
+  MODIFIERS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
-import { contractedWord } from './braille/contracted';
-import { describeCells, renderProse } from './braille/prose';
-import type { InventoryItem } from './braille/inventory';
+import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
+import { describeCell, describeCells, renderProse } from './braille/prose';
+import type { Emphasis, InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
 
 /** Something the learner writes in the drill: one or more cells. */
@@ -39,8 +48,11 @@ export interface CharItem {
   cellNames: string[];
   /** Short teaching note (already rendered). */
   note?: string;
-  /** Where the cells came from: a letter, a sign on its own, print transcribed, or a contraction. */
-  source: 'letter' | 'sign' | 'print' | 'contraction';
+  /**
+   * Where the cells came from: a letter, a sign on its own, print transcribed, a contraction, or a letter standing
+   * alone in contracted braille (grade 1 indicator first, ICEB 5.7.1; print "b on its own").
+   */
+  source: 'letter' | 'sign' | 'print' | 'contraction' | 'standalone';
   /** For contractions: the kind (wordsign, groupsign…). */
   contractionKind?: Contraction['kind'];
 }
@@ -62,6 +74,18 @@ export interface Lesson {
   chars: CharItem[];
   /** Worked examples in uncontracted UEB (print → braille, cell by cell). */
   examples?: LessonExample[];
+  /** Contracted words to read, each shown in braille with its print hidden until asked for. */
+  readingWords?: ContractedWord[];
+  /** One line above the reading words (defaults to the word-endings wording). */
+  readingIntro?: string;
+  /** Heading over the reading words (default "Read These Words"). */
+  readingHeading?: string;
+  /** What one reading item is called in "Show word 1" and its label (default "word"). */
+  readingItemName?: string;
+  /** Shown with each answer instead of the pieces, one per reading word (e.g. why an indicator is there). */
+  readingNotes?: string[];
+  /** Print emphasis of each reading word (italic, bold, underline), shown in its answer. */
+  readingEmphasis?: Emphasis[][];
   practiceGameId?: GameId;
   practiceGameLabel?: string;
   /** Props for the practice game, e.g. a fixed level. */
@@ -139,6 +163,575 @@ export const BATH = contractedWord('bath', ['b', 'a', 'th']);
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
 const LOWER_WORDSIGNS = CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign').map((c) => c.text);
+
+/** A final-letter groupsign as a lesson item: two cells, named cell by cell. */
+function finalGroupsignItem(text: string): CharItem {
+  const c = getFinalGroupsign(text);
+  return {
+    print: c.text,
+    cells: [...c.cells],
+    cellNames: c.cells.map((_, i) => `${c.text} groupsign, cell ${i + 1}`),
+    note: c.usage,
+    source: 'contraction',
+    contractionKind: c.kind,
+  };
+}
+
+/** A word that ends in a final-letter groupsign: plain letters, then the groupsign. */
+function endingWord(word: string, ending: string): ContractedWord {
+  if (!word.endsWith(ending)) throw new Error(`course-curriculum: "${word}" does not end in "${ending}"`);
+  return contractedWord(word, [...word.slice(0, -ending.length).split(''), `${ending}/final-groupsign`]);
+}
+
+/** The reading words for the final-letter groupsigns lesson: one per groupsign, checked against liblouis g2. */
+export const ENDING_WORDS: readonly ContractedWord[] = [
+  endingWord('sound', 'ound'),
+  endingWord('dance', 'ance'),
+  endingWord('mission', 'sion'),
+  endingWord('helpless', 'less'),
+  endingWord('count', 'ount'),
+  endingWord('fence', 'ence'),
+  endingWord('song', 'ong'),
+  endingWord('helpful', 'ful'),
+  endingWord('nation', 'tion'),
+  endingWord('sadness', 'ness'),
+  endingWord('moment', 'ment'),
+  endingWord('city', 'ity'),
+];
+
+/** "“ound”, “ance”, …" for the groupsigns whose first cell is this one. */
+function endingList(first: Cell): string {
+  const group = FINAL_LETTER_GROUPSIGNS.filter((c) => describeCell(c.cells[0]) === describeCell(first));
+  return group.map((c) => `“${c.text}”`).join(', ');
+}
+/** The two first cells the final-letter groupsigns use (the ound family and the ence family). */
+const FINAL_FIRST_CELLS: Cell[] = [getFinalGroupsign('ound').cells[0], getFinalGroupsign('ence').cells[0]];
+const OUND = getFinalGroupsign('ound');
+
+/** An initial-letter contraction as a lesson item: two cells, named cell by cell. */
+function initialLetterItem(text: string): CharItem {
+  const c = getInitialLetter(text);
+  return {
+    print: c.text,
+    cells: [...c.cells],
+    cellNames: c.cells.map((_, i) => `${c.text} contraction, cell ${i + 1}`),
+    note: c.usage,
+    source: 'contraction',
+    contractionKind: c.kind,
+  };
+}
+
+/**
+ * The reading words for the initial-letter contractions lesson, checked against liblouis g2.
+ * Pieces: plain letters, `x/initial-letter`, or another taught contraction (`er`).
+ */
+export const INITIAL_LETTER_WORDS: readonly ContractedWord[] = [
+  contractedWord('someone', ['some/initial-letter', 'one/initial-letter']),
+  contractedWord('daytime', ['day/initial-letter', 'time/initial-letter']),
+  contractedWord('everyone', ['ever/initial-letter', 'y', 'one/initial-letter']),
+  contractedWord('named', ['name/initial-letter', 'd']),
+  contractedWord('partly', ['part/initial-letter', 'l', 'y']),
+  contractedWord('knows', ['know/initial-letter', 's']),
+  contractedWord('worker', ['work/initial-letter', 'er']),
+  contractedWord('upon', ['upon/initial-letter']),
+  contractedWord('these', ['these/initial-letter']),
+  contractedWord('words', ['word/initial-letter', 's']),
+  contractedWord('cannot', ['cannot/initial-letter']),
+  contractedWord('world', ['world/initial-letter']),
+];
+
+/**
+ * The reading words for the middle-groupsigns lesson, all examples under ICEB 10.6.5 and checked
+ * against liblouis g2: ten use one of ea, bb, cc, ff, gg between letters; "tea" and "ebb" (from the
+ * rule's "But:" list) show that the sign is not used at the end of a word.
+ */
+export const MIDDLE_WORDS: readonly ContractedWord[] = [
+  contractedWord('head', ['h', 'ea/lower-groupsign', 'd']),
+  contractedWord('beat', ['b', 'ea/lower-groupsign', 't']),
+  contractedWord('peanut', ['p', 'ea/lower-groupsign', 'n', 'u', 't']),
+  contractedWord('create', ['c', 'r', 'ea/lower-groupsign', 't', 'e']),
+  contractedWord('accept', ['a', 'cc/lower-groupsign', 'e', 'p', 't']),
+  contractedWord('occupy', ['o', 'cc/lower-groupsign', 'u', 'p', 'y']),
+  contractedWord('tobacco', ['t', 'o', 'b', 'a', 'cc/lower-groupsign', 'o']),
+  contractedWord('bubble', ['b', 'u', 'bb/lower-groupsign', 'l', 'e']),
+  contractedWord('muffin', ['m', 'u', 'ff/lower-groupsign', 'in/lower-groupsign']),
+  contractedWord('eggnog', ['e', 'gg/lower-groupsign', 'n', 'o', 'g']),
+  contractedWord('tea', ['t', 'e', 'a']),
+  contractedWord('ebb', ['e', 'b', 'b']),
+];
+
+/** A shortform as a lesson item: two to five cells, named cell by cell. */
+function shortformItem(text: string): CharItem {
+  const c = getShortform(text);
+  return {
+    print: c.text,
+    cells: [...c.cells],
+    cellNames: c.cells.map((_, i) => `${c.text} shortform, cell ${i + 1}`),
+    note: c.usage,
+    source: 'contraction',
+    contractionKind: c.kind,
+  };
+}
+
+/**
+ * The reading words for the shortforms lesson, checked against liblouis g2: shortforms standing
+ * alone, then longer words that rule 10.9.3 allows (friends, quickly, letters, goodness).
+ */
+export const SHORTFORM_WORDS: readonly ContractedWord[] = [
+  contractedWord('about', ['about/shortform']),
+  contractedWord('could', ['could/shortform']),
+  contractedWord('said', ['said/shortform']),
+  contractedWord('would', ['would/shortform']),
+  contractedWord('children', ['children/shortform']),
+  contractedWord('tomorrow', ['tomorrow/shortform']),
+  contractedWord('because', ['because/shortform']),
+  contractedWord('braille', ['braille/shortform']),
+  contractedWord('friends', ['friend/shortform', 's']),
+  contractedWord('quickly', ['quick/shortform', 'l', 'y']),
+  contractedWord('letters', ['letter/shortform', 's']),
+  contractedWord('goodness', ['good/shortform', 'ness/final-groupsign']),
+];
+
+/** A word where two signs could cover the same letters, and which one ICEB rule 10.10 picks. */
+export interface PreferenceWord {
+  word: ContractedWord;
+  /** The rule under which the rulebook prints this word as an example. */
+  rule: string;
+  /** The sign the word uses. */
+  wins: string;
+  /** A sign that could also fit its print letters but is not used. */
+  over: string;
+}
+
+const pref = (word: string, specs: string[], rule: string, wins: string, over: string): PreferenceWord => ({
+  word: contractedWord(word, specs),
+  rule,
+  wins,
+  over,
+});
+
+/**
+ * The reading words for the Choosing Contractions lesson: every one printed as an example under ICEB 10.10
+ * (Preference), in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim
+ * against the rulebook PDF and checked against liblouis g2.
+ */
+export const PREFERENCE_WORDS: readonly PreferenceWord[] = [
+  pref('wither', ['with', 'er'], '10.10.2', 'with', 'th'),
+  pref('meander', ['m', 'e', 'and', 'er'], '10.10.2', 'and', 'ea'),
+  pref('dancer', ['d', 'ance/final-groupsign', 'r'], '10.10.2', 'ance', 'er'),
+  pref('timer', ['time/initial-letter', 'r'], '10.10.2', 'time', 'er'),
+  pref('thence', ['th/strong-groupsign', 'ence/final-groupsign'], '10.10.2', 'th', 'the'),
+  pref('other', ['o', 'the', 'r'], '10.10.3', 'the', 'th'),
+  pref('offer', ['of', 'f', 'er'], '10.10.3', 'of', 'ff'),
+  pref('distance', ['dis/lower-groupsign', 't', 'ance/final-groupsign'], '10.10.4', 'dis', 'st'),
+  pref('beach', ['b', 'ea/lower-groupsign', 'ch/strong-groupsign'], '10.10.4', 'ea', 'be'),
+  pref('bear', ['b', 'e', 'ar'], '10.10.5', 'ar', 'ea'),
+  pref('sting', ['st', 'ing'], '10.10.5', 'ing', 'in'),
+  pref('toner', ['t', 'o', 'n', 'er'], '10.10.7', 'er', 'one'),
+];
+/** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
+export function letterOnItsOwn(l: string): Cell[] {
+  const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
+  if (l !== l.toLowerCase()) cells.push(...INDICATORS.capitalLetter.cells);
+  return [...cells, LETTER_CELLS[l.toLowerCase()]];
+}
+
+/** The letters a lone letter must be guarded for: every letter that is also an alphabetic wordsign. */
+export const WORDSIGN_LETTERS: readonly string[] = ALPHABETIC_WORDSIGNS.map(([, l]) => l);
+
+export interface Grade1Example {
+  phrase: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+/** Examples printed under ICEB 5.2.1, 5.7.1 and 5.7.2 (rulebook fixture), with what each one shows. */
+export const GRADE1_EXAMPLES: readonly Grade1Example[] = [
+  {
+    phrase: contractedPhrase('the vowels are: a, e, i, o and u', [
+      'the',
+      '= v',
+      'ow',
+      '=els ',
+      'ar',
+      '=e: a, ',
+      '|g1',
+      '=e, i, o ',
+      'and',
+      '= ',
+      '|g1',
+      '=u',
+    ]),
+    rule: '5.2.1',
+    note: 'a, i and o need no indicator: on their own they have no contraction meaning. e and u do, so each takes the grade 1 indicator.',
+  },
+  {
+    phrase: contractedPhrase('Mrs X and Mr O', ['=Mrs ', '|g1', '=X ', 'and', '= Mr O']),
+    rule: '5.2.1',
+    note: 'X on its own would read as “it,” so it takes the grade 1 indicator, before the capital indicator. O needs none.',
+  },
+  {
+    phrase: contractedPhrase('J. S. Bach', ['|g1', '=J. ', '|g1', '=S. Ba', 'ch']),
+    rule: '5.2.1',
+    note: 'J would read as “just” and S as “so,” so each takes the grade 1 indicator. “Bach” uses “ch.”',
+  },
+  {
+    phrase: contractedPhrase('b-1', ['|g1', '=b-1']),
+    rule: '5.7.1',
+    note: 'A hyphen does not join b to the number: b stands alone, and without the indicator it reads as “but.”',
+  },
+  {
+    phrase: contractedPhrase('B-team', ['|g1', '=B-t', 'ea', '=m']),
+    rule: '5.7.1',
+    note: 'B stands alone before the hyphen. The grade 1 indicator comes first, then the capital indicator.',
+  },
+  {
+    phrase: contractedPhrase('p. 7', ['|g1', '=p. 7']),
+    rule: '5.7.1',
+    note: 'p before a period and a space stands alone, so it takes the indicator. On its own it reads as “people.”',
+  },
+  {
+    phrase: contractedPhrase('p7', ['=p7']),
+    rule: '5.7.1',
+    note: 'Here p touches the 7, so it is not standing alone and needs no indicator.',
+  },
+  {
+    phrase: contractedPhrase("p's and q's.", ['|g1', "=p's ", 'and', '= ', '|g1', "=q's."]),
+    rule: '5.7.1',
+    note: 'An apostrophe and s do not stop a letter standing alone, so p and q each take the grade 1 indicator.',
+  },
+  {
+    phrase: contractedPhrase("the people's right", ['the', '= ', 'people', "='s ", 'right/initial-letter']),
+    rule: '5.7.1',
+    note: 'Here the cell is the word “people,” so there is no indicator. “right” is a two-cell word.',
+  },
+  {
+    phrase: contractedPhrase('What have you d…', ['^wh', '=at ', 'have', '= ', 'you', '= ', '|g1', '=d…']),
+    rule: '5.7.1',
+    note: 'A cut-off d still stands alone. Without the indicator it would read as “do.”',
+  },
+  {
+    phrase: contractedPhrase('al dente', ['|g1', '=al d', 'en', '=te']),
+    rule: '5.7.2',
+    note: 'Without the indicator, the letters al would read as the shortform for “also.”',
+  },
+  {
+    phrase: contractedPhrase('Use the ALT key.', ['=Use ', 'the', '= ', '|g1', '=ALT key.']),
+    rule: '5.7.2',
+    note: 'The letters ALT would read as the shortform for “altogether,” so the grade 1 indicator comes first.',
+  },
+];
+
+export interface TypeformExample {
+  phrase: ContractedWord;
+  /** Which print characters are in italic, bold or underline. */
+  emphasis: Emphasis[];
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+const it = (start: number, end: number): Emphasis => ({ start, end, typeform: 'italic' });
+const bd = (start: number, end: number): Emphasis => ({ start, end, typeform: 'bold' });
+const ul = (start: number, end: number): Emphasis => ({ start, end, typeform: 'underline' });
+
+/** Examples printed under ICEB 9.2 to 9.4 (rulebook fixture), with the print emphasis each one shows. */
+export const TYPEFORM_EXAMPLES: readonly TypeformExample[] = [
+  {
+    phrase: contractedPhrase('pneumonia', ['|italicSymbol', '=pneumonia']),
+    emphasis: [it(0, 1)],
+    rule: '9.2.1',
+    note: 'Only the p is in italics. The italic symbol indicator covers just the next letter.',
+  },
+  {
+    phrase: contractedPhrase('bright blue ball', [
+      '|boldSymbol',
+      '=b',
+      'right/initial-letter',
+      '= ',
+      '|boldSymbol',
+      '=blue ',
+      '|boldSymbol',
+      '=ball',
+    ]),
+    emphasis: [bd(0, 1), bd(7, 8), bd(12, 13)],
+    rule: '9.2.1',
+    note: 'Each first b is bold, so each one gets its own boldface symbol indicator.',
+  },
+  {
+    phrase: contractedPhrase('I have enough knowledge.', [
+      '|underlineSymbol',
+      '=I ',
+      '|underlineSymbol',
+      'have',
+      '= ',
+      '|underlineSymbol',
+      'enough',
+      '= ',
+      '|underlineSymbol',
+      'knowledge',
+      '|period',
+    ]),
+    emphasis: [ul(0, 1), ul(2, 3), ul(7, 8), ul(14, 15)],
+    rule: '9.2.2',
+    note: 'The first letter of each word is underlined. Before a wordsign, the symbol indicator still covers only that first letter.',
+  },
+  {
+    phrase: contractedPhrase('She was right.', [
+      '^sh',
+      '=e ',
+      '|boldWord',
+      'was',
+      '= ',
+      'right/initial-letter',
+      '|period',
+    ]),
+    emphasis: [bd(4, 7)],
+    rule: '9.3.2',
+    note: '“was” is bold. The boldface word indicator covers the word up to the next space.',
+  },
+  {
+    phrase: contractedPhrase('Who is for the people?', [
+      '^wh',
+      '=o is ',
+      '|underlineWord',
+      'for',
+      '= ',
+      'the',
+      '= ',
+      'people',
+      '|question',
+    ]),
+    emphasis: [ul(7, 10)],
+    rule: '9.3.2',
+    note: '“for” is underlined. A word indicator works before a contraction too.',
+  },
+  {
+    phrase: contractedPhrase('R.S.V.P.', ['|italicWord', '=R.S.V.P.']),
+    emphasis: [it(0, 8)],
+    rule: '9.3.2',
+    note: 'All of it is in italics. Periods do not end a word indicator: only a space does.',
+  },
+  {
+    phrase: contractedPhrase('briefly', ['=brief', '|italicWord', '=ly']),
+    emphasis: [it(5, 7)],
+    rule: '9.3.2',
+    note: 'Only “ly” is in italics. A word indicator inside a word covers the rest of that word.',
+  },
+  {
+    phrase: contractedPhrase('daytime', ['day/initial-letter', '|underlineWord', 'time/initial-letter']),
+    emphasis: [ul(3, 7)],
+    rule: '9.3.2',
+    note: '“time” is underlined, so the word indicator comes after the two-cell word “day.”',
+  },
+  {
+    phrase: contractedPhrase('textbook', ['|boldWord', '=text', '|boldTerminator', '=book']),
+    emphasis: [bd(0, 4)],
+    rule: '9.4.4',
+    note: '“text” is bold and “book” is not: the boldface terminator ends the bold inside the word.',
+  },
+  {
+    phrase: contractedPhrase('and/or', ['|underlineWord', 'and', '|underlineTerminator', '=/or']),
+    emphasis: [ul(0, 3)],
+    rule: '9.4.4',
+    note: 'Only “and” is underlined, so the underlined terminator comes before the slash.',
+  },
+  {
+    phrase: contractedPhrase("the Globe's business section", [
+      'the',
+      '= ',
+      '|italicWord',
+      '=Globe',
+      '|italicTerminator',
+      "='s busi",
+      'ness/final-groupsign',
+      '= sec',
+      'tion/final-groupsign',
+    ]),
+    emphasis: [it(4, 9)],
+    rule: '9.4.4',
+    note: '“Globe” is in italics but the apostrophe and s are not, so the italic terminator comes before them.',
+  },
+  {
+    phrase: contractedPhrase('Click the Up One Level button.', [
+      '=Click ',
+      'the',
+      '= ',
+      '|boldPassage',
+      '=Up ',
+      '^one/initial-letter',
+      '= Level',
+      '|boldTerminator',
+      '= button',
+      '|period',
+    ]),
+    emphasis: [bd(10, 22)],
+    rule: '9.4.4',
+    note: '“Up One Level” is three bold words, a passage: the boldface passage indicator starts it and the boldface terminator ends it.',
+  },
+];
+
+export interface SymbolExample {
+  phrase: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+/** Examples printed under ICEB 3.1, 3.7, 3.10, 3.17, 3.19 and 3.21 (rulebook fixture). */
+export const SYMBOL_EXAMPLES: readonly SymbolExample[] = [
+  {
+    phrase: contractedPhrase('Marks & Spencer', ['^m', 'ar', '=ks & Sp', 'ence/final-groupsign', '=r']),
+    rule: '3.1.1',
+    note: 'The ampersand is a word of its own here, with a space on each side, as in print.',
+  },
+  {
+    phrase: contractedPhrase('B&B', ['=B&B']),
+    rule: '3.1.1',
+    note: 'No spaces, as in print. Each B takes its own capital indicator.',
+  },
+  {
+    phrase: contractedPhrase('Sell the candies @ 10¢ each.', [
+      '=Sell ',
+      'the',
+      '= c',
+      'and',
+      '=ies @ 10¢ ea',
+      'ch',
+      '|period',
+    ]),
+    rule: '3.7.1',
+    note: 'The at sign stands alone; the cent sign comes after the number, as in print.',
+  },
+  {
+    phrase: contractedPhrase('$6', ['=$6']),
+    rule: '3.10.1',
+    note: 'The dollar sign comes first, then the numeric indicator and the digit.',
+  },
+  {
+    phrase: contractedPhrase('$19.95', ['=$19.95']),
+    rule: '3.10.1',
+    note: 'The decimal point keeps the number going, so the numeric indicator is written once.',
+  },
+  {
+    phrase: contractedPhrase('The $ rose.', ['^the', '= $ rose.']),
+    rule: '3.10.1',
+    note: 'Here the dollar sign is a word of its own: it means the dollar.',
+  },
+  {
+    phrase: contractedPhrase('€75', ['=€75']),
+    rule: '3.10.1',
+    note: 'The euro sign: the same first cell as the dollar, then e.',
+  },
+  {
+    phrase: contractedPhrase('£24', ['=£24']),
+    rule: '3.10.1',
+    note: 'The pound sign: the same first cell, then l.',
+  },
+  {
+    phrase: contractedPhrase('#4', ['=#4']),
+    rule: '3.19.1',
+    note: 'The hash sign is two cells, before the numeric indicator.',
+  },
+  {
+    phrase: contractedPhrase('5%', ['=5%']),
+    rule: '3.21.1',
+    note: 'The percent sign follows the number, with no space.',
+  },
+  {
+    phrase: contractedPhrase('a 50% increase', ['=a 50% ', 'in/lower-groupsign', '=cr', 'ea', '=se']),
+    rule: '3.21.1',
+    note: 'The symbols sit among contracted words: “increase” uses the in and ea groupsigns.',
+  },
+  {
+    phrase: contractedPhrase('as easy as 2 + 2 = 4', ['as', '= easy ', 'as', '= 2 + 2 = 4']),
+    rule: '3.17.1',
+    note: 'The plus and equals signs keep the spaces print gives them. Each number takes its own numeric indicator.',
+  },
+];
+
+export interface AccentExample {
+  phrase: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+/** Examples printed under ICEB 4.2.1 to 4.2.4 (rulebook fixture). */
+export const ACCENT_EXAMPLES: readonly AccentExample[] = [
+  {
+    phrase: contractedPhrase('crème brûlée', ['=crème brûlée']),
+    rule: '4.2.1',
+    note: 'Three accents: grave on è, circumflex on û, acute on é. Each modifier comes just before its letter.',
+  },
+  {
+    phrase: contractedPhrase('curação', ['=curação']),
+    rule: '4.2.1',
+    note: 'The cedilla goes below the c in print, but in braille it still comes before the letter. Then a tilde on ã.',
+  },
+  {
+    phrase: contractedPhrase('skål!', ['=skål!']),
+    rule: '4.2.1',
+    note: 'The ring above the a.',
+  },
+  {
+    phrase: contractedPhrase("maître d'hôtel", ["=maître d'hôtel"]),
+    rule: '4.2.1',
+    note: 'A circumflex on î and another on ô.',
+  },
+  {
+    phrase: contractedPhrase('háček', ['=háček']),
+    rule: '4.2.1',
+    note: 'An acute on á and a caron (háček) on č.',
+  },
+  {
+    phrase: contractedPhrase('Im Frühling', ['=Im Frühl', 'ing']),
+    rule: '4.2.1',
+    note: 'The diaeresis (umlaut) on ü. The rest of the word still uses contractions: ing at the end.',
+  },
+  {
+    phrase: contractedPhrase('Étienne', ['=Éti', 'en', '=ne']),
+    rule: '4.2.1',
+    note: 'A capital with an accent: the capital indicator first, then the modifier, then the letter.',
+  },
+  {
+    phrase: contractedPhrase('Händel', ['=Händel']),
+    rule: '4.2.4',
+    note: 'The a has an umlaut, so “and” is not contracted: a modified letter is never part of a contraction.',
+  },
+  {
+    phrase: contractedPhrase('AOÛT', ['=AOÛT']),
+    rule: '4.2.3',
+    note: 'A word in capitals: one capitalized word indicator covers it all. The modifier does not end it.',
+  },
+  {
+    phrase: contractedPhrase('blessèd', ['=b', 'less/final-groupsign', '=èd']),
+    rule: '4.2.4',
+    note: 'The less groupsign is used, but è has a grave accent, so “ed” is written letter by letter.',
+  },
+  {
+    phrase: contractedPhrase('théâtre', ['th', '=éâtre']),
+    rule: '4.2.4',
+    note: 'The é is accented, so “the” is not contracted. The th groupsign is used instead.',
+  },
+  {
+    phrase: contractedPhrase('Général de Gaulle', ['=Général de Gaulle']),
+    rule: '4.2.4',
+    note: 'With é accented, neither “en” nor “er” is contracted in Général.',
+  },
+];
+
+const STRONG_CONTRACTION_TEXTS = CONTRACTIONS.filter((c) => c.kind === 'strong-contraction').map((c) => c.text);
+
+/** The three first cells, each with the words it starts ("“day”, “ever”, …"). */
+const INITIAL_FIRST_CELLS: Cell[] = ['day', 'upon', 'cannot'].map((t) => getInitialLetter(t).cells[0]);
+function initialList(first: Cell): string {
+  const group = INITIAL_LETTER_CONTRACTIONS.filter((c) => describeCell(c.cells[0]) === describeCell(first));
+  return group.map((c) => `“${c.text}”`).join(', ');
+}
+const initialCount = (first: Cell) =>
+  INITIAL_LETTER_CONTRACTIONS.filter((c) => describeCell(c.cells[0]) === describeCell(first)).length;
 
 /* ── The curriculum ────────────────────────────────────────────────────────── */
 
@@ -539,7 +1132,30 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
-        tip: 'Lower-cell shapes are the same as some punctuation marks. Context tells the reader which is meant.',
+        tip: 'Lower-cell shapes are the same as some punctuation marks. Context tells the reader which is meant. Next come five more lower groupsigns, used only inside a word.',
+      },
+      {
+        slug: 'middle-groupsigns',
+        title: 'Middle Groupsigns',
+        moduleId: 'grade2',
+        summary: 'Five lower signs used only inside a word: “ea,” “bb,” “cc,” “ff” and “gg.”',
+        intro: [
+          `${NUMBER_WORDS[MIDDLE_GROUPSIGNS.length]} more lower groupsigns stand for ${MIDDLE_GROUPSIGNS.slice(0, -1)
+            .map((c) => `“${c.text},”`)
+            .join(
+              ' ',
+            )} and “${MIDDLE_GROUPSIGNS[MIDDLE_GROUPSIGNS.length - 1].text}.” Like the last lesson’s signs, they leave the top row empty.`,
+          'Use one only when a letter comes both before and after it, as in “head,” “accept” and “bubble.” At the start or end of a word, write the letters: “tea” and “ebb” are spelled out. “ea” is also spelled out where a prefix ends in e, as in “reaction.”',
+          `Write all ${NUMBER_WORDS[MIDDLE_GROUPSIGNS.length].toLowerCase()} below, then read ${MIDDLE_WORDS.length} words.`,
+        ],
+        chars: MIDDLE_GROUPSIGNS.map((c) => contractionItem(c.text, 'lower-groupsign')),
+        readingWords: [...MIDDLE_WORDS],
+        readingIntro:
+          'Each word is in contracted braille. Most use one of the five signs; the last two show where they are not used. Read it, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'middle-groupsigns' },
+        tip: 'The same cells mean other things elsewhere: after a word, the cell for “ea” is a comma. Between two letters, read them as letters.',
       },
       {
         slug: 'lower-wordsigns',
@@ -557,7 +1173,251 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
-        tip: 'You now know the most common one-cell contractions. Contracted braille also has initial-letter contractions, final-letter groupsigns and shortforms, which a full braille course covers next.',
+        practiceGameProps: { focus: 'lower-wordsigns' },
+        tip: 'You now know the most common one-cell contractions. Next come the two-cell signs for common word endings.',
+      },
+      {
+        slug: 'final-groupsigns',
+        title: 'Final-Letter Groupsigns',
+        moduleId: 'grade2',
+        summary: 'Two-cell signs for common word endings, like “ound,” “tion” and “ness.”',
+        intro: [
+          `Final-letter groupsigns are two-cell contractions for common word endings. The first cell is ${describeCell(FINAL_FIRST_CELLS[0])} or ${describeCell(FINAL_FIRST_CELLS[1])}, and the second is the last letter of the group. So “ound” is ${describeCell(OUND.cells[0])}, then the letter d.`,
+          `There are ${FINAL_LETTER_GROUPSIGNS.length} of these endings. Starting with ${describeCell(FINAL_FIRST_CELLS[0])}: ${endingList(FINAL_FIRST_CELLS[0])}. Starting with ${describeCell(FINAL_FIRST_CELLS[1])}: ${endingList(FINAL_FIRST_CELLS[1])}.`,
+          `They are used only in the middle or at the end of a word, never at the beginning. Write six of them below, then read ${ENDING_WORDS.length} words that end with one.`,
+        ],
+        chars: ['ound', 'ance', 'less', 'tion', 'ness', 'ment'].map(finalGroupsignItem),
+        readingWords: [...ENDING_WORDS],
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'final-groupsigns' },
+        tip: 'When the last two cells of a word start with one of these two shapes, read them together as an ending. Next come two-cell signs for whole words.',
+      },
+      {
+        slug: 'initial-letter-contractions',
+        title: 'Initial-Letter Contractions',
+        moduleId: 'grade2',
+        summary: 'Two-cell signs for whole words, like “day,” “some” and “world.”',
+        intro: [
+          `Initial-letter contractions are two-cell signs for common words. The first cell is ${describeCell(INITIAL_FIRST_CELLS[0])}, ${describeCell(INITIAL_FIRST_CELLS[1])} or ${describeCell(INITIAL_FIRST_CELLS[2])}. The second is the first letter of the word, so “day” is ${describeCell(INITIAL_FIRST_CELLS[0])}, then the letter d.`,
+          `A few words start with a sound that has its own contraction, and the second cell is that sign instead: “there” ends with the cell for “the,” “through” with “th,” “where” with “wh,” “character” with “ch” and “ought” with “ou.”`,
+          `There are ${INITIAL_LETTER_CONTRACTIONS.length} of them. Starting with ${describeCell(INITIAL_FIRST_CELLS[0])} (${initialCount(INITIAL_FIRST_CELLS[0])}): ${initialList(INITIAL_FIRST_CELLS[0])}.`,
+          `Starting with ${describeCell(INITIAL_FIRST_CELLS[1])}: ${initialList(INITIAL_FIRST_CELLS[1])}. Starting with ${describeCell(INITIAL_FIRST_CELLS[2])}: ${initialList(INITIAL_FIRST_CELLS[2])}.`,
+          `Most are also used inside longer words that contain them, like “someone” and “daytime.” Write six below, then read ${INITIAL_LETTER_WORDS.length} words that use them.`,
+        ],
+        chars: ['day', 'know', 'time', 'word', 'these', 'many'].map(initialLetterItem),
+        readingWords: [...INITIAL_LETTER_WORDS],
+        readingIntro:
+          'Each word is in contracted braille and uses one or two of these signs. Read it, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'initial-letter' },
+        tip: 'Learn them in their three groups: the first cell tells you the group, and the second gives the word’s first letter or sound. Next come shortforms, short spellings of common words.',
+      },
+      {
+        slug: 'shortforms',
+        title: 'Shortforms',
+        moduleId: 'grade2',
+        summary: 'Short spellings of common words, like “about,” “could” and “tomorrow.”',
+        intro: [
+          'Shortforms are short spellings of common words. Most keep a few letters of the word: “about” is the letters a and b, “could” is c and d, and “tomorrow” is t and m.',
+          'Some use a contraction you already know: “first” is the letter f and the cell for “st,” “children” is the cell for “ch” and the letter n, and “because” starts with the cell for “be.”',
+          `There are ${SHORTFORMS.length} of them: ${SHORTFORMS.map((c) => `“${c.text}”`).join(', ')}.`,
+          'Use a shortform when its word stands alone. Ten also go inside longer words: “braille” and “great” anywhere, “children” when no vowel or y comes after it, and “blind,” “first,” “friend,” “good,” “letter,” “little” and “quick” at the start of a word when no vowel or y comes after, like “friends” and “quickly.” The others go only in the longer words on the ICEB Shortforms List.',
+          `Write six below, then read ${SHORTFORM_WORDS.length} words that use them.`,
+        ],
+        chars: ['about', 'could', 'said', 'little', 'children', 'braille'].map(shortformItem),
+        readingWords: [...SHORTFORM_WORDS],
+        readingIntro: 'Each word is in contracted braille and uses one shortform. Read it, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'shortforms' },
+        tip: 'Most shortforms start with the word’s first letter. Say the word aloud and listen for the letters that stay.',
+      },
+      {
+        slug: 'choosing-contractions',
+        title: 'Choosing Contractions',
+        moduleId: 'grade2',
+        summary: 'When two signs could fit, which one wins. A review of every family.',
+        intro: [
+          'You have now met every family of contractions. In real words they meet, and sometimes two signs could stand for the same letters. ICEB rule 10.10, Preference, says which one to write. A few ideas cover most words.',
+          'Fewer cells wins. “meander” uses the sign for “and,” not “ea.” “dancer” uses the ending “ance,” not “er.” “timer” is the two-cell word “time,” then r.',
+          `A strong contraction (${STRONG_CONTRACTION_TEXTS.slice(0, -1).join(', ')} or ${STRONG_CONTRACTION_TEXTS[STRONG_CONTRACTION_TEXTS.length - 1]}) beats a groupsign when it costs no extra cells: “other” uses “the,” not “th,” and “offer” uses “of,” not “ff.” But “thence” is “th” and the ending “ence,” because that is shorter.`,
+          '“be,” “con” and “dis” win when they are the first syllable, as in “distance.” In “beach” the first syllable is not “be,” so it is b, “ea,” then “ch.”',
+          'Strong groupsigns beat lower ones: “bear” uses “ar,” not “ea.” And one-cell groupsigns beat two-cell words and endings that save nothing: “toner” is t, o, n, then “er,” not “one.”',
+          `Write six winning signs below, then read ${PREFERENCE_WORDS.length} words, every one printed as an example under rule 10.10.`,
+        ],
+        chars: [
+          contractionItem('and'),
+          contractionItem('the'),
+          contractionItem('of'),
+          contractionItem('ar', 'strong-groupsign'),
+          finalGroupsignItem('ance'),
+          initialLetterItem('time'),
+        ],
+        readingWords: PREFERENCE_WORDS.map((p) => p.word),
+        readingIntro:
+          'Each word is in contracted braille, the way the rulebook prints it. Before you check, name the sign that won.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'review' },
+        tip: 'When two signs could fit, count the cells: the shorter spelling wins. Next, how to write a letter on its own, now that most letters are also words.',
+      },
+      {
+        slug: 'letters-on-their-own',
+        title: 'Letters on Their Own',
+        moduleId: 'grade2',
+        summary: 'Now that b means “but,” how to write just the letter b.',
+        intro: [
+          'In contracted braille most letters are also words: on its own, b is “but” and p is “people.” So how do you write just the letter? ICEB rule 5.7.1 answers: put the grade 1 indicator in front.',
+          P(
+            'The {name:grade1Symbol} ({dots:grade1Symbol}) says “the next cell is a plain letter, not a contraction.” You need it whenever a letter stands alone, with a space or punctuation on each side: a list of letters, an initial, “plan b.”',
+          ),
+          `${WORDSIGN_LETTERS.length} letters, b to z without i and o, are alphabetic wordsigns, so a lone one takes the indicator. a, i and o never need it, because on their own they have no contraction meaning (rule 5.2.1).`,
+          'With a capital, the grade 1 indicator comes first, then the capital indicator, as in “Mrs X” (rule 5.8.1). Inside a word, or touching a number, a letter is not standing alone and needs nothing: “p7.”',
+          'Letter groups need it too when they would read as a shortform: “al” on its own is the shortform for “also,” so the letters al take the grade 1 indicator (rule 5.7.2).',
+          `Write the indicator and three lone letters below, then read ${GRADE1_EXAMPLES.length} examples, every one printed in the rulebook under rule 5.2.1 or 5.7.`,
+        ],
+        chars: [
+          signItem(INDICATORS.grade1Symbol, 'Before a letter standing alone: {dots:grade1Symbol}.'),
+          {
+            print: 'b on its own',
+            cells: letterOnItsOwn('b'),
+            cellNames: ['grade 1 indicator', 'letter b'],
+            note: 'Without the indicator, b on its own reads as “but.”',
+            source: 'standalone',
+          },
+          {
+            print: 'X on its own',
+            cells: letterOnItsOwn('X'),
+            cellNames: ['grade 1 indicator', 'capital letter indicator', 'letter x'],
+            note: 'The grade 1 indicator comes before the capital indicator.',
+            source: 'standalone',
+          },
+          letter('a', 'a, i and o need no indicator on their own.'),
+        ],
+        readingWords: GRADE1_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: GRADE1_EXAMPLES.map((e) => e.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find every grade 1 indicator and say why it is there.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'standalone' },
+        tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator.',
+      },
+      {
+        slug: 'italic-bold-underline',
+        title: 'Italic, Bold and Underline',
+        moduleId: 'grade2',
+        summary: 'How braille shows the emphasis print shows with italics, bold and underlining.',
+        intro: [
+          'Print stresses a word with italics, bold or underlining. Braille shows it with typeform indicators (ICEB section 9). Each one is two cells: the first says which typeform, the second says how far it reaches.',
+          P(
+            'For italics: the {name:italicSymbol} ({dots:italicSymbol}) covers the next letter only. The {name:italicWord} ({dots:italicWord}) covers the rest of the word, up to the next space.',
+          ),
+          P(
+            'Three words or more are a passage: the {name:italicPassage} ({dots:italicPassage}) starts it, and the {name:italicTerminator} ({dots:italicTerminator}) ends it after the last letter. The terminator also ends italics partway through a word, as in “textbook” with only “text” in bold.',
+          ),
+          P(
+            'Bold and underlining work the same way with their own first cell: the {name:boldWord} is {dots:boldWord} and the {name:underlineWord} is {dots:underlineWord}. Only the first cell changes.',
+          ),
+          'Contractions still apply. Before a contraction, a symbol indicator covers only its first letter, and a word indicator covers the whole word.',
+          `Write the four italic indicators and two word indicators below, then read ${TYPEFORM_EXAMPLES.length} examples, every one printed in the rulebook under section 9. When you check, the emphasized print is shown in italic, bold or underline, and the note says which.`,
+        ],
+        chars: [
+          signItem(INDICATORS.italicSymbol, 'The next letter or symbol: {dots:italicSymbol}.'),
+          signItem(INDICATORS.italicWord, 'The rest of the word: {dots:italicWord}.'),
+          signItem(INDICATORS.italicPassage, 'Three words or more: {dots:italicPassage}.'),
+          signItem(INDICATORS.italicTerminator, 'Ends a passage, or italics inside a word: {dots:italicTerminator}.'),
+          signItem(INDICATORS.boldWord, 'A bold word: {dots:boldWord}.'),
+          signItem(INDICATORS.underlineWord, 'An underlined word: {dots:underlineWord}.'),
+        ],
+        readingWords: TYPEFORM_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: TYPEFORM_EXAMPLES.map((e) => e.note),
+        readingEmphasis: TYPEFORM_EXAMPLES.map((e) => e.emphasis),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, say which letters are emphasized and how.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'typeforms' },
+        tip: 'Read the second cell first: it tells you how far the emphasis reaches. The first cell tells you which kind.',
+      },
+      {
+        slug: 'symbols',
+        title: 'Money, Percent and Other Symbols',
+        moduleId: 'grade2',
+        summary: 'The braille for &, @, $, ¢, €, £, #, % and the math signs.',
+        intro: [
+          'Print is full of symbols: prices, email addresses, percentages, sums. Braille writes each one where print does (ICEB section 3), and most of them take two cells.',
+          P(
+            `Money signs share a first cell, ${describeCell(SYMBOLS.dollar.cells[0])}. The second cell is a letter: s for the {name:dollar} ({dots:dollar}), c for the {name:cent}, e for the {name:euro} and l for the {name:pound}. Write the sign where print puts it: “$6” starts with the dollar sign, “10¢” ends with the cent sign.`,
+          ),
+          P(
+            'The {name:ampersand} ({dots:ampersand}) and the {name:at} ({dots:at}) use the same first cell too. The {name:percent} is {dots:percent} and the {name:hash} (#) is {dots:hash}.',
+          ),
+          P(
+            `The math signs start with ${describeCell(SYMBOLS.plus.cells[0])}: the {name:plus} is {dots:plus} and the {name:equals} is {dots:equals}. In ordinary text, keep the spaces print gives them.`,
+          ),
+          `Write the eight signs below, then read ${SYMBOL_EXAMPLES.length} examples, every one printed in the rulebook under section 3.`,
+        ],
+        chars: [
+          signItem(SYMBOLS.dollar),
+          signItem(SYMBOLS.cent),
+          signItem(SYMBOLS.euro),
+          signItem(SYMBOLS.pound),
+          signItem(SYMBOLS.ampersand),
+          signItem(SYMBOLS.at),
+          signItem(SYMBOLS.percent),
+          signItem(SYMBOLS.hash),
+        ],
+        readingWords: SYMBOL_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: SYMBOL_EXAMPLES.map((e) => e.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Find the symbol first, then read the words around it.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'symbols' },
+        tip: `A first cell of ${describeCell(SYMBOLS.dollar.cells[0])} alone often starts a symbol. Read the next cell to learn which one.`,
+      },
+      {
+        slug: 'accented-letters',
+        title: 'Accented Letters',
+        moduleId: 'grade2',
+        summary: 'How braille writes é, è, ê, ü, ç, ñ and other letters with accents.',
+        intro: [
+          'English borrows words with accents: café, crème brûlée, señor, naïve. Braille writes each accent with a modifier, a sign of its own (ICEB 4.2).',
+          'The modifier always comes before the letter it marks, whether print puts the accent above, below or through the letter. “é” is the acute accent, then e.',
+          P(
+            `Most modifiers start with ${describeCell(MODIFIERS.acute.cells[0])}: the {name:acute} is {dots:acute}, the {name:grave} is {dots:grave}, the {name:circumflex} is {dots:circumflex}, the {name:diaeresis} is {dots:diaeresis}, the {name:cedilla} is {dots:cedilla} and the {name:tilde} is {dots:tilde}.`,
+          ),
+          'Before a capital, the capital indicator comes first: “É” is the capital indicator, the acute accent, then e.',
+          'A letter with an accent is never part of a contraction. In “théâtre” the é is accented, so “the” is not contracted, and th is.',
+          `Write the six accents below, then read ${ACCENT_EXAMPLES.length} examples, every one printed in the rulebook under rule 4.2.`,
+        ],
+        chars: [
+          signItem(MODIFIERS.acute),
+          signItem(MODIFIERS.grave),
+          signItem(MODIFIERS.circumflex),
+          signItem(MODIFIERS.diaeresis),
+          signItem(MODIFIERS.cedilla),
+          signItem(MODIFIERS.tilde),
+        ],
+        readingWords: ACCENT_EXAMPLES.map((e) => e.phrase),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: ACCENT_EXAMPLES.map((e) => e.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Find each modifier, then the letter after it.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'accents' },
+        tip: 'When you meet a cell you do not expect before a letter, check whether it is an accent.',
       },
     ],
   },
@@ -647,5 +1507,18 @@ export function brailleInventory(): InventoryItem[] {
   }
   // Words the lessons spell out in contracted braille.
   items.push({ where: 'lesson:strong-groupsigns', print: 'bath', table: 'g2', cells: BATH.cells });
+  for (const l of ['b', 'X'])
+    items.push({ where: 'lesson:letters-on-their-own', print: l, table: 'g2', cells: letterOnItsOwn(l) });
+  for (const lesson of ALL_LESSONS)
+    (lesson.readingWords ?? []).forEach((w, i) => {
+      const emphasis = lesson.readingEmphasis?.[i];
+      items.push({
+        where: `lesson:${lesson.slug}`,
+        print: w.word,
+        table: 'g2',
+        cells: w.cells,
+        ...(emphasis ? { emphasis } : {}),
+      });
+    });
   return items;
 }

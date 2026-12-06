@@ -15,9 +15,37 @@
  *   - Application distractors never occur in the word's print at all (so "th" is never offered
  *     for OTHER, which uses "the").
  */
-import { type Cell, type Contraction, type ContractionKind, CONTRACTIONS, cellKey } from '@/lib/braille/ueb';
+import {
+  type Cell,
+  type Contraction,
+  type ContractionKind,
+  ALPHABETIC_WORDSIGNS,
+  CONTRACTIONS,
+  INDICATORS,
+  type IndicatorId,
+  FINAL_LETTER_GROUPSIGNS,
+  LETTER_CELLS,
+  INITIAL_LETTER_CONTRACTIONS,
+  SHORTFORMS,
+  SYMBOLS,
+  type SymbolId,
+  MODIFIERS,
+  type ModifierId,
+  MIDDLE_GROUPSIGNS,
+  cellKey,
+  cellsKey,
+} from '@/lib/braille/ueb';
+import {
+  ENDING_WORDS,
+  INITIAL_LETTER_WORDS,
+  MIDDLE_WORDS,
+  PREFERENCE_WORDS,
+  SHORTFORM_WORDS,
+  WORDSIGN_LETTERS,
+  letterOnItsOwn,
+} from '@/lib/course-curriculum';
 import { contractionsWithCells } from '@/lib/braille/shared';
-import { describeCell } from '@/lib/braille/prose';
+import { describeCell, describeCells } from '@/lib/braille/prose';
 import type { ContractedWord } from '@/lib/braille/contracted';
 import type { InventoryItem } from '@/lib/braille/inventory';
 import { contractionWords, standaloneWords } from '@/lib/contraction-words';
@@ -52,12 +80,16 @@ export interface SprintChoice {
   label: string;
   /** Recall choices show a cell. */
   cell?: Cell;
+  /** Focus sets: recall choices show these cells (one, or two for a final-letter groupsign). */
+  cells?: readonly Cell[];
 }
 
 export interface SprintPrompt {
   kind: SprintQuestionKind;
   /** Recognition: the cell shown. */
   cell?: Cell;
+  /** Focus sets, recognition: the cells shown (one, or two for a final-letter groupsign). */
+  cells?: readonly Cell[];
   /** Recall: the contraction named. Application: the word shown in print. */
   text?: string;
   /** Application: the word with its contracted pieces (revealed after answering). */
@@ -192,35 +224,464 @@ function specsByKind(difficulty: SprintDifficulty): Record<SprintQuestionKind, S
   return specs;
 }
 
-/** Pick a random question (avoiding recently asked spec ids) and its four choices. */
-export function nextQuestion(
-  difficulty: SprintDifficulty,
-  recentIds: readonly string[] = [],
-  random: () => number = Math.random,
+function pickFrom(
+  weights: readonly [SprintQuestionKind, number][],
+  byKind: Record<SprintQuestionKind, SprintSpec[]>,
+  recentIds: readonly string[],
+  random: () => number,
 ): SprintQuestion {
   const roll = random();
   let acc = 0;
-  let kind: SprintQuestionKind = 'recognition';
-  for (const [k, w] of KIND_WEIGHTS[difficulty]) {
+  let kind: SprintQuestionKind = weights[0][0];
+  for (const [k, w] of weights) {
     acc += w;
     if (roll < acc) {
       kind = k;
       break;
     }
   }
-  const specs = specsByKind(difficulty)[kind];
+  const specs = byKind[kind];
   const fresh = specs.filter((s) => !recentIds.includes(s.id));
   const spec = pickOne(fresh.length > 0 ? fresh : specs, random);
   const { choices, correctIndex } = buildChoices(spec, 4, random);
   return { spec, choices, correctIndex };
 }
 
+/** Pick a random question (avoiding recently asked spec ids) and its four choices. */
+export function nextQuestion(
+  difficulty: SprintDifficulty,
+  recentIds: readonly string[] = [],
+  random: () => number = Math.random,
+): SprintQuestion {
+  return pickFrom(KIND_WEIGHTS[difficulty], specsByKind(difficulty), recentIds, random);
+}
+
+/* ── Focus sets: one family at a time, for the lesson practice (lessons 16 to 20) ── */
+
+export type SprintFocus =
+  | 'middle-groupsigns'
+  | 'lower-wordsigns'
+  | 'final-groupsigns'
+  | 'initial-letter'
+  | 'shortforms';
+export const SPRINT_FOCUSES: readonly SprintFocus[] = [
+  'middle-groupsigns',
+  'lower-wordsigns',
+  'final-groupsigns',
+  'initial-letter',
+  'shortforms',
+];
+export const FOCUS_LABELS: Readonly<Record<SprintFocus, string>> = {
+  'middle-groupsigns': 'Inside-word signs',
+  'lower-wordsigns': 'Lower wordsigns',
+  'final-groupsigns': 'Word endings',
+  'initial-letter': 'Two-cell words',
+  shortforms: 'Shortforms',
+};
+export const FOCUS_TIME_LIMIT = 60;
+
+/**
+ * The signs a focus set drills. Each sign is answered by its own text, and within a set no two
+ * signs share cells or text, so a choice is never half right. Lower wordsigns are asked standing
+ * alone (where the cell IS that word); final-letter groupsigns are two cells each.
+ */
+export function focusPool(focus: SprintFocus): Contraction[] {
+  if (focus === 'final-groupsigns') return [...FINAL_LETTER_GROUPSIGNS];
+  if (focus === 'initial-letter') return [...INITIAL_LETTER_CONTRACTIONS];
+  if (focus === 'shortforms') return [...SHORTFORMS];
+  if (focus === 'middle-groupsigns') return [...MIDDLE_GROUPSIGNS];
+  return CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign');
+}
+
+/** The sign of this focus set that a word uses, when it uses exactly one (else null). */
+function focusSignIn(focus: SprintFocus, w: ContractedWord): Contraction | null {
+  // Matched against the focus pool, not the kind: "muffin" also uses the lower groupsign "in" (10.6.8).
+  const pool = focusPool(focus);
+  const signs = w.pieces.flatMap((p) =>
+    p.contraction && pool.some((c) => c.kind === p.contraction!.kind && c.text === p.contraction!.text)
+      ? [p.contraction]
+      : [],
+  );
+  return signs.length === 1 ? signs[0] : null;
+}
+
+/**
+ * Words for "which ending (or sign) does this word use?", each checked against liblouis g2 in the
+ * course inventory. Initial-letter words that use two signs (someone) are read in the lesson only,
+ * and so are shortforms standing alone (asking which shortform "about" uses gives the answer away).
+ */
+export function focusWords(focus: SprintFocus): ContractedWord[] {
+  if (focus === 'final-groupsigns') return [...ENDING_WORDS];
+  if (focus === 'initial-letter') return INITIAL_LETTER_WORDS.filter((w) => focusSignIn(focus, w));
+  // Words that spell the letters out (tea, ebb) are read in the lesson only.
+  if (focus === 'middle-groupsigns') return MIDDLE_WORDS.filter((w) => focusSignIn(focus, w));
+  if (focus === 'shortforms')
+    return SHORTFORM_WORDS.filter((w) => {
+      const sign = focusSignIn(focus, w);
+      return sign !== null && sign.text !== w.word;
+    });
+  return [];
+}
+
+const textChoice = (c: Contraction): SprintChoice => ({ key: cellsKey(c.cells), label: c.text });
+const cellsChoice = (c: Contraction): SprintChoice => ({
+  key: cellsKey(c.cells),
+  label: describeCells(c.cells),
+  cells: c.cells,
+});
+
+export function focusSpecsByKind(focus: SprintFocus): Record<SprintQuestionKind, SprintSpec[]> {
+  const pool = focusPool(focus);
+  const others = (c: Contraction) => pool.filter((o) => o !== c);
+  const texts = pool.map((c) => c.text);
+  return {
+    recognition: pool.map((c) => ({
+      id: `contraction-sprint:${focus}:recognition:${c.text}`,
+      prompt: { kind: 'recognition', cells: c.cells },
+      answer: textChoice(c),
+      distractorPool: others(c).map(textChoice),
+    })),
+    recall: pool.map((c) => ({
+      id: `contraction-sprint:${focus}:recall:${c.text}`,
+      prompt: { kind: 'recall', text: c.text },
+      answer: cellsChoice(c),
+      distractorPool: others(c).map(cellsChoice),
+    })),
+    application: focusWords(focus).map((w) => {
+      const sign = focusSignIn(focus, w)!.text;
+      return {
+        id: `contraction-sprint:${focus}:application:${w.word}`,
+        prompt: { kind: 'application', text: w.word, word: w },
+        answer: { key: sign, label: sign },
+        distractorPool: texts.filter((t) => !w.word.includes(t)).map((t) => ({ key: t, label: t })),
+      };
+    }),
+  };
+}
+
+export function focusQuestionSpecs(focus: SprintFocus): SprintSpec[] {
+  const k = focusSpecsByKind(focus);
+  return [...k.recognition, ...k.recall, ...k.application];
+}
+
+const FOCUS_WEIGHTS: Readonly<Record<SprintFocus, readonly [SprintQuestionKind, number][]>> = {
+  'middle-groupsigns': [
+    ['recognition', 0.35],
+    ['recall', 0.35],
+    ['application', 0.3],
+  ],
+  'lower-wordsigns': [
+    ['recognition', 0.5],
+    ['recall', 0.5],
+  ],
+  'final-groupsigns': [
+    ['recognition', 0.35],
+    ['recall', 0.35],
+    ['application', 0.3],
+  ],
+  'initial-letter': [
+    ['recognition', 0.4],
+    ['recall', 0.4],
+    ['application', 0.2],
+  ],
+  shortforms: [
+    ['recognition', 0.4],
+    ['recall', 0.4],
+    ['application', 0.2],
+  ],
+};
+
+const focusCache = new Map<SprintFocus, Record<SprintQuestionKind, SprintSpec[]>>();
+
+/** A random question from one focus set. */
+export function nextFocusQuestion(
+  focus: SprintFocus,
+  recentIds: readonly string[] = [],
+  random: () => number = Math.random,
+): SprintQuestion {
+  let byKind = focusCache.get(focus);
+  if (!byKind) {
+    byKind = focusSpecsByKind(focus);
+    focusCache.set(focus, byKind);
+  }
+  return pickFrom(FOCUS_WEIGHTS[focus], byKind, recentIds, random);
+}
+
+/* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
+
+/** A practice set: one family (a focus set) or the mixed review of all of them. */
+export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms' | 'symbols' | 'accents';
+export const SPRINT_SETS: readonly SprintSet[] = [
+  ...SPRINT_FOCUSES,
+  'review',
+  'standalone',
+  'typeforms',
+  'symbols',
+  'accents',
+];
+export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
+  ...FOCUS_LABELS,
+  review: 'Mixed review',
+  standalone: 'Letters on their own',
+  typeforms: 'Italic, bold, underline',
+  symbols: 'Symbols',
+  accents: 'Accents',
+};
+
+/**
+ * Where a mixed-review question comes from: the advanced level (every one-cell family) or a two-cell or
+ * shortform focus set. Each source keeps its own distractor pool, so its one-right-answer guarantees hold.
+ */
+export type ReviewSource = 'advanced' | 'final-groupsigns' | 'initial-letter' | 'shortforms' | 'preference';
+const REVIEW_FOCUS_SOURCES = ['final-groupsigns', 'initial-letter', 'shortforms'] as const;
+
+export function reviewSource(spec: SprintSpec): ReviewSource {
+  const part = spec.id.split(':')[1];
+  if (part === 'review') return 'preference';
+  if (part === 'advanced' || (REVIEW_FOCUS_SOURCES as readonly string[]).includes(part)) return part as ReviewSource;
+  throw new Error(`contraction-sprint: ${spec.id} is not a review question`);
+}
+
+/** Every sign used inside words, by its print text: the pool for "which sign won?" distractors. */
+const INSIDE_WORD_TEXTS: readonly string[] = [
+  ...new Set(
+    [
+      ...CONTRACTIONS.filter((c) => INSIDE_WORD_KINDS.includes(c.kind)),
+      ...FINAL_LETTER_GROUPSIGNS,
+      ...INITIAL_LETTER_CONTRACTIONS,
+    ].map((c) => c.text),
+  ),
+];
+
+/**
+ * "Two signs could fit; which one is used?" on the ICEB 10.10 example words. The sign that lost is always
+ * one of the four choices; the others are signs whose letters are not in the word at all.
+ */
+export function preferenceSpecs(): SprintSpec[] {
+  return PREFERENCE_WORDS.map((p) => {
+    const over = { key: p.over, label: p.over };
+    return {
+      id: `contraction-sprint:review:application:${p.word.word}`,
+      prompt: { kind: 'application' as const, text: p.word.word, word: p.word },
+      answer: { key: p.wins, label: p.wins },
+      distractorPool: [
+        over,
+        ...INSIDE_WORD_TEXTS.filter((t) => !p.word.word.includes(t)).map((t) => ({ key: t, label: t })),
+      ],
+      alwaysShow: [over],
+    };
+  });
+}
+
+export function reviewSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  const focus = REVIEW_FOCUS_SOURCES.map((f) => focusSpecsByKind(f));
+  return {
+    recognition: [...recognitionSpecs('advanced'), ...focus.flatMap((k) => k.recognition)],
+    recall: [...recallSpecs('advanced'), ...focus.flatMap((k) => k.recall)],
+    application: preferenceSpecs(),
+  };
+}
+
+const REVIEW_WEIGHTS: readonly [SprintQuestionKind, number][] = [
+  ['recognition', 0.35],
+  ['recall', 0.35],
+  ['application', 0.3],
+];
+let reviewCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/* ── Letters on their own: the grade 1 indicator (ICEB 5.7.1), for the Letters on Their Own lesson ── */
+
+/** The word each alphabetic wordsign letter stands for on its own, e.g. b: "but". */
+const WORDSIGN_OF: Readonly<Record<string, string>> = Object.fromEntries(ALPHABETIC_WORDSIGNS.map(([w, l]) => [l, w]));
+const letterChoice = (l: string): SprintChoice => ({ key: `letter:${l}`, label: `the letter ${l}` });
+const wordChoice = (l: string): SprintChoice => ({ key: `word:${WORDSIGN_OF[l]}`, label: WORDSIGN_OF[l] });
+const standaloneCells = (cells: readonly Cell[]): SprintChoice => ({
+  key: cellsKey(cells),
+  label: describeCells(cells),
+  cells,
+});
+
+/**
+ * For each letter that is also a wordsign (b to z without i and o):
+ * - recognition: the grade 1 indicator and the letter → "the letter b"; the wordsign "but" is always a choice;
+ * - recognition: the letter's cell alone → "but"; "the letter b" is always a choice;
+ * - recall: "the letter b, on its own" → the indicator and b; b without the indicator is always a choice.
+ * Every other choice is about a different letter, so it is wrong.
+ */
+export function standaloneSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  const others = (l: string) => WORDSIGN_LETTERS.filter((m) => m !== l);
+  return {
+    recognition: WORDSIGN_LETTERS.flatMap((l) => {
+      // alwaysShow holds the very pool entry (buildChoices matches by reference).
+      const [word, letter] = [wordChoice(l), letterChoice(l)];
+      return [
+        {
+          id: `contraction-sprint:standalone:recognition:g1-${l}`,
+          prompt: { kind: 'recognition' as const, cells: letterOnItsOwn(l) },
+          answer: letter,
+          distractorPool: [word, ...others(l).map(letterChoice)],
+          alwaysShow: [word],
+        },
+        {
+          id: `contraction-sprint:standalone:recognition:word-${l}`,
+          prompt: { kind: 'recognition' as const, cells: [LETTER_CELLS[l]] },
+          answer: word,
+          distractorPool: [letter, ...others(l).map(wordChoice)],
+          alwaysShow: [letter],
+        },
+      ];
+    }),
+    recall: WORDSIGN_LETTERS.map((l) => {
+      const bare = standaloneCells([LETTER_CELLS[l]]);
+      return {
+        id: `contraction-sprint:standalone:recall:${l}`,
+        prompt: { kind: 'recall' as const, text: `the letter ${l}, on its own` },
+        answer: standaloneCells(letterOnItsOwn(l)),
+        distractorPool: [bare, ...others(l).map((m) => standaloneCells(letterOnItsOwn(m)))],
+        alwaysShow: [bare],
+      };
+    }),
+    application: [],
+  };
+}
+
+const STANDALONE_WEIGHTS: readonly [SprintQuestionKind, number][] = [
+  ['recognition', 0.6],
+  ['recall', 0.4],
+];
+let standaloneCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/* ── Italic, bold, underline: the typeform indicators (ICEB 9.2 to 9.4), for the Italic, Bold and Underline lesson ── */
+
+/** The twelve typeform indicators taught: symbol, word, passage and terminator for italic, bold and underline. */
+export const TYPEFORM_INDICATOR_IDS: readonly IndicatorId[] = (['italic', 'bold', 'underline'] as const).flatMap((t) =>
+  (['Symbol', 'Word', 'Passage', 'Terminator'] as const).map((k) => `${t}${k}` as IndicatorId),
+);
+
+/**
+ * recognition: an indicator's cells → its name; recall: its name → its cells. Every indicator has its own two
+ * cells, so every other indicator is a wrong answer.
+ */
+export function typeformSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  return signSpecsByKind(
+    'typeforms',
+    TYPEFORM_INDICATOR_IDS.map((id) => INDICATORS[id]),
+  );
+}
+
+/** A set of signs with their own cells each: recognition (cells → name) and recall (name → cells). */
+function signSpecsByKind(
+  set: 'typeforms' | 'symbols' | 'accents',
+  signs: readonly { id: string; name: string; cells: readonly Cell[] }[],
+): Record<SprintQuestionKind, SprintSpec[]> {
+  const name = (s: (typeof signs)[number]): SprintChoice => ({ key: s.id, label: s.name });
+  const cells = (s: (typeof signs)[number]): SprintChoice => ({
+    key: s.id,
+    label: describeCells(s.cells),
+    cells: s.cells,
+  });
+  return {
+    recognition: signs.map((s) => ({
+      id: `contraction-sprint:${set}:recognition:${s.id}`,
+      prompt: { kind: 'recognition' as const, cells: s.cells },
+      answer: name(s),
+      distractorPool: signs.filter((o) => o !== s).map(name),
+    })),
+    recall: signs.map((s) => ({
+      id: `contraction-sprint:${set}:recall:${s.id}`,
+      prompt: { kind: 'recall' as const, text: s.name },
+      answer: cells(s),
+      distractorPool: signs.filter((o) => o !== s).map(cells),
+    })),
+    application: [],
+  };
+}
+
+/* ── Symbols: the general symbols of ICEB section 3, for the Symbols lesson ── */
+
+/** Every symbol in lib/braille/ueb.ts: ampersand, at, money, hash, percent and the math signs. */
+export const SYMBOL_IDS: readonly SymbolId[] = Object.keys(SYMBOLS) as SymbolId[];
+
+/** recognition: a symbol's cells → its name; recall: its name → its cells. Each symbol has its own cells. */
+export function symbolSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  return signSpecsByKind(
+    'symbols',
+    SYMBOL_IDS.map((id) => SYMBOLS[id]),
+  );
+}
+let symbolCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/* ── Accents: the modifiers of ICEB 4.2, for the Accented Letters lesson ── */
+
+/** Every modifier in lib/braille/ueb.ts: the accents and other marks written before a letter. */
+export const MODIFIER_IDS: readonly ModifierId[] = Object.keys(MODIFIERS) as ModifierId[];
+
+/** recognition: a modifier's cells → its name; recall: its name → its cells. Each has its own cells. */
+export function accentSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
+  return signSpecsByKind(
+    'accents',
+    MODIFIER_IDS.map((id) => MODIFIERS[id]),
+  );
+}
+let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+const TYPEFORM_WEIGHTS: readonly [SprintQuestionKind, number][] = [
+  ['recognition', 0.5],
+  ['recall', 0.5],
+];
+let typeformCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
+
+/** A random question from a practice set (a focus set, the mixed review, letters on their own or typeforms). */
+export function nextSetQuestion(
+  set: SprintSet,
+  recentIds: readonly string[] = [],
+  random: () => number = Math.random,
+): SprintQuestion {
+  if (set === 'accents') {
+    accentCache ??= accentSpecsByKind();
+    return pickFrom(TYPEFORM_WEIGHTS, accentCache, recentIds, random);
+  }
+  if (set === 'symbols') {
+    symbolCache ??= symbolSpecsByKind();
+    return pickFrom(TYPEFORM_WEIGHTS, symbolCache, recentIds, random);
+  }
+  if (set === 'typeforms') {
+    typeformCache ??= typeformSpecsByKind();
+    return pickFrom(TYPEFORM_WEIGHTS, typeformCache, recentIds, random);
+  }
+  if (set === 'standalone') {
+    standaloneCache ??= standaloneSpecsByKind();
+    return pickFrom(STANDALONE_WEIGHTS, standaloneCache, recentIds, random);
+  }
+  if (set !== 'review') return nextFocusQuestion(set, recentIds, random);
+  reviewCache ??= reviewSpecsByKind();
+  return pickFrom(REVIEW_WEIGHTS, reviewCache, recentIds, random);
+}
+
 /** Every piece of braille this game can show (checked against liblouis en-ueb-g2). */
 export function brailleInventory(): InventoryItem[] {
-  return [...standaloneWords, ...contractionWords].map((w) => ({
-    where: 'game:contraction-sprint',
-    print: w.word,
-    table: 'g2' as const,
-    cells: w.cells,
-  }));
+  return [
+    ...standaloneWords,
+    ...contractionWords,
+    ...focusWords('final-groupsigns'),
+    ...focusWords('initial-letter'),
+    ...focusWords('shortforms'),
+    ...focusWords('middle-groupsigns'),
+    ...PREFERENCE_WORDS.map((p) => p.word),
+  ]
+    .map((w) => ({
+      where: 'game:contraction-sprint',
+      print: w.word,
+      table: 'g2' as const,
+      cells: w.cells,
+    }))
+    .concat(
+      // Letters on their own: each letter written alone, as contracted braille writes it.
+      WORDSIGN_LETTERS.map((l) => ({
+        where: 'game:contraction-sprint',
+        print: l,
+        table: 'g2' as const,
+        cells: letterOnItsOwn(l),
+      })),
+    );
 }

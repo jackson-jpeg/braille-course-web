@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: '/games', label: 'Interactive' },
   { href: '/services', label: 'TVI Services' },
   { href: '/summer', label: 'Summer Course' },
-  { href: '/appointments', label: 'Appointments' },
+  { href: '/appointments', label: 'Request a Session' },
 ];
 
 // Logo: the braille letter t (for TeachBraille), from lib/braille. Decorative: the link has its own label.

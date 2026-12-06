@@ -7,7 +7,22 @@
  * liblouis en-ueb-g2.ctb (tests/fixtures/liblouis-oracle.json). A word whose real contracted form
  * uses a contraction this site does not teach fails that test, so it cannot slip in.
  */
-import { type Cell, type Contraction, type ContractionKind, CONTRACTIONS, LETTER_CELLS, getContraction } from './ueb';
+import {
+  type Cell,
+  type Contraction,
+  type ContractionKind,
+  CONTRACTIONS,
+  INDICATORS,
+  type IndicatorId,
+  LETTER_CELLS,
+  PUNCTUATION,
+  type PunctuationId,
+  getContraction,
+  getFinalGroupsign,
+  getInitialLetter,
+  getShortform,
+} from './ueb';
+import { transcribeTokens } from './transcribe';
 
 export interface ContractedPiece {
   /** Print letters this piece covers. */
@@ -20,7 +35,14 @@ export interface ContractedPiece {
 export function piece(spec: string): ContractedPiece {
   const [text, kind] = spec.split('/') as [string, ContractionKind | undefined];
   if (text.length === 1 && !kind && LETTER_CELLS[text]) return { print: text, cells: [LETTER_CELLS[text]] };
-  const c = getContraction(text, kind);
+  const c =
+    kind === 'final-groupsign'
+      ? getFinalGroupsign(text)
+      : kind === 'initial-letter'
+        ? getInitialLetter(text)
+        : kind === 'shortform'
+          ? getShortform(text)
+          : getContraction(text, kind);
   return { print: c.text, cells: c.cells, contraction: c };
 }
 
@@ -39,3 +61,44 @@ export function contractedWord(word: string, specs: string[]): ContractedWord {
 }
 
 export { CONTRACTIONS };
+
+/**
+ * A contracted phrase: words, spaces, capitals, punctuation and grade 1 indicators (ICEB section 5).
+ * Specs are the same pieces as contractedWord, plus:
+ *  - "|g1": the grade 1 symbol indicator (ICEB 5.2), which covers no print; "|<id>" any indicator by its
+ *    id (e.g. "|boldWord", ICEB section 9), or a punctuation mark by its id (e.g. "|question");
+ *  - "^spec": a capital indicator, then the piece (e.g. "^wh" for the "Wh" of "What");
+ *  - "=print": print written as uncontracted UEB by transcribe.ts (letters, capitals, digits,
+ *    punctuation, spaces), for the parts of a phrase that use no contraction.
+ * The pieces must spell the print. Like every word, the whole phrase is checked against liblouis.
+ */
+export function contractedPhrase(print: string, specs: string[]): ContractedWord {
+  const pieces = specs.map((s): ContractedPiece => {
+    if (s === '|g1') return { print: '', cells: [...INDICATORS.grade1Symbol.cells] };
+    if (s.startsWith('|')) {
+      const id = s.slice(1);
+      if (id in INDICATORS) return { print: '', cells: [...INDICATORS[id as IndicatorId].cells] };
+      if (id in PUNCTUATION) {
+        const mark = PUNCTUATION[id as PunctuationId];
+        return { print: mark.print, cells: [...mark.cells] };
+      }
+      throw new Error(`contracted: unknown sign "${id}"`);
+    }
+    if (s.startsWith('^')) {
+      const p = piece(s.slice(1));
+      return {
+        ...p,
+        print: p.print[0].toUpperCase() + p.print.slice(1),
+        cells: [...INDICATORS.capitalLetter.cells, ...p.cells],
+      };
+    }
+    if (s.startsWith('=')) {
+      const text = s.slice(1);
+      return { print: text, cells: transcribeTokens(text).flatMap((t) => [...t.cells]) };
+    }
+    return piece(s);
+  });
+  const spelled = pieces.map((p) => p.print).join('');
+  if (spelled !== print) throw new Error(`contracted: pieces spell "${spelled}", not "${print}"`);
+  return { word: print, pieces, cells: pieces.flatMap((p) => [...p.cells]) };
+}

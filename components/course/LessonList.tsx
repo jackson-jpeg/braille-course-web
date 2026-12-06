@@ -31,7 +31,7 @@ export default function LessonList() {
 
   return (
     <div className="course-home-inner">
-      <div className="course-home-progress reveal">
+      <div className="course-home-progress">
         <CourseProgressBar percent={percent} completedCount={completedCount} total={TOTAL_LESSONS} />
         <Link href={ctaHref} className="cta-button course-home-cta">
           {ctaLabel}
@@ -41,7 +41,7 @@ export default function LessonList() {
 
       <ol className="course-modules">
         {COURSE_MODULES.map((mod) => (
-          <li key={mod.id} className="course-module reveal">
+          <li key={mod.id} className="course-module">
             <h2 className="course-module-title">{mod.title}</h2>
             <p className="course-module-blurb">{mod.blurb}</p>
             <ol className="course-lessons">

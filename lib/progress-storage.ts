@@ -15,6 +15,9 @@ import {
 const STORAGE_KEY = 'brailleGames_progress';
 const CURRENT_VERSION = 2;
 
+/** Fired on window after a game result is saved, so the page can react within the same visit. */
+export const PROGRESS_EVENT = 'teachbraille:progress';
+
 // In-memory cache to avoid repeated JSON.parse on every read
 let _cache: ProgressData | null = null;
 
@@ -93,6 +96,7 @@ export function recordGameResult(
   updateStreak(progress, today);
 
   saveProgress(progress);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROGRESS_EVENT));
   return progress;
 }
 

@@ -289,5 +289,308 @@
       "print": "the '90s",
       "braille": "⠮ ⠄⠼⠊⠚⠎"
     }
+  ],
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx and accented-letters.test.tsx check that each lesson word has exactly this braille.",
+  "lesson_examples": [
+    {
+      "rule": "10.10.2",
+      "print": "wither",
+      "braille": "⠾⠻"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "meander",
+      "braille": "⠍⠑⠯⠻"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "dancer",
+      "braille": "⠙⠨⠑⠗"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "timer",
+      "braille": "⠐⠞⠗"
+    },
+    {
+      "rule": "10.10.2",
+      "print": "thence",
+      "braille": "⠹⠰⠑"
+    },
+    {
+      "rule": "10.10.3",
+      "print": "other",
+      "braille": "⠕⠮⠗"
+    },
+    {
+      "rule": "10.10.3",
+      "print": "offer",
+      "braille": "⠷⠋⠻"
+    },
+    {
+      "rule": "10.10.4",
+      "print": "distance",
+      "braille": "⠲⠞⠨⠑"
+    },
+    {
+      "rule": "10.10.4",
+      "print": "beach",
+      "braille": "⠃⠂⠡"
+    },
+    {
+      "rule": "10.10.5",
+      "print": "bear",
+      "braille": "⠃⠑⠜"
+    },
+    {
+      "rule": "10.10.5",
+      "print": "sting",
+      "braille": "⠌⠬"
+    },
+    {
+      "rule": "10.10.7",
+      "print": "toner",
+      "braille": "⠞⠕⠝⠻"
+    },
+    {
+      "rule": "5.2.1",
+      "print": "the vowels are: a, e, i, o and u",
+      "braille": "⠮ ⠧⠪⠑⠇⠎ ⠜⠑⠒ ⠁⠂ ⠰⠑⠂ ⠊⠂ ⠕ ⠯ ⠰⠥"
+    },
+    {
+      "rule": "5.2.1",
+      "print": "Mrs X and Mr O",
+      "braille": "⠠⠍⠗⠎ ⠰⠠⠭ ⠯ ⠠⠍⠗ ⠠⠕"
+    },
+    {
+      "rule": "5.2.1",
+      "print": "J. S. Bach",
+      "braille": "⠰⠠⠚⠲ ⠰⠠⠎⠲ ⠠⠃⠁⠡"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "b-1",
+      "braille": "⠰⠃⠤⠼⠁"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "B-team",
+      "braille": "⠰⠠⠃⠤⠞⠂⠍"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "p. 7",
+      "braille": "⠰⠏⠲ ⠼⠛"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "p7",
+      "braille": "⠏⠼⠛"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "p's and q's.",
+      "braille": "⠰⠏⠄⠎ ⠯ ⠰⠟⠄⠎⠲"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "the people's right",
+      "braille": "⠮ ⠏⠄⠎ ⠐⠗"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "What have you d…",
+      "braille": "⠠⠱⠁⠞ ⠓ ⠽ ⠰⠙⠲⠲⠲"
+    },
+    {
+      "rule": "5.7.2",
+      "print": "al dente",
+      "braille": "⠰⠁⠇ ⠙⠢⠞⠑"
+    },
+    {
+      "rule": "5.7.2",
+      "print": "Use the ALT key.",
+      "braille": "⠠⠥⠎⠑ ⠮ ⠰⠠⠠⠁⠇⠞ ⠅⠑⠽⠲"
+    },
+    {
+      "rule": "9.2.1",
+      "print": "pneumonia",
+      "braille": "⠨⠆⠏⠝⠑⠥⠍⠕⠝⠊⠁"
+    },
+    {
+      "rule": "9.2.1",
+      "print": "bright blue ball",
+      "braille": "⠘⠆⠃⠐⠗ ⠘⠆⠃⠇⠥⠑ ⠘⠆⠃⠁⠇⠇"
+    },
+    {
+      "rule": "9.2.2",
+      "print": "I have enough knowledge.",
+      "braille": "⠸⠆⠠⠊ ⠸⠆⠓ ⠸⠆⠢ ⠸⠆⠅⠲"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "She was right.",
+      "braille": "⠠⠩⠑ ⠘⠂⠴ ⠐⠗⠲"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "Who is for the people?",
+      "braille": "⠠⠱⠕ ⠊⠎ ⠸⠂⠿ ⠮ ⠏⠦"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "R.S.V.P.",
+      "braille": "⠨⠂⠠⠗⠲⠠⠎⠲⠠⠧⠲⠠⠏⠲"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "briefly",
+      "braille": "⠃⠗⠊⠑⠋⠨⠂⠇⠽"
+    },
+    {
+      "rule": "9.3.2",
+      "print": "daytime",
+      "braille": "⠐⠙⠸⠂⠐⠞"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "textbook",
+      "braille": "⠘⠂⠞⠑⠭⠞⠘⠄⠃⠕⠕⠅"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "and/or",
+      "braille": "⠸⠂⠯⠸⠄⠸⠌⠕⠗"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "the Globe's business section",
+      "braille": "⠮ ⠨⠂⠠⠛⠇⠕⠃⠑⠨⠄⠄⠎ ⠃⠥⠎⠊⠰⠎ ⠎⠑⠉⠰⠝"
+    },
+    {
+      "rule": "9.4.4",
+      "print": "Click the Up One Level button.",
+      "braille": "⠠⠉⠇⠊⠉⠅ ⠮ ⠘⠶⠠⠥⠏ ⠠⠐⠕ ⠠⠇⠑⠧⠑⠇⠘⠄ ⠃⠥⠞⠞⠕⠝⠲"
+    },
+    {
+      "rule": "3.1.1",
+      "print": "Marks & Spencer",
+      "braille": "⠠⠍⠜⠅⠎ ⠈⠯ ⠠⠎⠏⠰⠑⠗"
+    },
+    {
+      "rule": "3.1.1",
+      "print": "B&B",
+      "braille": "⠠⠃⠈⠯⠠⠃"
+    },
+    {
+      "rule": "3.7.1",
+      "print": "Sell the candies @ 10¢ each.",
+      "braille": "⠠⠎⠑⠇⠇ ⠮ ⠉⠯⠊⠑⠎ ⠈⠁ ⠼⠁⠚⠈⠉ ⠑⠁⠡⠲"
+    },
+    {
+      "rule": "3.10.1",
+      "print": "$6",
+      "braille": "⠈⠎⠼⠋"
+    },
+    {
+      "rule": "3.10.1",
+      "print": "$19.95",
+      "braille": "⠈⠎⠼⠁⠊⠲⠊⠑"
+    },
+    {
+      "rule": "3.10.1",
+      "print": "The $ rose.",
+      "braille": "⠠⠮ ⠈⠎ ⠗⠕⠎⠑⠲"
+    },
+    {
+      "rule": "3.10.1",
+      "print": "€75",
+      "braille": "⠈⠑⠼⠛⠑"
+    },
+    {
+      "rule": "3.10.1",
+      "print": "£24",
+      "braille": "⠈⠇⠼⠃⠙"
+    },
+    {
+      "rule": "3.19.1",
+      "print": "#4",
+      "braille": "⠸⠹⠼⠙"
+    },
+    {
+      "rule": "3.21.1",
+      "print": "5%",
+      "braille": "⠼⠑⠨⠴"
+    },
+    {
+      "rule": "3.21.1",
+      "print": "a 50% increase",
+      "braille": "⠁ ⠼⠑⠚⠨⠴ ⠔⠉⠗⠂⠎⠑"
+    },
+    {
+      "rule": "3.17.1",
+      "print": "as easy as 2 + 2 = 4",
+      "braille": "⠵ ⠑⠁⠎⠽ ⠵ ⠼⠃ ⠐⠖ ⠼⠃ ⠐⠶ ⠼⠙"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "crème brûlée",
+      "braille": "⠉⠗⠘⠡⠑⠍⠑ ⠃⠗⠘⠩⠥⠇⠘⠌⠑⠑"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "curação",
+      "braille": "⠉⠥⠗⠁⠘⠯⠉⠘⠻⠁⠕"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "skål!",
+      "braille": "⠎⠅⠘⠫⠁⠇⠖"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "maître d'hôtel",
+      "braille": "⠍⠁⠘⠩⠊⠞⠗⠑ ⠙⠄⠓⠘⠩⠕⠞⠑⠇"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "háček",
+      "braille": "⠓⠘⠌⠁⠘⠬⠉⠑⠅"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "Im Frühling",
+      "braille": "⠠⠊⠍ ⠠⠋⠗⠘⠒⠥⠓⠇⠬"
+    },
+    {
+      "rule": "4.2.1",
+      "print": "Étienne",
+      "braille": "⠠⠘⠌⠑⠞⠊⠢⠝⠑"
+    },
+    {
+      "rule": "4.2.4",
+      "print": "Händel",
+      "braille": "⠠⠓⠘⠒⠁⠝⠙⠑⠇"
+    },
+    {
+      "rule": "4.2.3",
+      "print": "AOÛT",
+      "braille": "⠠⠠⠁⠕⠘⠩⠥⠞"
+    },
+    {
+      "rule": "4.2.4",
+      "print": "blessèd",
+      "braille": "⠃⠨⠎⠘⠡⠑⠙"
+    },
+    {
+      "rule": "4.2.4",
+      "print": "théâtre",
+      "braille": "⠹⠘⠌⠑⠘⠩⠁⠞⠗⠑"
+    },
+    {
+      "rule": "4.2.4",
+      "print": "Général de Gaulle",
+      "braille": "⠠⠛⠘⠌⠑⠝⠘⠌⠑⠗⠁⠇ ⠙⠑ ⠠⠛⠁⠥⠇⠇⠑"
+    }
   ]
 }

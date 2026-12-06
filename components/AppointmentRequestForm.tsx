@@ -84,8 +84,8 @@ export default function AppointmentRequestForm() {
     <form className="appointment-form" onSubmit={handleSubmit}>
       <div className="appointment-form-intro">
         <p>
-          Fill out the form below and Delaney will reach out within 24 hours to discuss your goals and schedule your
-          first session.
+          Send a request and Delaney will get back to you within 24 hours, by email or by phone if you leave a number,
+          to talk about your goals and plan your first session.
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export default function AppointmentRequestForm() {
 
         <div className="appointment-form-field">
           <label htmlFor="appt-phone" className="appointment-form-label">
-            Phone Number <span className="appointment-form-required">*</span>
+            Phone Number <span className="appointment-form-optional">(optional)</span>
           </label>
           <input
             type="tel"
@@ -142,7 +142,6 @@ export default function AppointmentRequestForm() {
             onChange={(e) => setPhone(e.target.value)}
             className="appointment-form-input"
             placeholder="(555) 123-4567"
-            required
             minLength={10}
             disabled={loading}
             inputMode="tel"

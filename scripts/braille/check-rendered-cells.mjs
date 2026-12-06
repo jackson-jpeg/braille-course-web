@@ -25,9 +25,13 @@ const { OTHER_CODE_RE, SUPERSEDED_TERMS } = terminology;
 const base = process.argv[2] ?? 'http://localhost:3000';
 const curriculum = fs.readFileSync(new URL('../../lib/course-curriculum.ts', import.meta.url), 'utf8');
 const slugs = [...curriculum.matchAll(/slug: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+const catalog = fs.readFileSync(new URL('../../lib/games/catalog.ts', import.meta.url), 'utf8');
+const games = [...catalog.matchAll(/\bid: '([a-z-]+)'/g)].map((m) => `/games/${m[1]}`);
+// Every game has its own page since 2026-12-04 (UX pass item 4); /games itself is the card index.
 const pages = [
   '/',
   '/games',
+  ...games,
   '/learn',
   '/intro',
   '/world-braille-day',
@@ -55,7 +59,7 @@ for (const width of [1280, 390, 320]) {
       await page.waitForTimeout(60);
     }
     await page.waitForTimeout(500);
-    if (path === '/games') {
+    if (path === '/games/memorymatch') {
       // Turn one Memory Match card face up so its braille face is checked too.
       const card = page.locator('.memorymatch-card').first();
       if (await card.count()) {

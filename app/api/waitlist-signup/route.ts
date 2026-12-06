@@ -14,7 +14,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { email, list } = await req.json();
+    const { email, list, website } = await req.json();
+
+    // Honeypot: the forms hide this field from people; only a bot fills it in.
+    if (website) {
+      return NextResponse.json({ error: 'Invalid submission' }, { status: 400 });
+    }
 
     if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400 });

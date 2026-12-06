@@ -13,6 +13,10 @@ import {
   ALPHABET,
   ALPHABETIC_WORDSIGNS,
   CONTRACTIONS,
+  FINAL_LETTER_GROUPSIGNS,
+  INITIAL_LETTER_CONTRACTIONS,
+  SHORTFORMS,
+  MIDDLE_GROUPSIGNS,
   DIGIT_CELLS,
   DIGIT_LETTER,
   INDICATORS,
@@ -20,6 +24,7 @@ import {
   PUNCTUATION,
   RULEBOOK,
   SYMBOLS,
+  MODIFIERS,
   type Cell,
   cellKey,
   cellToGrid,
@@ -190,6 +195,12 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
     ['boldWord', /^boldface word indicator$/],
     ['underlineSymbol', /^underlined symbol indicator$/],
     ['underlineWord', /^underlined word indicator$/],
+    ['italicPassage', /^italic passage indicator$/],
+    ['italicTerminator', /^italic terminator$/],
+    ['boldPassage', /^boldface passage indicator$/],
+    ['boldTerminator', /^boldface terminator$/],
+    ['underlinePassage', /^underlined passage indicator$/],
+    ['underlineTerminator', /^underlined terminator$/],
     ['period', /^full stop/],
     ['comma', /^comma \(see 7\.1\)/],
     ['question', /^question mark/],
@@ -210,6 +221,20 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
     ['ampersand', /^ampersand/],
     ['at', /^commercial at sign/],
     ['dollar', /^dollar sign/],
+    ['cent', /^cent sign/],
+    ['euro', /^euro sign/],
+    ['pound', /^pound sign \(pound sterling\)/],
+    ['hash', /^number sign \(crosshatch, hash, pound sign\)/],
+    ['grave', /grave accent above following letter$/],
+    ['acute', /acute accent above following letter$/],
+    ['circumflex', /^circumflex above following letter$/],
+    ['tilde', /tilde above following letter$/],
+    ['diaeresis', /^diaeresis \(umlaut\) above following letter$/],
+    ['ring', /^ring \(circle\) above following letter$/],
+    ['caron', /^caron \(hacek, wedge\) above following letter$/],
+    ['cedilla', /^cedilla below following letter$/],
+    ['breve', /^breve above following letter$/],
+    ['macron', /^macron above following letter$/],
     ['percent', /^percent sign/],
     ['plus', /^plus sign/],
     ['minus', /^minus sign/],
@@ -221,8 +246,20 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
 
   test('every indicator, punctuation mark and symbol on the site is covered by this test', () => {
     const covered = new Set([...expected.map(([id]) => id), 'capitalLetter', 'numeric']);
-    const all = [...Object.keys(INDICATORS), ...Object.keys(PUNCTUATION), ...Object.keys(SYMBOLS)];
+    const all = [
+      ...Object.keys(INDICATORS),
+      ...Object.keys(PUNCTUATION),
+      ...Object.keys(SYMBOLS),
+      ...Object.keys(MODIFIERS),
+    ];
     expect(all.filter((id) => !covered.has(id))).toEqual([]);
+  });
+
+  test('each modifier is the combining mark the rulebook table shows for it', () => {
+    for (const m of Object.values(MODIFIERS)) {
+      const e = entries.find((x) => x.section === '4.2' && x.braille === cellsToUnicode(m.cells))!;
+      expect([m.id, e.print ?? e.text[0]]).toEqual([m.id, m.print]);
+    }
   });
 
   test.each(expected)('%s matches the rulebook table in its cited section', (id, words) => {
@@ -274,6 +311,80 @@ describe('ICEB Rules of Unified English Braille (2024): contraction tables (sect
       expect(e?.braille).toBe(cellsToUnicode(c.cells));
     },
   );
+});
+
+describe('ICEB 10.8: final-letter groupsigns', () => {
+  const table = entries.filter((x) => x.section === '10.8');
+  test('all twelve, and nothing else, are in the 10.8 table', () => {
+    expect(table).toHaveLength(12);
+    expect(FINAL_LETTER_GROUPSIGNS.map((c) => c.text).sort()).toEqual(
+      table.map((e) => e.text.replace(/ \(see .*\)$/, '')).sort(),
+    );
+  });
+  test.each(FINAL_LETTER_GROUPSIGNS.map((c) => [c.text, c] as const))('%s matches table 10.8', (_t, c) => {
+    const e = table.find((x) => x.text.replace(/ \(see .*\)$/, '') === c.text);
+    expect(e?.braille).toBe(cellsToUnicode(c.cells));
+    expect(c.cells).toHaveLength(2);
+  });
+  test('kept out of CONTRACTIONS, which the games read as one-cell signs', () => {
+    for (const c of CONTRACTIONS) expect(c.cells).toHaveLength(1);
+  });
+});
+
+describe('ICEB 10.7: initial-letter contractions', () => {
+  const table = entries.filter((x) => x.section === '10.7');
+  test('all thirty-three, and nothing else, are in the 10.7 table', () => {
+    expect(table).toHaveLength(33);
+    expect(INITIAL_LETTER_CONTRACTIONS.map((c) => c.text).sort()).toEqual(
+      table.map((e) => e.text.replace(/ \(see .*\)$/, '')).sort(),
+    );
+  });
+  test.each(INITIAL_LETTER_CONTRACTIONS.map((c) => [c.text, c] as const))('%s matches table 10.7', (_t, c) => {
+    const e = table.find((x) => x.text.replace(/ \(see .*\)$/, '') === c.text);
+    expect(e?.braille).toBe(cellsToUnicode(c.cells));
+    expect(c.cells).toHaveLength(2);
+    expect(c.kind).toBe('initial-letter');
+  });
+  test('no two share cells', () => {
+    expect(new Set(INITIAL_LETTER_CONTRACTIONS.map((c) => cellsToUnicode(c.cells))).size).toBe(33);
+  });
+});
+
+describe('ICEB 10.6.5: the five lower groupsigns used only inside a word', () => {
+  test('MIDDLE_GROUPSIGNS is ea, bb, cc, ff, gg, each the cell of table 10.6', () => {
+    const table = entries.filter((x) => x.section === '10.6' && x.see === '10.6.5');
+    expect(MIDDLE_GROUPSIGNS.map((c) => c.text).sort()).toEqual(table.map((e) => e.text.split(' ')[0]).sort());
+    for (const c of MIDDLE_GROUPSIGNS)
+      expect([c.text, cellsToUnicode(c.cells)]).toEqual([
+        c.text,
+        table.find((e) => e.text.startsWith(`${c.text} `))?.braille,
+      ]);
+  });
+});
+
+describe('ICEB 10.9: shortforms', () => {
+  const table = entries.filter((x) => x.section === '10.9');
+  test('all seventy-five, and nothing else, are in the 10.9 table', () => {
+    expect(table).toHaveLength(75);
+    expect(SHORTFORMS.map((c) => c.text).sort()).toEqual(table.map((e) => e.text).sort());
+  });
+  test.each(SHORTFORMS.map((c) => [c.text, c] as const))('%s matches table 10.9', (_t, c) => {
+    const e = table.find((x) => x.text === c.text);
+    expect(e?.braille).toBe(cellsToUnicode(c.cells));
+    expect(c.kind).toBe('shortform');
+  });
+  test('no two share cells, and none is a 10.7 sign or a one-cell contraction', () => {
+    const keys = SHORTFORMS.map((c) => cellsToUnicode(c.cells));
+    expect(new Set(keys).size).toBe(75);
+    const others = [...INITIAL_LETTER_CONTRACTIONS, ...CONTRACTIONS].map((c) => cellsToUnicode(c.cells));
+    expect(keys.filter((k) => others.includes(k))).toEqual([]);
+  });
+  test('the ten of rule 10.9.3 say where they go inside longer words', () => {
+    const ten = ['braille', 'great', 'children', 'blind', 'first', 'friend', 'good', 'letter', 'little', 'quick'];
+    for (const c of SHORTFORMS) {
+      expect(c.usage.includes('ICEB Shortforms List')).toBe(!ten.includes(c.text));
+    }
+  });
 });
 
 describe('UEB only: no EBAE or Nemeth patterns (trap 1)', () => {

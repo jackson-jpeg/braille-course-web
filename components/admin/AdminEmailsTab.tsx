@@ -1,5 +1,6 @@
 'use client';
 
+import { useAdminSubTab } from '@/lib/admin-nav';
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import AdminEmailModal from './AdminEmailModal';
 import AdminConfirmDialog from './AdminConfirmDialog';
@@ -97,6 +98,9 @@ function StatusIcon({ status }: { status: string }) {
   return null;
 }
 
+/** Received emails load in pages of this size, newest first. */
+const RECEIVED_PAGE = 100;
+
 export default function AdminEmailsTab({
   enrollments,
   leads,
@@ -107,7 +111,7 @@ export default function AdminEmailsTab({
   onComposeDirty,
 }: Props) {
   const { showToast } = useToast();
-  const [emailSubTab, setEmailSubTab] = useState<'sent' | 'received' | 'scheduled'>('sent');
+  const [emailSubTab, setEmailSubTab] = useAdminSubTab('emails', ['sent', 'received', 'scheduled'] as const, 'sent');
   const [sendMode, setSendMode] = useState<'now' | 'schedule'>('now');
   const [scheduleDateTime, setScheduleDateTime] = useState('');
   const [emails, setEmails] = useState<ResendEmail[]>([]);
@@ -135,6 +139,14 @@ export default function AdminEmailsTab({
   const [receivedEmails, setReceivedEmails] = useState<ReceivedEmail[]>([]);
   const [receivedLoading, setReceivedLoading] = useState(false);
   const [receivedError, setReceivedError] = useState('');
+  const [receivedTotal, setReceivedTotal] = useState(0);
+  const [receivedHasMore, setReceivedHasMore] = useState(false);
+  const [receivedLoadingMore, setReceivedLoadingMore] = useState(false);
+  // Select mode, Archive and Delete (Delete moves to iCloud Trash; nothing is ever erased from here)
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [pendingMove, setPendingMove] = useState<{ ids: string[]; action: 'archive' | 'trash' } | null>(null);
+  const [moving, setMoving] = useState(false);
 
   // Attachment state
   const [attachments, setAttachments] = useState<Material[]>([]);
@@ -248,6 +260,8 @@ export default function AdminEmailsTab({
   }
 
   function markEmailRead(id: string) {
+    // iCloud now holds the read state (opening an email marks it read there); keep the list in step.
+    setReceivedEmails((prev) => prev.map((e) => (e.id === id ? { ...e, seen: true } : e)));
     setReadEmailIds((prev) => {
       const next = new Set(prev);
       next.add(id);
@@ -260,9 +274,15 @@ export default function AdminEmailsTab({
     });
   }
 
+  /** Unread = iCloud says so; an older server reply without `seen` falls back to this browser's memory. */
+  function isUnreadEmail(e: ReceivedEmail) {
+    return e.seen === undefined ? !readEmailIds.has(e.id) : !e.seen;
+  }
+
   // Unread count for received emails
   const unreadCount = useMemo(() => {
-    return receivedEmails.filter((e) => !readEmailIds.has(e.id)).length;
+    return receivedEmails.filter((e) => isUnreadEmail(e)).length;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [receivedEmails, readEmailIds]);
 
   // Live preview HTML
@@ -409,10 +429,13 @@ export default function AdminEmailsTab({
     setReceivedLoading(true);
     setReceivedError('');
     try {
-      const res = await fetch('/api/admin/emails/received');
+      const res = await fetch(`/api/admin/emails/received?limit=${RECEIVED_PAGE}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch');
       setReceivedEmails(data.emails);
+      setReceivedTotal(data.total ?? data.emails.length);
+      setReceivedHasMore(!!data.has_more);
+      setSelectedIds(new Set());
       setReceivedLastFetched(new Date());
     } catch (err: unknown) {
       setReceivedError(err instanceof Error ? err.message : 'Failed to load received emails');
@@ -421,17 +444,78 @@ export default function AdminEmailsTab({
     }
   }, []);
 
+  // Each list loads once, the first time its sub-tab is shown; Refresh loads it again. (It used to reload whenever
+  // the list was empty, so an empty Sent or inbox, e.g. after archiving everything, refetched without end.)
+  const sentRequested = useRef(false);
+  const receivedRequested = useRef(false);
   useEffect(() => {
-    if (emailSubTab === 'sent' && emails.length === 0 && !emailsLoading) {
+    if (emailSubTab === 'sent' && !sentRequested.current) {
+      sentRequested.current = true;
       fetchEmails();
     }
-  }, [emailSubTab, emails.length, emailsLoading, fetchEmails]);
+  }, [emailSubTab, fetchEmails]);
 
   useEffect(() => {
-    if (emailSubTab === 'received' && receivedEmails.length === 0 && !receivedLoading && !receivedError) {
+    if (emailSubTab === 'received' && !receivedRequested.current) {
+      receivedRequested.current = true;
       fetchReceivedEmails();
     }
-  }, [emailSubTab, receivedEmails.length, receivedLoading, receivedError, fetchReceivedEmails]);
+  }, [emailSubTab, fetchReceivedEmails]);
+
+  async function loadMoreReceived() {
+    setReceivedLoadingMore(true);
+    try {
+      const res = await fetch(`/api/admin/emails/received?limit=${RECEIVED_PAGE}&offset=${receivedEmails.length}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to fetch');
+      setReceivedEmails((prev) => {
+        const seen = new Set(prev.map((e) => e.id));
+        return [...prev, ...(data.emails as ReceivedEmail[]).filter((e) => !seen.has(e.id))];
+      });
+      setReceivedTotal(data.total ?? 0);
+      setReceivedHasMore(!!data.has_more);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to load older emails', 'error');
+    } finally {
+      setReceivedLoadingMore(false);
+    }
+  }
+
+  function toggleSelected(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function doMove(ids: string[], action: 'archive' | 'trash') {
+    setMoving(true);
+    try {
+      const res = await fetch('/api/admin/emails/received/move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids, action }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to move');
+      const moved = new Set<string>(data.moved);
+      setReceivedEmails((prev) => prev.filter((e) => !moved.has(e.id)));
+      setReceivedTotal((t) => Math.max(0, t - moved.size));
+      setSelectedIds((prev) => new Set([...prev].filter((id) => !moved.has(id))));
+      if (selectedEmail && moved.has(selectedEmail.id)) setSelectedEmail(null);
+      const n = moved.size;
+      const what = `${n} email${n === 1 ? '' : 's'}`;
+      const skipped = data.skipped?.length ? ` (${data.skipped.length} skipped)` : '';
+      showToast(action === 'archive' ? `Archived ${what}${skipped}` : `Moved ${what} to Trash${skipped}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to move emails', 'error');
+    } finally {
+      setMoving(false);
+      setPendingMove(null);
+    }
+  }
 
   async function openEmailDetail(id: string) {
     setEmailDetailLoading(true);
@@ -743,7 +827,7 @@ export default function AdminEmailsTab({
           className={`admin-email-subtab ${emailSubTab === 'received' ? 'admin-email-subtab-active' : ''}`}
           onClick={() => setEmailSubTab('received')}
         >
-          Received{receivedEmails.length > 0 && ` (${receivedEmails.length})`}
+          Received{receivedTotal > 0 && ` (${receivedTotal})`}
           {unreadCount > 0 && <span className="email-unread-badge">{unreadCount}</span>}
         </button>
         <button
@@ -1362,8 +1446,52 @@ export default function AdminEmailsTab({
                 'Refresh'
               )}
             </button>
+            {receivedEmails.length > 0 && (
+              <button
+                className="admin-refresh-btn"
+                aria-pressed={selectMode}
+                onClick={() => {
+                  setSelectMode((m) => !m);
+                  setSelectedIds(new Set());
+                }}
+              >
+                {selectMode ? 'Done' : 'Select'}
+              </button>
+            )}
             {receivedLastFetched && <span className="admin-last-updated">{lastUpdatedText(receivedLastFetched)}</span>}
           </div>
+
+          {selectMode && (
+            <div className="admin-email-select-bar" role="toolbar" aria-label="Selected emails">
+              <label className="admin-email-select-all">
+                <input
+                  type="checkbox"
+                  checked={
+                    filteredReceivedEmails.length > 0 && filteredReceivedEmails.every((e) => selectedIds.has(e.id))
+                  }
+                  onChange={(ev) =>
+                    setSelectedIds(ev.target.checked ? new Set(filteredReceivedEmails.map((e) => e.id)) : new Set())
+                  }
+                />
+                Select all shown
+              </label>
+              <span className="admin-result-count">{selectedIds.size} selected</span>
+              <button
+                className="admin-refresh-btn"
+                disabled={selectedIds.size === 0 || moving}
+                onClick={() => setPendingMove({ ids: [...selectedIds], action: 'archive' })}
+              >
+                Archive{selectedIds.size > 0 && ` (${selectedIds.size})`}
+              </button>
+              <button
+                className="admin-refresh-btn admin-email-delete-btn"
+                disabled={selectedIds.size === 0 || moving}
+                onClick={() => setPendingMove({ ids: [...selectedIds], action: 'trash' })}
+              >
+                Delete{selectedIds.size > 0 && ` (${selectedIds.size})`}
+              </button>
+            </div>
+          )}
 
           {receivedError && (
             <div className="admin-email-error">
@@ -1392,7 +1520,7 @@ export default function AdminEmailsTab({
                 onChange={(e) => setReceivedSearch(e.target.value)}
               />
               <span className="admin-result-count">
-                {filteredReceivedEmails.length} of {receivedEmails.length}
+                {filteredReceivedEmails.length} of {receivedTotal || receivedEmails.length}
               </span>
             </div>
           )}
@@ -1453,7 +1581,34 @@ export default function AdminEmailsTab({
                 </div>
               ) : (
                 filteredReceivedEmails.map((em) => {
-                  const isUnread = !readEmailIds.has(em.id);
+                  const isUnread = isUnreadEmail(em);
+                  const label = `email from ${em.from}: ${em.subject || '(no subject)'}`;
+                  if (selectMode)
+                    return (
+                      <label
+                        key={em.id}
+                        className={`admin-thread-item admin-thread-item-selectable${selectedIds.has(em.id) ? ' admin-thread-item-selected' : ''}`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="admin-thread-check"
+                          checked={selectedIds.has(em.id)}
+                          onChange={() => toggleSelected(em.id)}
+                          aria-label={`Select ${label}`}
+                        />
+                        <span className="admin-thread-select-body">
+                          <span className="admin-thread-line1">
+                            <span className="admin-thread-recipient">{em.from}</span>
+                            <span className="admin-thread-date" title={fullDate(em.created_at)}>
+                              {relativeTime(em.created_at)}
+                            </span>
+                          </span>
+                          <span className="admin-thread-line2">
+                            <span className="admin-thread-subject">{em.subject || '(no subject)'}</span>
+                          </span>
+                        </span>
+                      </label>
+                    );
                   return (
                     <div
                       key={em.id}
@@ -1467,7 +1622,7 @@ export default function AdminEmailsTab({
                       }}
                       tabIndex={0}
                       role="button"
-                      aria-label={`View email from ${em.from}: ${em.subject || '(no subject)'}`}
+                      aria-label={`${isUnread ? 'Unread. ' : ''}View ${label}`}
                     >
                       <div className="admin-thread-line1">
                         <span className="admin-thread-recipient">
@@ -1499,6 +1654,17 @@ export default function AdminEmailsTab({
                   );
                 })
               )}
+              {receivedHasMore && (
+                <button
+                  className="admin-refresh-btn admin-thread-load-more"
+                  onClick={loadMoreReceived}
+                  disabled={receivedLoadingMore}
+                >
+                  {receivedLoadingMore
+                    ? 'Loading…'
+                    : `Load older emails (${receivedEmails.length} of ${receivedTotal} shown)`}
+                </button>
+              )}
             </div>
 
             {/* Desktop detail pane for received (>=1200px) */}
@@ -1513,6 +1679,8 @@ export default function AdminEmailsTab({
                   }}
                   onReply={handleReply}
                   onForward={handleForward}
+                  onArchive={(em) => setPendingMove({ ids: [em.id], action: 'archive' })}
+                  onDelete={(em) => setPendingMove({ ids: [em.id], action: 'trash' })}
                   inline
                 />
               ) : emailDetailLoading ? (
@@ -1542,8 +1710,30 @@ export default function AdminEmailsTab({
         }}
         onReply={handleReply}
         onForward={handleForward}
+        {...(emailSubTab === 'received'
+          ? {
+              onArchive: (em: EmailDetail) => setPendingMove({ ids: [em.id], action: 'archive' }),
+              onDelete: (em: EmailDetail) => setPendingMove({ ids: [em.id], action: 'trash' }),
+            }
+          : {})}
         desktopHide
       />
+
+      {pendingMove && (
+        <AdminConfirmDialog
+          title={pendingMove.action === 'archive' ? 'Archive emails' : 'Delete emails'}
+          message={
+            pendingMove.action === 'archive'
+              ? `Move ${pendingMove.ids.length} email${pendingMove.ids.length === 1 ? '' : 's'} to the iCloud Archive folder? You can move them back in Mail.`
+              : `Move ${pendingMove.ids.length} email${pendingMove.ids.length === 1 ? '' : 's'} to iCloud Trash? They stay in Trash until it is emptied.`
+          }
+          confirmLabel={pendingMove.action === 'archive' ? 'Archive' : 'Delete'}
+          confirmVariant={pendingMove.action === 'archive' ? 'primary' : 'danger'}
+          loading={moving}
+          onConfirm={() => doMove(pendingMove.ids, pendingMove.action)}
+          onCancel={() => setPendingMove(null)}
+        />
+      )}
 
       {/* Mass send confirmation dialog */}
       {showSendConfirm && (

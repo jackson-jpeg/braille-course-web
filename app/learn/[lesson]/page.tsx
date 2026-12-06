@@ -12,6 +12,7 @@ import {
   getLessonIndex,
   TOTAL_LESSONS,
 } from '@/lib/course-curriculum';
+import { lessonGoal, WRITER_ANCHOR } from '@/lib/lesson-goal';
 
 export function generateStaticParams() {
   return LESSON_SLUGS.map((lesson) => ({ lesson }));
@@ -44,6 +45,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
   const mod = getModuleForLesson(lesson);
   const { prev, next } = getAdjacentLessons(slug);
   const lessonNumber = getLessonIndex(slug) + 1;
+  const goal = lessonGoal(lesson);
 
   const lessonJsonLd = {
     '@context': 'https://schema.org',
@@ -82,6 +84,11 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           </div>
           <h1>{lesson.title}</h1>
           <p className="lesson-hero-sub">{lesson.summary}</p>
+          {goal && (
+            <p className="lesson-hero-goal">
+              {goal} <a href={`#${WRITER_ANCHOR}`}>Go to the writer</a>
+            </p>
+          )}
         </div>
       </section>
 

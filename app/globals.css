@@ -8,6 +8,9 @@
   --gold-light: #f0deb4;
   --gold-soft: #f7edd5;
   --gold-text: #7a5f1a; /* WCAG AA on cream/white (4.5:1+) */
+  /* Gold gradient headline words: every stop is 3:1+ on cream and gold-soft (large text). */
+  --gold-display: #8f6b1e;
+  --gold-display-light: #a67c26;
   --gold-glow: rgba(212, 168, 83, 0.35);
   --navy: #1b2a4a;
   --navy-deep: #141f35;
@@ -15,6 +18,7 @@
   --slate: #4a5568;
   --sage: #a8bfa0;
   --sage-dark: #7a9b6d;
+  --sage-text: #4f6e43; /* green script taglines: 4.5:1+ on cream and gold-soft */
   --text-primary: #1b2a4a;
   --text-secondary: #4a5568;
   --section-bg: #fefcf7;
@@ -58,6 +62,11 @@
 }
 html {
   scroll-behavior: smooth;
+  /* The site nav stays pinned at the top (60px, 52px once scrolled). Anything scrolled into view by an
+     anchor, a focus move or scrollIntoView stops below it instead of under it (2026-11-19: Bingo's
+     difficulty pill on the finished wrap-up failed axe target-size when parked under the nav). No
+     automated check holds this: axe could not be made to fail on a focus or anchor scroll. */
+  scroll-padding-top: 60px;
 }
 
 body {
@@ -115,10 +124,15 @@ a {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
-    opacity: 1;
-    transform: none;
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
     transition-delay: 0s !important;
+  }
+  /* The gold headline words hold still. */
+  h1 em {
+    animation: none !important;
   }
 }
 
@@ -442,7 +456,7 @@ body::after {
 }
 .hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -463,7 +477,7 @@ body::after {
 .hero-subtitle {
   font-family: var(--font-accent), 'Caveat', cursive;
   font-size: clamp(1.3rem, 3vw, 1.7rem);
-  color: var(--sage-dark);
+  color: var(--sage-text);
   font-weight: 500;
   margin-bottom: 28px;
   animation: fadeDown 1s ease-out 0.45s both;
@@ -807,7 +821,9 @@ body::after {
   display: none;
   content: '';
 }
-.faq-question::after {
+/* The chevron is for the <details> FAQ (Summer). The Services FAQ is a button with its own +/- icon; the chevron
+   used to land there too, two icons on one row (UX pass item 11, 2026-12-05). */
+summary.faq-question::after {
   content: '';
   flex-shrink: 0;
   width: 12px;
@@ -1197,10 +1213,12 @@ body::after {
   box-shadow: 0 4px 20px rgba(212, 168, 83, 0.3);
   position: relative;
   overflow: hidden;
+  isolation: isolate; /* the sheen below paints under the label, not over it */
 }
 .cta-button::before {
   content: '';
   position: absolute;
+  z-index: -1;
   top: 0;
   left: -100%;
   width: 200%;
@@ -1294,22 +1312,6 @@ body::after {
   font-weight: 300;
 }
 
-.stripe-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.3);
-  font-weight: 400;
-  letter-spacing: 0.5px;
-}
-.stripe-badge svg {
-  width: 14px;
-  height: 14px;
-  opacity: 0.5;
-}
-
 .cta-divider {
   width: 40px;
   height: 1px;
@@ -1397,42 +1399,6 @@ body::after {
     transform: translateY(0);
   }
 }
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: all 0.8s var(--ease-out);
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-details.faq-item.reveal:nth-child(2) {
-  transition-delay: 0.08s;
-}
-details.faq-item.reveal:nth-child(3) {
-  transition-delay: 0.16s;
-}
-details.faq-item.reveal:nth-child(4) {
-  transition-delay: 0.24s;
-}
-details.faq-item.reveal:nth-child(5) {
-  transition-delay: 0.32s;
-}
-details.faq-item.reveal:nth-child(6) {
-  transition-delay: 0.4s;
-}
-
-/* Stagger reveal for grid children */
-.reveal-stagger > .reveal:nth-child(2) {
-  transition-delay: 0.06s;
-}
-.reveal-stagger > .reveal:nth-child(3) {
-  transition-delay: 0.12s;
-}
-.reveal-stagger > .reveal:nth-child(4) {
-  transition-delay: 0.18s;
-}
-
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .hero {
@@ -3385,7 +3351,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .hub-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -3396,7 +3362,7 @@ details.faq-item.reveal:nth-child(6) {
 .hub-hero-subtitle {
   font-family: var(--font-accent), 'Caveat', cursive;
   font-size: clamp(1.3rem, 3vw, 1.7rem);
-  color: var(--sage-dark);
+  color: var(--sage-text);
   font-weight: 500;
   margin-bottom: 24px;
   animation: fadeDown 1s ease-out 0.45s both;
@@ -3411,6 +3377,59 @@ details.faq-item.reveal:nth-child(6) {
   color: var(--navy-light);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Home hero: two actions under the name and title (UX pass 2026-11-30, item 3). */
+.hub-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.hub-hero-actions .cta-button {
+  padding: 16px 34px;
+}
+.hub-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 14px 32px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius-full);
+  color: var(--navy);
+  font-family: var(--font-body), 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background var(--transition-micro),
+    color var(--transition-micro);
+}
+.hub-hero-secondary:hover,
+.hub-hero-secondary:focus-visible {
+  background: var(--navy);
+  color: var(--cream);
+}
+/* Reserved for Delaney's portrait (not placed yet). */
+.hub-hero-photo {
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+@media (max-width: 420px) {
+  .hub-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hub-hero-actions a {
+    justify-content: center;
+  }
 }
 
 .hub-hero-description {
@@ -3694,7 +3713,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .appointments-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4157,7 +4176,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .services-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4675,7 +4694,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .games-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4689,6 +4708,18 @@ details.faq-item.reveal:nth-child(6) {
   color: var(--text-secondary);
   font-weight: 300;
   animation: fadeDown 1s ease-out 0.5s both;
+}
+.course-nudge {
+  margin: 14px auto 0;
+  max-width: 34rem;
+  font-size: 0.98rem;
+  text-wrap: balance;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.course-nudge a {
+  color: var(--gold-text);
+  font-weight: 600;
 }
 
 /* Scroll offset for game anchors — clears sticky nav (60px) + games nav (~52px) */
@@ -5844,7 +5875,7 @@ details.faq-item.reveal:nth-child(6) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 20px;
+  padding: 10px 16px;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -6982,6 +7013,11 @@ details.faq-item.reveal:nth-child(6) {
   font-size: 0.75rem;
   color: var(--text-secondary);
   font-weight: 400;
+}
+.admin-payments-card-sub {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
 }
 .admin-payments-toolbar {
   display: flex;
@@ -8502,8 +8538,10 @@ details.faq-item.reveal:nth-child(6) {
 }
 
 .policy-section h3 {
-  font-size: 0.95rem;
-  font-weight: 600;
+  /* Subheads on /support and /policies: the display face, like every heading (type system, lead 2026-12-05). */
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
   color: var(--navy);
   margin-top: 24px;
   margin-bottom: 10px;
@@ -8683,7 +8721,7 @@ details.faq-item.reveal:nth-child(6) {
 }
 .intro-hero h1 em {
   font-style: italic;
-  background: linear-gradient(135deg, var(--gold) 0%, #e8c06a 50%, var(--gold) 100%);
+  background: linear-gradient(135deg, var(--gold-display) 0%, var(--gold-display-light) 50%, var(--gold-display) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -12623,6 +12661,58 @@ details.faq-item.reveal:nth-child(6) {
 .admin-thread-item:last-child {
   border-bottom: none;
 }
+/* Received: Select mode, Archive and Delete (2026-11-30) */
+.admin-email-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 168, 83, 0.25);
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+}
+.admin-email-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+.admin-thread-item-selectable {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.admin-thread-check {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--navy);
+}
+.admin-thread-select-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.admin-thread-select-body .admin-thread-line1 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-email-delete-btn {
+  color: #a32b2b;
+  border-color: rgba(163, 43, 43, 0.4);
+}
+.admin-thread-load-more {
+  display: block;
+  width: calc(100% - 2 * var(--space-md));
+  margin: 12px var(--space-md);
+}
 .admin-thread-item:hover {
   background: rgba(212, 168, 83, 0.04);
 }
@@ -15863,6 +15953,56 @@ details.faq-item.reveal:nth-child(6) {
   background: rgba(27, 42, 74, 0.1);
 }
 
+/* Two-cell signs (final-letter groupsigns) and the "drill one set" picker */
+.csprint-cells {
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
+}
+.csprint-prompt .csprint-cells {
+  gap: 16px;
+}
+/* Shortforms run to five cells: smaller prompt cells, and one choice per row on phones */
+.csprint-prompt .csprint-cells-long {
+  gap: 10px;
+}
+.csprint-cells-long .csprint-cell-large {
+  width: 44px;
+  height: 60px;
+  gap: 5px;
+}
+@media (max-width: 560px) {
+  .csprint-choices.csprint-choices-long {
+    grid-template-columns: 1fr;
+  }
+  .csprint-prompt .csprint-cells-long {
+    gap: 8px;
+  }
+  .csprint-cells-long .csprint-cell-large {
+    width: 36px;
+    height: 50px;
+    gap: 4px;
+  }
+}
+.csprint-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* While a set is chosen, the level pills read as unselected (the set is what will be asked). */
+.csprint-set-on .difficulty-selector .difficulty-pill.active {
+  background: none;
+  color: var(--text-secondary);
+  border-color: rgba(212, 168, 83, 0.2);
+}
+.csprint-focus-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
 /* 2×2 choice grid */
 .csprint-choices {
   display: grid;
@@ -18132,6 +18272,18 @@ details.faq-item.reveal:nth-child(6) {
   max-width: 620px;
   margin: 0 auto;
 }
+.lesson-hero-goal {
+  max-width: 620px;
+  margin: 10px auto 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+.lesson-hero-goal a {
+  color: var(--gold-text);
+  font-weight: 600;
+}
 .lesson-hero-crumb {
   font-size: 0.85rem;
   color: var(--text-secondary);
@@ -18571,6 +18723,25 @@ details.faq-item.reveal:nth-child(6) {
   color: var(--gold-text);
   font-weight: 600;
 }
+.lesson-complete .lesson-next-line {
+  display: block;
+  margin-top: 4px;
+}
+.lesson-complete a.lesson-next-button {
+  color: var(--navy);
+  margin-top: 14px;
+  padding: 14px 28px;
+}
+@media (max-width: 380px) {
+  .lesson-complete {
+    padding: 16px 14px;
+    gap: 10px;
+  }
+  .lesson-complete a.lesson-next-button {
+    padding: 12px 18px;
+    font-size: 0.95rem;
+  }
+}
 .lesson-tip {
   margin: 8px 0 28px;
   font-size: 0.95rem;
@@ -18744,6 +18915,42 @@ details.faq-item.reveal:nth-child(6) {
 .lesson-example-braille .lesson-char-dot {
   width: 14px;
   height: 14px;
+}
+.lesson-reading .lesson-reading-cells {
+  justify-content: flex-start;
+}
+/* A phrase (Letters on Their Own) wraps between words: each word's cells stay on one line. */
+.lesson-reading .lesson-reading-cells:has(.lesson-reading-run) {
+  row-gap: 12px;
+  /* One blank cell wide (14px dots, 5px gap: 33px) plus the usual 10px either side: the space between words. */
+  column-gap: 53px;
+}
+/* Emphasis in an answer's print (Italic, Bold and Underline). */
+.lesson-reading-answer .lesson-emphasis-bold {
+  font-weight: 800;
+}
+.lesson-reading-answer .lesson-emphasis-underline {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.lesson-reading-run {
+  display: inline-flex;
+  gap: 10px;
+  /* Only a word too long for the line (e.g. with typeform indicators, 12 cells) wraps inside itself. */
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 12px;
+}
+.lesson-reading-check summary {
+  min-height: 24px;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.lesson-reading-answer {
+  display: block;
+  margin-top: 4px;
 }
 .lesson-example-note {
   font-size: 0.85rem;
@@ -19668,4 +19875,486 @@ details.faq-item.reveal:nth-child(6) {
   .wbd-card-kicker {
     color: #000;
   }
+}
+
+/* ── Admin on phones (2026-11-30): nothing wider than the screen, a tidy tab grid, no ⌘K on touch ── */
+.admin-activity-feed .admin-activity-item {
+  /* Recent Activity rows are buttons: without this they took the browser's grey box and system font. They also
+     share a class name with the student timeline, whose connector line and spacing must not show here. */
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+  font-family: inherit;
+  text-align: left;
+  padding: 12px 20px;
+}
+.admin-activity-feed .admin-activity-item:last-child {
+  border-bottom: none;
+}
+.admin-activity-feed .admin-activity-item:hover {
+  background: rgba(212, 168, 83, 0.04);
+}
+.admin-activity-feed .admin-activity-item::before {
+  content: none;
+}
+@media (hover: none) {
+  .admin-cmdk-hint {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    position: static;
+    border-bottom: none;
+    padding-bottom: 4px;
+  }
+  .admin-tabs::before,
+  .admin-tabs::after {
+    content: none;
+  }
+  .admin-tab {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+    border: 1px solid rgba(212, 168, 83, 0.15);
+    border-radius: var(--radius-md);
+    background: white;
+  }
+  .admin-tab-active {
+    border-color: var(--gold);
+    background: rgba(212, 168, 83, 0.1);
+  }
+  .admin-roster-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-roster-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .admin-payments-toolbar {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .admin-email-subtabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+    border-radius: var(--radius-md);
+  }
+  .admin-analytics-section {
+    overflow-x: auto;
+  }
+}
+
+/* ── Games index and game pages (UX pass item 4, 2026-12-04) ── */
+.games-index {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+.games-index-title {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  color: var(--navy);
+  margin: 0 0 20px;
+}
+.games-index-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.games-index-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px 22px;
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.15);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition:
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out),
+    border-color 0.3s;
+}
+.games-index-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 168, 83, 0.4);
+  box-shadow: 0 10px 30px rgba(27, 42, 74, 0.08);
+}
+.games-index-card:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 3px;
+}
+.games-index-skill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.games-index-name {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  color: var(--navy);
+}
+.games-index-blurb {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.game-page-nav {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.game-page-back,
+.game-page-next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--gold-text);
+  text-decoration: none;
+}
+.game-page-back:hover,
+.game-page-next:hover {
+  text-decoration: underline;
+}
+.activity-consent {
+  width: calc(100% - 48px);
+  max-width: 900px;
+  margin: 16px auto;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.2);
+  border-radius: var(--radius-md);
+}
+.activity-consent-text {
+  flex: 1 1 320px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.activity-consent-actions {
+  display: flex;
+  gap: 8px;
+}
+.activity-consent-yes,
+.activity-consent-no {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.activity-consent-yes {
+  background: var(--navy);
+  color: white;
+  border: 1px solid var(--navy);
+}
+.activity-consent-no {
+  background: white;
+  color: var(--navy);
+  border: 1px solid rgba(27, 42, 74, 0.25);
+}
+
+/* Daily Challenges: every line in full, wrapping, instead of one sideways strip with cut-off text. */
+.daily-challenge-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  overflow: visible;
+}
+.daily-challenge-item {
+  min-width: 0;
+}
+.daily-challenge-desc {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.4;
+}
+
+/* On-screen keys on phones: letters and dots big enough to read (they were 9px letters and 4px dots). */
+@media (max-width: 640px) {
+  .wordgame-key,
+  .hangman-key {
+    height: 58px;
+    gap: 3px;
+  }
+  .wordgame-key .key-braille,
+  .hangman-key-braille {
+    gap: 2px;
+    width: 14px;
+    height: 22px;
+  }
+  .wordgame-key .key-dot,
+  .hangman-key-dot {
+    width: 6px;
+    height: 6px;
+  }
+  .wordgame-key .key-letter,
+  .hangman-key-letter {
+    font-size: 0.78rem;
+  }
+}
+ul.daily-challenge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+}
+/* The narrowest phones keep the whole Word Game board and keyboard on one screen: a little smaller there. */
+@media (max-width: 360px) {
+  .wordgame-key,
+  .hangman-key {
+    height: 50px;
+    gap: 2px;
+  }
+  .wordgame-key .key-braille,
+  .hangman-key-braille {
+    gap: 1px;
+    width: 12px;
+    height: 19px;
+  }
+  .wordgame-key .key-dot,
+  .hangman-key-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .wordgame-key .key-letter,
+  .hangman-key-letter {
+    font-size: 0.7rem;
+  }
+}
+
+/* ── Lessons: cells read as cells (UX pass item 5, 2026-12-04) ── */
+/* A small drawn cell after each dot pattern in the lesson text. */
+.prose-cells {
+  display: inline-flex;
+  gap: 6px;
+  margin: 0 1px 0 6px; /* tight on the right, so a comma after the cell stays with it */
+  vertical-align: middle;
+}
+.prose-cell {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 6px);
+  grid-auto-rows: 6px;
+  gap: 3px;
+  padding: 3px 4px;
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.3);
+  border-radius: 4px;
+}
+.prose-cell-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.prose-cell-dot.filled {
+  background: var(--navy);
+}
+.prose-cell-dot.empty {
+  box-shadow: inset 0 0 0 1px rgba(27, 42, 74, 0.18);
+}
+/* Example lines: the space between cells is about three times the space between dots, so each cell reads as a
+   cell. Dots are 6px apart in the letter list and 5px apart in examples and reading words. */
+.lesson-char-cells {
+  gap: 18px;
+}
+.lesson-example-braille .braille-text-cells,
+.lesson-reading .lesson-reading-cells,
+.lesson-reading-run {
+  gap: 16px;
+}
+/* Between print characters: 12px plus each token's 4px padding either side, 20px. */
+.lesson-example-braille.braille-text {
+  gap: 14px 12px;
+}
+/* Between words of a phrase: one blank cell (14px dots, 5px gap: 33px) plus the 16px either side. */
+.lesson-reading .lesson-reading-cells:has(.lesson-reading-run) {
+  column-gap: 65px;
+}
+
+/* ── One type system (UX pass item 6, 2026-12-04) ──
+   Home's pair across the site: DM Serif Display (regular weight) for headings, Outfit for everything else.
+   The course pages had bold Outfit headings; they switch to the display face here. */
+.course-hero h1,
+.lesson-hero h1,
+.lesson-section-heading,
+.course-module-title,
+.lesson-examples-heading {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-weight: 400;
+  color: var(--navy);
+  letter-spacing: normal;
+}
+.course-hero h1 em {
+  font-style: italic;
+  color: var(--gold-display);
+}
+
+/* ── Decorative braille headers, smaller; no hover hint on touch (UX pass item 7, 2026-12-05) ──
+   About a quarter smaller at every width. Each letter stays a 24px target (min-width on .braille-letter-group). */
+.braille-cell {
+  width: 22px;
+  height: 34px;
+  padding: 3px;
+  gap: 3px;
+}
+.braille-dot {
+  width: 7px;
+  height: 7px;
+}
+@media (max-width: 768px) {
+  .braille-cell {
+    width: 16px;
+    height: 25px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .braille-dot {
+    width: 5px;
+    height: 5px;
+  }
+}
+@media (max-width: 420px) {
+  .braille-cell {
+    width: 13px;
+    height: 21px;
+  }
+  .braille-dot {
+    width: 4px;
+    height: 4px;
+  }
+}
+/* Before hydration the component cannot know it is on a touch screen; CSS hides the hint there meanwhile. */
+@media (hover: none) {
+  .braille-decoration:not(.celebration) ~ .braille-hint {
+    display: none;
+  }
+  /* The writer's keyboard keys line is for keyboards; phones and tablets tap the dots (lesson 1 read, 2026-12-05). */
+  .brailler-hint {
+    display: none;
+  }
+}
+
+/* ── No lone last card (UX pass item 8, 2026-12-05) ── */
+/* Home and Services, five cards: three then two on wide screens; below that two columns with the fifth across. */
+.hub-cards-grid > :last-child:nth-child(odd),
+.services-offered-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1024px) {
+  .hub-cards-grid,
+  .services-offered-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .hub-cards-grid > *,
+  .services-offered-grid > * {
+    grid-column: span 2;
+  }
+  /* A last row of two (5, 8 cards...) shares the width; a last row of one takes it all. */
+  .hub-cards-grid > :nth-child(3n + 1):nth-last-child(2),
+  .hub-cards-grid > :nth-child(3n + 1):nth-last-child(2) ~ *,
+  .services-offered-grid > :nth-child(3n + 1):nth-last-child(2),
+  .services-offered-grid > :nth-child(3n + 1):nth-last-child(2) ~ * {
+    grid-column: span 3;
+  }
+  .hub-cards-grid > :nth-child(3n + 1):last-child,
+  .services-offered-grid > :nth-child(3n + 1):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 768px) {
+  .hub-cards-grid > :last-child:nth-child(odd),
+  .services-offered-grid > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+/* Games index, 16 cards: 1, 2 or 4 across, never 3. */
+.games-index-grid {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 560px) {
+  .games-index-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 960px) {
+  .games-index-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+/* Daily Challenges, three: one column, or all three in a row. */
+.daily-challenge-list {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .daily-challenge-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* Lesson letter cards: column counts chosen per lesson from the card count (lib/grid-columns.ts). */
+.lesson-chars {
+  grid-template-columns: repeat(var(--cols-wide, 5), minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .lesson-chars {
+    grid-template-columns: repeat(var(--cols-mid, 4), minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .lesson-chars {
+    grid-template-columns: repeat(var(--cols-narrow, 3), minmax(0, 1fr));
+  }
+}
+/* Intro, five grade examples: three then two on a phone, centred. */
+@media (max-width: 520px) {
+  .intro-grades-example {
+    flex: 0 0 calc((100% - 24px) / 3);
+    min-width: 0;
+    padding: 12px 8px;
+  }
+}
+
+/* ── Summer: the price in the top facts row (UX pass item 9, 2026-12-05) ── */
+.meta-chip--price {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* ── Request a session (UX pass item 10, 2026-12-05) ── */
+.appointments-who {
+  margin-top: 40px;
+}
+.appointments-hero-terms {
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.appointment-form-optional {
+  font-weight: 400;
+  color: var(--text-secondary);
+  font-size: 0.85em;
 }

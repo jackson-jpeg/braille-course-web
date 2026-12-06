@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isNotFound, isResendNotFound, notFound } from '@/lib/admin-errors';
 import { resend } from '@/lib/resend';
 import { isAuthorized } from '@/lib/admin-auth';
 
@@ -14,11 +15,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const result = await resend.emails.get(id);
 
     if (result.error) {
+      if (isResendNotFound(result.error)) return notFound('Email not found');
       return NextResponse.json({ error: result.error.message }, { status: 500 });
     }
 
     return NextResponse.json({ email: result.data });
-  } catch {
+  } catch (err) {
+    if (isNotFound(err)) return notFound();
     return NextResponse.json({ error: 'Failed to fetch email' }, { status: 500 });
   }
 }

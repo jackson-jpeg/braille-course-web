@@ -6,22 +6,22 @@ import { getStreakInfo } from '@/lib/streak-tracker';
 import type { GameId } from '@/lib/progress-types';
 
 const GAME_INFO: { id: GameId; label: string; anchor: string }[] = [
-  { id: 'wordgame', label: 'Word Game', anchor: '#wordgame' },
-  { id: 'explorer', label: 'Dot Explorer', anchor: '#explorer' },
-  { id: 'hangman', label: 'Hangman', anchor: '#hangman' },
-  { id: 'speedmatch', label: 'Speed Match', anchor: '#speedmatch' },
-  { id: 'memorymatch', label: 'Memory Match', anchor: '#memorymatch' },
-  { id: 'contraction-sprint', label: 'Contraction Sprint', anchor: '#contraction-sprint' },
-  { id: 'number-sense', label: 'Number Sense', anchor: '#number-sense' },
-  { id: 'reflex-dots', label: 'Reflex Dots', anchor: '#reflex-dots' },
-  { id: 'sequence', label: 'Sequence', anchor: '#sequence' },
-  { id: 'sentence-decoder', label: 'Sentence Decoder', anchor: '#sentence-decoder' },
-  { id: 'bingo', label: 'Braille Bingo', anchor: '#bingo' },
-  { id: 'rain', label: 'Braille Rain', anchor: '#rain' },
-  { id: 'capital-quest', label: 'Capital Quest', anchor: '#capital-quest' },
-  { id: 'number-lock', label: 'Number Lock', anchor: '#number-lock' },
-  { id: 'punctuation-detective', label: 'Punctuation Detective', anchor: '#punctuation-detective' },
-  { id: 'brailler-challenge', label: 'Brailler Challenge', anchor: '#brailler-challenge' },
+  { id: 'wordgame', label: 'Word Game', anchor: '/games/wordgame' },
+  { id: 'explorer', label: 'Dot Explorer', anchor: '/games/explorer' },
+  { id: 'hangman', label: 'Hangman', anchor: '/games/hangman' },
+  { id: 'speedmatch', label: 'Speed Match', anchor: '/games/speedmatch' },
+  { id: 'memorymatch', label: 'Memory Match', anchor: '/games/memorymatch' },
+  { id: 'contraction-sprint', label: 'Contraction Sprint', anchor: '/games/contraction-sprint' },
+  { id: 'number-sense', label: 'Number Sense', anchor: '/games/number-sense' },
+  { id: 'reflex-dots', label: 'Reflex Dots', anchor: '/games/reflex-dots' },
+  { id: 'sequence', label: 'Sequence', anchor: '/games/sequence' },
+  { id: 'sentence-decoder', label: 'Sentence Decoder', anchor: '/games/sentence-decoder' },
+  { id: 'bingo', label: 'Braille Bingo', anchor: '/games/bingo' },
+  { id: 'rain', label: 'Braille Rain', anchor: '/games/rain' },
+  { id: 'capital-quest', label: 'Capital Quest', anchor: '/games/capital-quest' },
+  { id: 'number-lock', label: 'Number Lock', anchor: '/games/number-lock' },
+  { id: 'punctuation-detective', label: 'Punctuation Detective', anchor: '/games/punctuation-detective' },
+  { id: 'brailler-challenge', label: 'Brailler Challenge', anchor: '/games/brailler-challenge' },
 ];
 
 function ProgressRing({ progress, size = 48 }: { progress: number; size?: number }) {

@@ -51,6 +51,7 @@ export function cellMeanings(cell: Cell, mode: ExplorerMode): CellMeaning[] {
   const out: CellMeaning[] = [];
 
   for (const s of signsWithCells([cell])) {
+    if (s.kind === 'modifier') continue; // every modifier is two cells (ICEB 4.2): shown as "starts" below
     if (s.kind === 'letter') {
       out.push({
         id: s.id,

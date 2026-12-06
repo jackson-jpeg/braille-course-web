@@ -21,7 +21,7 @@ export const HERO_WORDS: readonly string[] = [
   'SUMMER #2027',
   'LEARN BRAILLE',
   'INTRO TO BRAILLE',
-  'BOOK AN APPOINTMENT',
+  'REQUEST A SESSION',
   'INTERACTIVE',
   'WORLD BRAILLE DAY',
 ];

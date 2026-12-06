@@ -41,7 +41,7 @@ const steps = [
 export default function HowItWorks() {
   return (
     <section className="services-how-it-works" aria-labelledby="how-it-works-heading">
-      <div className="services-how-it-works-inner reveal">
+      <div className="services-how-it-works-inner">
         <div className="section-label">Getting Started</div>
         <h2 id="how-it-works-heading">How It Works</h2>
         <div className="how-it-works-steps">

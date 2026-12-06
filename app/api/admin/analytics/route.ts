@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAuthorized } from '@/lib/admin-auth';
 import { prisma } from '@/lib/prisma';
+import { allCharges, monthlyRevenue as revenueByMonth } from '@/lib/revenue';
 
 export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) {
@@ -8,36 +9,13 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Revenue by month (last 6 months) from Enrollment records
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-    sixMonthsAgo.setDate(1);
-    sixMonthsAgo.setHours(0, 0, 0, 0);
-
-    const enrollments = await prisma.enrollment.findMany({
-      where: {
-        paymentStatus: 'COMPLETED',
-        createdAt: { gte: sixMonthsAgo },
-      },
-      select: { plan: true, createdAt: true },
-    });
-
-    // Build monthly revenue
-    const monthlyRevenue: { month: string; amount: number }[] = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date();
-      d.setMonth(d.getMonth() - i);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-      const monthEnrollments = enrollments.filter((e: { plan: string; createdAt: Date }) => {
-        const created = new Date(e.createdAt);
-        return `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}` === key;
-      });
-      const amount = monthEnrollments.reduce(
-        (sum: number, e: { plan: string }) => sum + (e.plan === 'FULL' ? 500 : 150),
-        0,
-      );
-      monthlyRevenue.push({ month: label, amount });
+    // Revenue by month (last 6 months) from Stripe: succeeded charges less refunds (lib/revenue.ts). It used to
+    // count every enrollment at list price.
+    let monthlyRevenue: { month: string; amount: number }[] = [];
+    try {
+      monthlyRevenue = revenueByMonth(await allCharges());
+    } catch (err) {
+      console.error('Analytics: Stripe charges failed:', (err as Error).message);
     }
 
     // Enrollment funnel

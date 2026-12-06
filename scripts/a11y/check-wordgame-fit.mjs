@@ -20,7 +20,7 @@ let failures = 0;
 for (const [width, height] of VIEWPORTS) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: true });
   const page = await context.newPage();
-  await page.goto(base + '/games', { waitUntil: 'networkidle' });
+  await page.goto(base + '/games/wordgame', { waitUntil: 'networkidle' });
   const close = page.locator('.onboarding-close');
   if (await close.count()) await close.first().click();
   const board = page.locator('.wordgame-board').first();

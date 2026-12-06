@@ -42,6 +42,8 @@ export interface ImapEmail {
   to: string | string[];
   subject: string;
   created_at: string;
+  /** iCloud's own read state (the \\Seen flag), the same on every device. */
+  seen?: boolean;
   attachments?: { filename: string; content_type: string; size?: number }[];
 }
 
@@ -56,28 +58,42 @@ export interface ImapEmailDetail extends ImapEmail {
   text: string;
 }
 
-export async function listReceivedEmails(limit = 50): Promise<ImapEmail[]> {
+export interface ReceivedPage {
+  emails: ImapEmail[];
+  /** Messages in the inbox in all. */
+  total: number;
+  /** True when older messages exist beyond this page (ask again with offset + emails.length). */
+  hasMore: boolean;
+}
+
+/**
+ * One page of the inbox, newest first: `offset` messages are skipped from the newest end, then up to `limit` are
+ * returned. Read-only (EXAMINE), so listing never marks mail as read.
+ */
+export async function listReceivedEmails(limit = 50, offset = 0): Promise<ReceivedPage> {
   if (!process.env.ICLOUD_EMAIL || !process.env.ICLOUD_APP_PASSWORD) {
     throw new Error('Missing ICLOUD_EMAIL or ICLOUD_APP_PASSWORD env vars');
   }
   const client = createClient();
   const emails: ImapEmail[] = [];
+  let total = 0;
+  let startSeq = 1;
 
   try {
     await client.connect();
-    const lock = await client.getMailboxLock('INBOX');
+    const lock = await client.getMailboxLock('INBOX', { readOnly: true });
 
     try {
       const mailbox = client.mailbox;
-      if (!mailbox || mailbox.exists === 0) return [];
-      const total = mailbox.exists;
+      total = mailbox ? mailbox.exists : 0;
+      const endSeq = total - offset;
+      if (endSeq < 1) return { emails: [], total, hasMore: false };
+      startSeq = Math.max(1, endSeq - limit + 1);
 
-      const startSeq = Math.max(1, total - limit + 1);
-      const range = `${startSeq}:*`;
-
-      for await (const msg of client.fetch(range, {
+      for await (const msg of client.fetch(`${startSeq}:${endSeq}`, {
         uid: true,
         envelope: true,
+        flags: true,
         bodyStructure: true,
       })) {
         const env = msg.envelope;
@@ -100,6 +116,7 @@ export async function listReceivedEmails(limit = 50): Promise<ImapEmail[]> {
           to: to.length === 1 ? to[0] : to,
           subject: env.subject || '',
           created_at: env.date?.toISOString() || new Date().toISOString(),
+          seen: !!msg.flags?.has('\\Seen'),
           ...(attachments.length > 0 ? { attachments } : {}),
         });
       }
@@ -110,7 +127,89 @@ export async function listReceivedEmails(limit = 50): Promise<ImapEmail[]> {
     await client.logout();
   }
 
-  return emails.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  emails.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  return { emails, total, hasMore: startSeq > 1 };
+}
+
+export type MoveAction = 'trash' | 'archive';
+
+export interface MoveResult {
+  moved: string[];
+  skipped: { id: string; reason: string }[];
+  /** The folder the messages went to, as the server names it. */
+  folder: string;
+}
+
+/** Made on first Archive when the account has no archive folder (iCloud Mail shows it under its own name). */
+export const ARCHIVE_FOLDER = 'Archive';
+
+/** The special-use flag that marks each destination folder (RFC 6154). */
+const SPECIAL_USE: Record<MoveAction, string> = { trash: '\\Trash', archive: '\\Archive' };
+
+/** Find the account's Trash or Archive folder by its special-use flag, then by its usual name. */
+export function pickFolder(
+  folders: { path: string; specialUse?: string; name?: string }[],
+  action: MoveAction,
+): string | null {
+  const flagged = folders.find((f) => f.specialUse === SPECIAL_USE[action]);
+  if (flagged) return flagged.path;
+  const names = action === 'trash' ? ['Deleted Messages', 'Trash'] : ['Archive', 'Archives'];
+  return folders.find((f) => names.includes(f.name ?? f.path))?.path ?? null;
+}
+
+/**
+ * Move inbox messages (by UID) to Trash or Archive. Only a move: the messages stay in that folder
+ * until someone empties it. With `onlyFrom`, each message's sender is checked first and any other sender is
+ * skipped. UIDs no longer in the inbox are skipped too.
+ */
+export async function moveReceivedEmails(ids: string[], action: MoveAction, onlyFrom?: string): Promise<MoveResult> {
+  if (!process.env.ICLOUD_EMAIL || !process.env.ICLOUD_APP_PASSWORD) {
+    throw new Error('Missing ICLOUD_EMAIL or ICLOUD_APP_PASSWORD env vars');
+  }
+  const client = createClient();
+  const moved: string[] = [];
+  const skipped: { id: string; reason: string }[] = [];
+
+  try {
+    await client.connect();
+    const folders = await client.list();
+    let folder = pickFolder(folders, action);
+    if (!folder && action === 'archive') {
+      // This iCloud account has no Archive folder (none flagged \Archive, none named so): make one, once.
+      await client.mailboxCreate(ARCHIVE_FOLDER);
+      folder = ARCHIVE_FOLDER;
+    }
+    if (!folder) {
+      const names = folders.map((f) => f.path).join(', ');
+      throw new Error(`No Trash folder in this mailbox (folders: ${names})`);
+    }
+
+    const lock = await client.getMailboxLock('INBOX');
+    try {
+      const want = onlyFrom?.trim().toLowerCase();
+      const found = new Map<string, string>();
+      for await (const msg of client.fetch(ids.join(','), { uid: true, envelope: true }, { uid: true })) {
+        found.set(String(msg.uid), ((msg.envelope?.from?.[0] as AddressObj | undefined)?.address || '').toLowerCase());
+      }
+      const ok: string[] = [];
+      for (const id of ids) {
+        const from = found.get(id);
+        if (from === undefined) skipped.push({ id, reason: 'not in the inbox' });
+        else if (want && from !== want) skipped.push({ id, reason: `from ${from}` });
+        else ok.push(id);
+      }
+      if (ok.length > 0) {
+        const res = await client.messageMove(ok.join(','), folder, { uid: true });
+        if (!res) throw new Error(`Move to ${folder} failed`);
+        moved.push(...ok);
+      }
+    } finally {
+      lock.release();
+    }
+    return { moved, skipped, folder };
+  } finally {
+    await client.logout();
+  }
 }
 
 interface BodyStructureNode {
@@ -138,7 +237,11 @@ function walkStructure(node: BodyStructureNode, out: { filename: string; content
   }
 }
 
-export async function getReceivedEmail(uid: string): Promise<ImapEmailDetail | null> {
+/**
+ * One message in full. Opening it marks it read in iCloud, on purpose and only that: the body is read without
+ * touching flags (EXAMINE), then the \\Seen flag alone is added, so the admin and Mail on her phone agree.
+ */
+export async function getReceivedEmail(uid: string, markSeen = true): Promise<ImapEmailDetail | null> {
   if (!process.env.ICLOUD_EMAIL || !process.env.ICLOUD_APP_PASSWORD) {
     throw new Error('Missing ICLOUD_EMAIL or ICLOUD_APP_PASSWORD env vars');
   }
@@ -146,12 +249,25 @@ export async function getReceivedEmail(uid: string): Promise<ImapEmailDetail | n
 
   try {
     await client.connect();
-    const lock = await client.getMailboxLock('INBOX');
-
+    let result: Awaited<ReturnType<typeof client.fetchOne>>;
+    const peek = await client.getMailboxLock('INBOX', { readOnly: true });
     try {
-      const result = await client.fetchOne(uid, { source: true }, { uid: true });
-      if (!result || !result.source) return null;
+      result = await client.fetchOne(uid, { source: true }, { uid: true });
+    } finally {
+      peek.release();
+    }
+    if (!result || !result.source) return null;
 
+    if (markSeen) {
+      const lock = await client.getMailboxLock('INBOX');
+      try {
+        await client.messageFlagsAdd(uid, ['\\Seen'], { uid: true });
+      } finally {
+        lock.release();
+      }
+    }
+
+    {
       const parsed = await parseEmail(result.source);
 
       const attachments = (parsed.attachments || []).map((a) => ({
@@ -172,10 +288,9 @@ export async function getReceivedEmail(uid: string): Promise<ImapEmailDetail | n
         created_at: parsed.date?.toISOString() || new Date().toISOString(),
         html: parsed.html || '',
         text: parsed.text || '',
+        seen: true,
         ...(attachments.length > 0 ? { attachments } : {}),
       };
-    } finally {
-      lock.release();
     }
   } finally {
     await client.logout();
