@@ -18,8 +18,8 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 - [x] Next five 2/5 DROPPED 2026-12-05: FAQPage structured data. Google shows FAQ rich results only for well-known government and health sites since August 2023, so it would not change search results. Not built.
 - [x] Next five 3/5 DONE 2026-12-05: lesson 1 read at 390 (findings in docs/reviews/2026-11-18-learner-dropoff.md). Keyboard keys line hidden on touch (shipped). The lesson 1 dot hint ("WRITE: a, dot 1") waits on the lead, Inbox 63387cb7; on yes, build from lib/braille/prose.ts and measure 4 weeks against 62%.
 - [x] Next five 4/5 LIVE 2026-12-05: a share card per game (`app/games/[slug]/opengraph-image.tsx`, `lib/og-card.tsx`). Also fixed: the home share card had been an empty PNG (its Google Fonts URL returned an HTML 404); the font now ships in app/fonts.
-- [ ] Next five 5/5: Request a session shows length and price once Jackson answers de443c75 (set `PRIVATE_SESSION` in lib/sessions.ts and its test).
-- [ ] BLOCKED, not workable until the lead answers Inbox 4766f630 (the answer arrives in this session): Mark as spam, branch `lead-spam`; after the SPAM SQL runs on Neon, merge, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
+- [ ] BLOCKED, not workable until Jackson answers Inbox de443c75 (the answer arrives in this session): Next five 5/5, Request a session shows length and price (set `PRIVATE_SESSION` in lib/sessions.ts and its test).
+- [ ] BLOCKED, not workable until Jackson answers Inbox 4766f630 (the answer arrives in this session): Mark as spam, branch `lead-spam`; after the SPAM SQL runs on Neon, merge, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
 - [x] New lesson Accented Letters (ICEB 4.2, modifiers), lesson 25 of 27, with Contraction Sprint set "Accents": 12 rule 4.2 examples (rulebook fixture + liblouis), LIVE 2026-11-30 02:44Z (`ed7dc25`). Detail: docs/sessions/2026-11-22.md.
 - [x] New lesson Money, Percent and Other Symbols (ICEB section 3: & @ $ ¢ € £ # % and the math signs), lesson 24 of 26, with Contraction Sprint set "Symbols": 12 section 3 examples (rulebook fixture + liblouis), LIVE 2026-11-29 23:46Z (`593e949`). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Italic, Bold and Underline (ICEB 9.2 to 9.4, typeform indicators), lesson 23 of 25, with Contraction Sprint set "Italic, bold, underline": 12 section 9 examples (rulebook fixture + liblouis with typeforms; the oracle now passes print emphasis). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
@@ -221,12 +221,12 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
    0b. **Site audit fixes, in the next deploy** (Jackson, 2026-11-17; keep the World Braille Day branch separate: own
    worktree and branch off `master`, ship with (1) below or on its own when green):
 
-- [ ] Smart App Banner: `itunes: { appId: '6833681749' }` in the root `metadata` of `app/layout.tsx` (renders
+- [x] (LIVE 2026-11-19, `35215f4`) Smart App Banner: `itunes: { appId: '6833681749' }` in the root `metadata` of `app/layout.tsx` (renders
       `<meta name="apple-itunes-app">`; none today). Test that it renders.
-- [ ] A visible Privacy link on the home page. Today the footer (`components/Footer.tsx`) links only "Policies"
+- [x] (LIVE 2026-11-19, `35215f4`) A visible Privacy link on the home page. Today the footer (`components/Footer.tsx`) links only "Policies"
       (`/policies`); check what `/policies` says about the studio tracker and analytics, link it as "Privacy"
       (an anchor if it has a privacy section), and make sure the home page shows it. Test it; no em dashes.
-- [ ] Checks through `heavy`: build, axe. Then merge to `master` (that deploys) and check live.
+- [x] (LIVE 2026-11-19, `35215f4`) Checks through `heavy`: build, axe. Then merge to `master` (that deploys) and check live.
       0a. **Jackson, 2026-11-17 (Sessions message), next work, in this order:**
 - [ ] **(1) The second world of the free practice:** letters k to t with the same Meet the Six mechanic, then u
       to z. Same liblouis checks (`npm run braille:oracle`, inventory registration) and axe pass, all through
