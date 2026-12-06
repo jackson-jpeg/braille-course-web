@@ -181,7 +181,7 @@ export function resolveStep(step: PathStep): ResolvedStep {
     return { when: step.when, href: `/learn/${lesson.slug}`, label: `Lesson: ${lesson.title}` };
   }
   if (step.kind === 'game')
-    return { when: step.when, href: `/games#${step.id}`, label: `Game: ${PATH_GAMES[step.id]}` };
+    return { when: step.when, href: `/games/${step.id}`, label: `Game: ${PATH_GAMES[step.id]}` };
   return { when: step.when, href: '#write-your-name', label: 'Write your names in braille (on this page)' };
 }
 

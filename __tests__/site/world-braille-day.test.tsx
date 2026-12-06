@@ -24,6 +24,7 @@ import {
   resolveStep,
 } from '@/lib/world-braille-day';
 import { checkAllCells, dotsKey, readCells } from '../helpers/cells';
+import { GAMES } from '@/lib/games/catalog';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
@@ -213,20 +214,22 @@ describe('name box: the component', () => {
 });
 
 describe('classroom paths', () => {
-  const gamesPage = fs.readFileSync(path.join(ROOT, 'app', 'games', 'page.tsx'), 'utf8');
-
-  test('every step links to a real lesson, a real game anchor, or the name box', () => {
+  // Each game has its own page since 2026-12-04 (UX pass item 4): steps link to /games/<id> from the catalog.
+  test('every step links to a real lesson, a real game page, or the name box', () => {
     for (const p of CLASSROOM_PATHS)
       for (const s of p.steps) {
         const step = resolveStep(s);
         if (s.kind === 'lesson') expect(ALL_LESSONS.some((l) => `/learn/${l.slug}` === step.href)).toBe(true);
-        if (s.kind === 'game') expect(gamesPage).toContain(`id="${s.id}"`);
+        if (s.kind === 'game') {
+          expect(GAMES.some((g) => g.id === s.id)).toBe(true);
+          expect(step.href).toBe(`/games/${s.id}`);
+        }
         if (s.kind === 'name') expect(step.href).toBe('#write-your-name');
       }
   });
 
   test('the games named are the games on /games', () => {
-    for (const name of Object.values(PATH_GAMES)) expect(gamesPage).toContain(`gameName="${name}"`);
+    for (const [id, name] of Object.entries(PATH_GAMES)) expect(GAMES.find((g) => g.id === id)?.name).toBe(name);
     expect(Object.keys(PATH_GAMES).length).toBeGreaterThan(0);
   });
 
