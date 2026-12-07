@@ -46,8 +46,8 @@ export default function WorldBrailleDayPage() {
         <div className="wbd-inner">
           <h2 id="wbd-day-heading">What the day is</h2>
           <p className="wbd-text">
-            January 4 is Louis Braille&apos;s birthday. He was born in France in 1809 and lost his sight at age three. At
-            fifteen, as a student at a school for blind children in Paris, he worked out the six-dot code that blind
+            January 4 is Louis Braille&apos;s birthday. He was born in France in 1809 and lost his sight at age three.
+            At fifteen, as a student at a school for blind children in Paris, he worked out the six-dot code that blind
             people around the world still use to read and write. Since 2019 the United Nations has marked his birthday
             as World Braille Day, and many schools and libraries in the United States keep all of January as Braille
             Literacy Month. It is a good time to remember that braille is how blind people read and write for

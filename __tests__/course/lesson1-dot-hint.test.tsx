@@ -15,7 +15,9 @@ describe('lesson 1 dot hint', () => {
 
   test('every lesson 1 target shows its dots, from lib/braille/prose', () => {
     for (const target of ALL_LESSONS[0].chars) {
-      const { container, unmount } = render(<BraillerInput target={target} solved={false} onSolved={() => {}} showDots />);
+      const { container, unmount } = render(
+        <BraillerInput target={target} solved={false} onSolved={() => {}} showDots />,
+      );
       const hint = container.querySelector('.brailler-prompt-dots');
       expect(hint?.textContent).toBe(`, ${describeCell(target.cells[0])}`);
       unmount();
