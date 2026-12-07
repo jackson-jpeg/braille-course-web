@@ -1,15 +1,19 @@
 /**
  * Private 1-on-1 sessions with Delaney (the /appointments page). UX pass item 10 (2026-12-05) asked the page to
- * state the session length and price. Neither is published anywhere yet, so they are placeholders until Delaney
- * says (asked through the lead's Inbox). Never invent them. While either is a placeholder the page leaves the
- * line out instead of showing brackets to visitors.
+ * state the session length and price. Set 2026-12-07 from Jackson's answer to Inbox de443c75 (60 minutes, $75,
+ * and say financial assistance can be discussed). Never invent them. If either goes back to a placeholder the page
+ * leaves the line out instead of showing brackets to visitors.
  */
 export const PRIVATE_SESSION = {
   /** e.g. '60 minutes' */
-  length: '[LENGTH]',
+  length: '60 minutes',
   /** e.g. '$75' */
-  price: '[PRICE]',
+  price: '$75',
 };
+
+/** Shown under the terms line (Jackson, de443c75: financial assistance can be discussed). */
+export const FINANCIAL_ASSISTANCE_LINE =
+  "Cost shouldn't keep anyone from learning braille. If $75 is a stretch, ask about financial assistance.";
 
 const isPlaceholder = (v: string) => /^\[.*\]$/.test(v.trim());
 

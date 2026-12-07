@@ -318,6 +318,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 <BraillerInput
                   target={lesson.chars[current]}
                   solved={solved[current]}
+                  showDots={lesson.drillShowsDots}
                   onSolved={(ft) => handleSolved(current, ft)}
                 />
                 {solved[current] && current < lesson.chars.length - 1 && (

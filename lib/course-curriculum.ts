@@ -72,6 +72,11 @@ export interface Lesson {
   intro: string[];
   /** Characters this lesson teaches; drives the cells and the writing drill. */
   chars: CharItem[];
+  /**
+   * Say the dots beside the writer's target (describeCell). Only lesson 1, which teaches where the dots
+   * are, not recall (Jackson approved, Inbox 63387cb7, 2026-12-07; measured against 62% lesson 1 completion).
+   */
+  drillShowsDots?: boolean;
   /** Worked examples in uncontracted UEB (print → braille, cell by cell). */
   examples?: LessonExample[];
   /** Contracted words to read, each shown in braille with its print hidden until asked for. */
@@ -746,6 +751,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'The Braille Cell',
         moduleId: 'orientation',
         summary: 'How the six-dot cell is arranged and numbered.',
+        drillShowsDots: true,
         intro: [
           'Every braille character lives inside one “cell”: six dot positions arranged in two columns of three.',
           P(

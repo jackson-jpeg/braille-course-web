@@ -18958,6 +18958,11 @@ summary.faq-question::after {
   line-height: 1.5;
 }
 
+/* Lesson 1 only: the dots beside the target, from describeCell (Inbox 63387cb7, 2026-12-07) */
+.brailler-prompt-dots {
+  font-weight: 600;
+  color: var(--navy);
+}
 .brailler-prompt-progress {
   margin-left: auto;
   font-size: 0.78rem;
@@ -20352,6 +20357,10 @@ ul.daily-challenge-list {
   margin-top: 10px;
   font-weight: 600;
   color: var(--navy);
+}
+.appointments-hero-assist {
+  margin-top: 4px;
+  color: var(--text-secondary);
 }
 .appointment-form-optional {
   font-weight: 400;

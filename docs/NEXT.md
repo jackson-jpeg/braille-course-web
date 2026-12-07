@@ -11,15 +11,13 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- Every open item waits on Jackson (2026-12-06); see Needs Jackson. Nothing workable here until one answers.
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
 - [x] UX pass items 1 to 11 (lead 05:37Z 2026-11-30): ALL LIVE 2026-12-05. 4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 11 one FAQ icon. Shots in For Jackson ("2026-12-05 Teach Braille UX pass").
 - [x] Follow-up to item 6 (lead 16:45Z 2026-12-05: yes): /support and /policies h3 subheads in the display face, LIVE 2026-12-05.
-- [ ] Next five 1/5 (proposed 2026-12-05): /world-braille-day go-live. Built on branch `world-braille-day` (Jackson approved the build 2026-11-17); waits on Delaney's copy, due 2026-12-05 through the lead. When it arrives: copy in, `scripts/wbd-golive.sh check`, `merge`, `live`. Jan 4 is the day; teachers plan in late December.
 - [x] Next five 2/5 DROPPED 2026-12-05: FAQPage structured data. Google shows FAQ rich results only for well-known government and health sites since August 2023, so it would not change search results. Not built.
 - [x] Next five 3/5 DONE 2026-12-05: lesson 1 read at 390 (findings in docs/reviews/2026-11-18-learner-dropoff.md). Keyboard keys line hidden on touch (shipped). The lesson 1 dot hint ("WRITE: a, dot 1") waits on the lead, Inbox 63387cb7; on yes, build from lib/braille/prose.ts and measure 4 weeks against 62%.
 - [x] Next five 4/5 LIVE 2026-12-05: a share card per game (`app/games/[slug]/opengraph-image.tsx`, `lib/og-card.tsx`). Also fixed: the home share card had been an empty PNG (its Google Fonts URL returned an HTML 404); the font now ships in app/fonts.
-- [ ] Next five 5/5: Request a session shows length and price once Jackson answers de443c75 (set `PRIVATE_SESSION` in lib/sessions.ts and its test).
-- [ ] BLOCKED, not workable until the lead answers Inbox 4766f630 (the answer arrives in this session): Mark as spam, branch `lead-spam`; after the SPAM SQL runs on Neon, merge, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
 - [x] New lesson Accented Letters (ICEB 4.2, modifiers), lesson 25 of 27, with Contraction Sprint set "Accents": 12 rule 4.2 examples (rulebook fixture + liblouis), LIVE 2026-11-30 02:44Z (`ed7dc25`). Detail: docs/sessions/2026-11-22.md.
 - [x] New lesson Money, Percent and Other Symbols (ICEB section 3: & @ $ ¢ € £ # % and the math signs), lesson 24 of 26, with Contraction Sprint set "Symbols": 12 section 3 examples (rulebook fixture + liblouis), LIVE 2026-11-29 23:46Z (`593e949`). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
 - [x] New lesson Italic, Bold and Underline (ICEB 9.2 to 9.4, typeform indicators), lesson 23 of 25, with Contraction Sprint set "Italic, bold, underline": 12 section 9 examples (rulebook fixture + liblouis with typeforms; the oracle now passes print emphasis). Detail: docs/sessions/2026-11-22.md. Next: propose the next five toward users and revenue.
@@ -73,6 +71,9 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Needs Jackson
 
+- [ ] Mark as spam (Inbox 4766f630, jackson lane): after the SPAM SQL runs on Neon, merge branch `lead-spam`, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
+- [ ] World Braille Day copy from Delaney (Inbox bb43e176, moved to Jackson's lane 2026-12-05): her paragraph, keep or drop the paid-lessons line, alphabet sheet or not. Do not email or chase her. Branch `world-braille-day` is current with master (2026-12-06) and `scripts/wbd-golive.sh check` is green. When the copy arrives: worktree on the branch, copy in, commit, `check`, `merge`, `live`. Live by Dec 15.
+- [ ] Lesson 1 dot hint, "WRITE: a, dot 1" (Inbox 63387cb7, moved to Jackson's lane): build on yes.
 - [ ] Delaney's private session length and price (Inbox de443c75, jackson lane; suggested 60 minutes, $75). When answered, set both in lib/sessions.ts and its test; /appointments then shows "Sessions are <length>, <price> each."
 - **DONE 2026-11-20 ~02:05Z: d1 to d4, both previews on 1.1.1 (COMPLETE), nothing submitted.** Was: **WAITS until 19:00Z UTC 2026-11-19 (peak hours, not a Jackson decision; lead item `teachbraille-preview-peak`)**: (UNBLOCKED 2026-11-19 14:21Z: Jackson restarted the Mac 14:17Z, swap 0 MB, `mac-sim` free. OFF-PEAK ONLY: start after 19:00Z. Check swap first (`ssh macbook "sysctl vm.swapusage"`, under 6144), then `cd /root/teachbraille-ios && git checkout preview-turn-split && TB_SKIP_STUDIO=1 hub-lock mac-sim --label "teachbraille preview turn iphone" -- bash scripts/preview-turn.sh iphone`, then d2 to d4 as in Needs Jackson. Do not push teachbraille-ios) Listing (d1) to (d4): preview turn, after 19:00Z
   - 2026-11-19 14:22Z: foreman sent it during peak (weekday 13:00 to 19:00 UTC); held, not started. Not a stop:
@@ -219,12 +220,12 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
    0b. **Site audit fixes, in the next deploy** (Jackson, 2026-11-17; keep the World Braille Day branch separate: own
    worktree and branch off `master`, ship with (1) below or on its own when green):
 
-- [ ] Smart App Banner: `itunes: { appId: '6833681749' }` in the root `metadata` of `app/layout.tsx` (renders
+- [x] (LIVE 2026-11-19, `35215f4`) Smart App Banner: `itunes: { appId: '6833681749' }` in the root `metadata` of `app/layout.tsx` (renders
       `<meta name="apple-itunes-app">`; none today). Test that it renders.
-- [ ] A visible Privacy link on the home page. Today the footer (`components/Footer.tsx`) links only "Policies"
+- [x] (LIVE 2026-11-19, `35215f4`) A visible Privacy link on the home page. Today the footer (`components/Footer.tsx`) links only "Policies"
       (`/policies`); check what `/policies` says about the studio tracker and analytics, link it as "Privacy"
       (an anchor if it has a privacy section), and make sure the home page shows it. Test it; no em dashes.
-- [ ] Checks through `heavy`: build, axe. Then merge to `master` (that deploys) and check live.
+- [x] (LIVE 2026-11-19, `35215f4`) Checks through `heavy`: build, axe. Then merge to `master` (that deploys) and check live.
       0a. **Jackson, 2026-11-17 (Sessions message), next work, in this order:**
 - [ ] **(1) The second world of the free practice:** letters k to t with the same Meet the Six mechanic, then u
       to z. Same liblouis checks (`npm run braille:oracle`, inventory registration) and axe pass, all through

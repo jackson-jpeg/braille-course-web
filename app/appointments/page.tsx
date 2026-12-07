@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import BrailleHero from '@/components/BrailleHero';
 import AppointmentRequestForm from '@/components/AppointmentRequestForm';
-import { sessionTermsLine } from '@/lib/sessions';
+import { FINANCIAL_ASSISTANCE_LINE, sessionTermsLine } from '@/lib/sessions';
 
 export const metadata: Metadata = {
   title: 'Request a Braille Session: 1-on-1 TVI Instruction',
@@ -35,6 +35,7 @@ export default function AppointmentsPage() {
             Delaney gets back to you within 24 hours to plan your first session.
           </p>
           {terms && <p className="appointments-hero-terms">{terms}</p>}
+          {terms && <p className="appointments-hero-assist">{FINANCIAL_ASSISTANCE_LINE}</p>}
         </div>
       </section>
 

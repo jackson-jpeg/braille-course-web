@@ -160,8 +160,12 @@ export default function AdminStudentsTab({
   }, [enrollments, search, filterSection, filterStatus, filterPlan, sortKey, sortDir, scheduleMap]);
 
   // ── Prospective filters ──
+  // Spam is out of every list and count unless the Spam filter is chosen.
+  const realLeads = useMemo(() => leadsList.filter((l) => l.status !== 'SPAM'), [leadsList]);
+  const spamCount = leadsList.length - realLeads.length;
   const filteredLeads = useMemo(() => {
     return leadsList.filter((l) => {
+      if (leadFilterStatus === 'all' && l.status === 'SPAM') return false;
       if (leadSearch) {
         const q = leadSearch.toLowerCase();
         if (!l.email.toLowerCase().includes(q) && !(l.name || '').toLowerCase().includes(q)) return false;
@@ -252,6 +256,30 @@ export default function AdminStudentsTab({
     setDeleteLoading(false);
   }
 
+  /** Mark a lead as spam (out of every list and count) or back to New. */
+  async function handleSpam(lead: Lead, spam: boolean) {
+    try {
+      const res = await fetch(`/api/admin/leads/${lead.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: spam ? 'SPAM' : 'NEW' }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to update lead');
+      }
+      await fetchLeads();
+      showToast(
+        spam
+          ? `Marked ${lead.email} as spam. It no longer counts anywhere; see it under Spam.`
+          : `${lead.email} is back as a New lead.`,
+        'success',
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update lead', 'error');
+    }
+  }
+
   async function handleSendToLead(lead: Lead) {
     // Mark as CONTACTED
     try {
@@ -286,7 +314,7 @@ export default function AdminStudentsTab({
           className={`admin-email-subtab ${subTab === 'prospective' ? 'admin-email-subtab-active' : ''}`}
           onClick={() => setSubTab('prospective')}
         >
-          Prospective ({leadsList.length})
+          Prospective ({realLeads.length})
         </button>
         <button
           className={`admin-email-subtab ${subTab === 'attendance' ? 'admin-email-subtab-active' : ''}`}
@@ -472,6 +500,7 @@ export default function AdminStudentsTab({
               <option value="all">All Statuses</option>
               <option value="NEW">New</option>
               <option value="CONTACTED">Contacted</option>
+              <option value="SPAM">Spam ({spamCount})</option>
             </select>
             <select
               value={leadFilterSubject}
@@ -506,7 +535,7 @@ export default function AdminStudentsTab({
           {/* Result count */}
           {leadSearch && (
             <p className="admin-result-count">
-              Showing {filteredLeads.length} of {leadsList.length} leads
+              Showing {filteredLeads.length} of {realLeads.length} leads
             </p>
           )}
 
@@ -644,6 +673,7 @@ export default function AdminStudentsTab({
                           >
                             <option value="NEW">NEW</option>
                             <option value="CONTACTED">CONTACTED</option>
+                            <option value="SPAM">SPAM</option>
                           </select>
                         </td>
                         <td>
@@ -742,6 +772,12 @@ export default function AdminStudentsTab({
                             </button>
                             <button className="admin-refresh-btn admin-action-btn-sm" onClick={() => startEdit(l)}>
                               Edit
+                            </button>
+                            <button
+                              className="admin-refresh-btn admin-action-btn-sm"
+                              onClick={() => handleSpam(l, l.status !== 'SPAM')}
+                            >
+                              {l.status === 'SPAM' ? 'Not spam' : 'Spam'}
                             </button>
                             <button
                               className="admin-refund-confirm admin-action-btn-sm"

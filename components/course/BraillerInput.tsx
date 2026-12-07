@@ -33,9 +33,11 @@ interface BraillerInputProps {
   /** Called once when the learner writes every cell of the target. `firstTry` is true if no check was wrong. */
   onSolved: (firstTry: boolean) => void;
   solved: boolean;
+  /** Say the current cell's dots beside the target, from lib/braille/prose. Lesson 1 only. */
+  showDots?: boolean;
 }
 
-export default function BraillerInput({ target, onSolved, solved }: BraillerInputProps) {
+export default function BraillerInput({ target, onSolved, solved, showDots = false }: BraillerInputProps) {
   const [dots, setDots] = useState<Cell>([]);
   const [cellIndex, setCellIndex] = useState(0);
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
@@ -121,6 +123,9 @@ export default function BraillerInput({ target, onSolved, solved }: BraillerInpu
       <div className="brailler-prompt">
         <span className="brailler-prompt-label">Write:</span>
         <span className="brailler-prompt-char">{target.print}</span>
+        {showDots && (
+          <span className="brailler-prompt-dots">, {describeCell(target.cells[Math.min(cellIndex, total - 1)])}</span>
+        )}
         {multi && (
           <span className="brailler-prompt-progress">
             {solved ? `${total} cells` : `cell ${cellIndex + 1} of ${total}`}
