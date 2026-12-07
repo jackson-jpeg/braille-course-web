@@ -7,7 +7,8 @@ import { APP_STORE_URL, CLASSROOM_PATHS, resolveStep } from '@/lib/world-braille
 
 /*
  * Not yet in app/sitemap.ts or linked from the home page: both wait for go-live (Jackson's OK).
- * The "What the day is" paragraph is a draft that Delaney may rewrite.
+ * "What the day is": facts from UN A/RES/73/161 (first observed 2019) and Britannica (born 1809, blind at three, code
+ * at fifteen). Jackson 2026-12-07 (Inbox bb43e176): go ahead without Delaney's reply.
  */
 
 export const metadata: Metadata = {
@@ -45,11 +46,12 @@ export default function WorldBrailleDayPage() {
         <div className="wbd-inner">
           <h2 id="wbd-day-heading">What the day is</h2>
           <p className="wbd-text">
-            January 4 is the birthday of Louis Braille, born in France in 1809, who lost his sight as a small child. As
-            a teenager at a school for blind students in Paris, he worked out the six-dot code that blind people all
-            over the world still use to read and write, and since 2019 the United Nations has marked his birthday as
-            World Braille Day. In the United States all of January is Braille Literacy Month, a time to remember that
-            braille is how blind people read and write for themselves.
+            January 4 is Louis Braille&apos;s birthday. He was born in France in 1809 and lost his sight at age three. At
+            fifteen, as a student at a school for blind children in Paris, he worked out the six-dot code that blind
+            people around the world still use to read and write. Since 2019 the United Nations has marked his birthday
+            as World Braille Day, and many schools and libraries in the United States keep all of January as Braille
+            Literacy Month. It is a good time to remember that braille is how blind people read and write for
+            themselves.
           </p>
         </div>
       </section>
