@@ -19994,6 +19994,10 @@ ul.daily-challenge-list {
   font-weight: 600;
   color: var(--navy);
 }
+.appointments-hero-assist {
+  margin-top: 4px;
+  color: var(--text-secondary);
+}
 .appointment-form-optional {
   font-weight: 400;
   color: var(--text-secondary);

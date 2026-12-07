@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'fs';
 import { NextRequest } from 'next/server';
-import { PRIVATE_SESSION, sessionTermsLine } from '@/lib/sessions';
+import { FINANCIAL_ASSISTANCE_LINE, PRIVATE_SESSION, sessionTermsLine } from '@/lib/sessions';
 import { appointmentRequestAdminEmail } from '@/lib/email-templates';
 
 jest.mock('@/lib/prisma', () => ({ prisma: { lead: { upsert: jest.fn(async (a) => ({ id: 'L1', ...a.create })) } } }));
@@ -23,9 +23,13 @@ describe('session terms', () => {
     expect(sessionTermsLine({ length: '60 minutes', price: '[PRICE]' })).toBeNull();
     expect(sessionTermsLine({ length: '60 minutes', price: '$75' })).toBe('Sessions are 60 minutes, $75 each.');
   });
-  test('nothing is invented: until Delaney gives them, both stay placeholders', () => {
-    // Change this test together with lib/sessions.ts when Delaney's length and price arrive.
-    expect(PRIVATE_SESSION).toEqual({ length: '[LENGTH]', price: '[PRICE]' });
+  test('the terms Jackson approved (Inbox de443c75, 2026-12-07): 60 minutes, $75, financial assistance', () => {
+    expect(PRIVATE_SESSION).toEqual({ length: '60 minutes', price: '$75' });
+    expect(sessionTermsLine()).toBe('Sessions are 60 minutes, $75 each.');
+    expect(FINANCIAL_ASSISTANCE_LINE).toMatch(/financial assistance/);
+    expect(FINANCIAL_ASSISTANCE_LINE).toContain(PRIVATE_SESSION.price);
+    expect(FINANCIAL_ASSISTANCE_LINE).not.toMatch(/\u2014/);
+    expect(readFileSync('app/appointments/page.tsx', 'utf8')).toMatch(/appointments-hero-assist">\{FINANCIAL_ASSISTANCE_LINE\}/);
   });
 });
 
