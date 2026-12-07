@@ -3,7 +3,7 @@
 export type SectionStatus = 'OPEN' | 'FULL';
 export type PaymentPlan = 'FULL' | 'DEPOSIT';
 export type PaymentStatus = 'PENDING' | 'COMPLETED' | 'WAITLISTED';
-export type LeadStatus = 'NEW' | 'CONTACTED';
+export type LeadStatus = 'NEW' | 'CONTACTED' | 'SPAM';
 export type SchoolInquiryStatus =
   | 'NEW_INQUIRY'
   | 'CONTACTED'

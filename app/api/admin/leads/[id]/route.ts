@@ -23,8 +23,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       preferredCallbackTime?: string;
     };
 
-    if (status && status !== 'NEW' && status !== 'CONTACTED') {
-      return NextResponse.json({ error: 'Status must be NEW or CONTACTED' }, { status: 400 });
+    if (status && status !== 'NEW' && status !== 'CONTACTED' && status !== 'SPAM') {
+      return NextResponse.json({ error: 'Status must be NEW, CONTACTED or SPAM' }, { status: 400 });
     }
 
     const data: Record<string, string | null> = {};

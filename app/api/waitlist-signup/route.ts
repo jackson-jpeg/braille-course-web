@@ -31,7 +31,12 @@ export async function POST(req: NextRequest) {
     const subject = isUpdates ? 'Summer Course Updates' : 'Waitlist Request';
 
     const normalized = email.toLowerCase().trim();
-    const existed = await prisma.lead.findUnique({ where: { email: normalized }, select: { deletedAt: true } });
+    const existed = await prisma.lead.findUnique({
+      where: { email: normalized },
+      select: { deletedAt: true, status: true },
+    });
+    // Someone Delaney marked as spam: thank them as usual, but change nothing and email no one.
+    if (existed?.status === 'SPAM') return NextResponse.json({ success: true });
     // New to Delaney if there was no lead, or only a soft-deleted one (which comes back).
     const isNew = !existed || existed.deletedAt !== null;
 
