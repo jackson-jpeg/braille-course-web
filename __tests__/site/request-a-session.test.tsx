@@ -9,7 +9,7 @@ import { NextRequest } from 'next/server';
 import { FINANCIAL_ASSISTANCE_LINE, PRIVATE_SESSION, sessionTermsLine } from '@/lib/sessions';
 import { appointmentRequestAdminEmail } from '@/lib/email-templates';
 
-jest.mock('@/lib/prisma', () => ({ prisma: { lead: { upsert: jest.fn(async (a) => ({ id: 'L1', ...a.create })) } } }));
+jest.mock('@/lib/prisma', () => ({ prisma: { lead: { findUnique: jest.fn(async () => null), upsert: jest.fn(async (a) => ({ id: 'L1', ...a.create })) } } }));
 jest.mock('@/lib/resend', () => ({
   resend: { emails: { send: jest.fn(async () => ({ data: { id: 'e' } })) } },
   ADMIN_EMAIL: 'admin@example.com',

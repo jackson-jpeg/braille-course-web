@@ -1,5 +1,5 @@
 /**
- * Lesson 1 says the dots beside the writer's target ("Write: a, dot 1"); later lessons do not, because they
+ * Lesson 1 says the dots beside the writer's target (describeCell); later lessons do not, because they
  * test recall (Jackson approved, Inbox 63387cb7, 2026-12-07).
  */
 import { render, screen } from '@testing-library/react';

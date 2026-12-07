@@ -33,7 +33,7 @@ interface BraillerInputProps {
   /** Called once when the learner writes every cell of the target. `firstTry` is true if no check was wrong. */
   onSolved: (firstTry: boolean) => void;
   solved: boolean;
-  /** Say the current cell's dots beside the target ("Write: a, dot 1"). Lesson 1 only. */
+  /** Say the current cell's dots beside the target, from lib/braille/prose. Lesson 1 only. */
   showDots?: boolean;
 }
 

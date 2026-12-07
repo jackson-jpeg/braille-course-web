@@ -73,7 +73,7 @@ export interface Lesson {
   /** Characters this lesson teaches; drives the cells and the writing drill. */
   chars: CharItem[];
   /**
-   * Say the dots beside the writer's target ("Write: a, dot 1"). Only lesson 1, which teaches where the dots
+   * Say the dots beside the writer's target (describeCell). Only lesson 1, which teaches where the dots
    * are, not recall (Jackson approved, Inbox 63387cb7, 2026-12-07; measured against 62% lesson 1 completion).
    */
   drillShowsDots?: boolean;
