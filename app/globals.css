@@ -18947,6 +18947,11 @@ summary.faq-question::after {
   line-height: 1.5;
 }
 
+/* Lesson 1 only: the dots beside the target, "Write: a, dot 1" (Inbox 63387cb7, 2026-12-07) */
+.brailler-prompt-dots {
+  font-weight: 600;
+  color: var(--navy);
+}
 .brailler-prompt-progress {
   margin-left: auto;
   font-size: 0.78rem;
