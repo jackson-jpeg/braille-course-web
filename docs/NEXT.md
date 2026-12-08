@@ -71,10 +71,10 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Needs Jackson
 
-- [ ] Mark as spam (Inbox 4766f630, jackson lane): after the SPAM SQL runs on Neon, merge branch `lead-spam`, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
-- [ ] World Braille Day copy from Delaney (Inbox bb43e176, moved to Jackson's lane 2026-12-05): her paragraph, keep or drop the paid-lessons line, alphabet sheet or not. Do not email or chase her. Branch `world-braille-day` is current with master (2026-12-06) and `scripts/wbd-golive.sh check` is green. When the copy arrives: worktree on the branch, copy in, commit, `check`, `merge`, `live`. Live by Dec 15.
-- [ ] Lesson 1 dot hint, "WRITE: a, dot 1" (Inbox 63387cb7, moved to Jackson's lane): build on yes.
-- [ ] Delaney's private session length and price (Inbox de443c75, jackson lane; suggested 60 minutes, $75). When answered, set both in lib/sessions.ts and its test; /appointments then shows "Sessions are <length>, <price> each."
+- [x] Mark as spam (Inbox 4766f630): LIVE 2026-12-07, 38f6fbb. SQL run on Neon by the lead 17:48Z; admin Leads list not read back (needs the admin login).
+- [ ] World Braille Day (Inbox bb43e176): Jackson 2026-12-07 "move forward w/o her reply"; the lead 19:00Z said hold for her OK. Paragraph sourced and committed, branch `world-braille-day` at 086d86a, `check` all green (2524 tests). The `merge` step was blocked by the permission check; it waits for the lead or Jackson to settle hold or ship. Then `merge`, `live`. Live by Dec 15.
+- [x] Lesson 1 dot hint (Inbox 63387cb7): LIVE 2026-12-07, 38f6fbb. Measure lesson 1 completed of opened for 4 weeks against 62% (from 2026-12-08).
+- [x] Private sessions (Inbox de443c75): LIVE 2026-12-07, 38f6fbb. 60 minutes, $75, plus the financial assistance line on /appointments.
 - **DONE 2026-11-20 ~02:05Z: d1 to d4, both previews on 1.1.1 (COMPLETE), nothing submitted.** Was: **WAITS until 19:00Z UTC 2026-11-19 (peak hours, not a Jackson decision; lead item `teachbraille-preview-peak`)**: (UNBLOCKED 2026-11-19 14:21Z: Jackson restarted the Mac 14:17Z, swap 0 MB, `mac-sim` free. OFF-PEAK ONLY: start after 19:00Z. Check swap first (`ssh macbook "sysctl vm.swapusage"`, under 6144), then `cd /root/teachbraille-ios && git checkout preview-turn-split && TB_SKIP_STUDIO=1 hub-lock mac-sim --label "teachbraille preview turn iphone" -- bash scripts/preview-turn.sh iphone`, then d2 to d4 as in Needs Jackson. Do not push teachbraille-ios) Listing (d1) to (d4): preview turn, after 19:00Z
   - 2026-11-19 14:22Z: foreman sent it during peak (weekday 13:00 to 19:00 UTC); held, not started. Not a stop:
     it starts after 19:00Z.
