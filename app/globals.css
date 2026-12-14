@@ -15576,7 +15576,7 @@ summary.faq-question::after {
   cursor: pointer;
   transition: all var(--transition-micro);
 }
-.difficulty-pill:hover:not(:disabled) {
+.difficulty-pill:hover {
   border-color: var(--gold);
   color: var(--navy);
 }
@@ -15588,14 +15588,6 @@ summary.faq-question::after {
 .difficulty-pill:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-}
-.difficulty-pill.locked {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.difficulty-lock {
-  margin-right: 4px;
-  font-size: 0.7rem;
 }
 
 /* ---------- Quick Start FAB ---------- */
