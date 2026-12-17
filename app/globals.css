@@ -20000,3 +20000,43 @@ ul.daily-challenge-list {
   color: var(--text-secondary);
   font-size: 0.85em;
 }
+
+/* Game pages: how to play, the levels and the lesson, under the game (search, 2026-12-17) */
+.game-about {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.game-about h2 {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+.game-about h3 {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  margin: 24px 0 8px;
+}
+.game-about p {
+  margin: 0 0 12px;
+}
+.game-about a {
+  color: var(--gold-text);
+  text-decoration: underline;
+}
+.game-about-levels {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+.game-about-levels dt {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.game-about-levels dd {
+  margin: 0;
+}
