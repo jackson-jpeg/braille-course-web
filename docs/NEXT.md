@@ -11,7 +11,9 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- Every open item waits on Jackson (2026-12-06); see Needs Jackson. Nothing workable here until one answers.
+- [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests
+- [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) website World 2 (letters k to t, Notes item (1))
+- Every open item waits on Jackson or the lead (2026-12-17; Inbox ca54af42 and the World 2 item); see Needs Jackson. Nothing workable here until one answers.
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
 - [x] UX pass items 1 to 11 (lead 05:37Z 2026-11-30): ALL LIVE 2026-12-05. 4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 11 one FAQ icon. Shots in For Jackson ("2026-12-05 Teach Braille UX pass").
 - [x] Follow-up to item 6 (lead 16:45Z 2026-12-05: yes): /support and /policies h3 subheads in the display face, LIVE 2026-12-05.
@@ -70,6 +72,9 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: proposal with the lead, `teachbraille-bingo-pill-target`) Bingo Beginner pill target-size
 
 ## Needs Jackson
+
+- [ ] Waits on the lead (not Jackson): Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests, geometry 0, axe 0); a how-to-play section and LearningResource JSON-LD on all 16 game pages. Blocks: the lead's rule "nothing learners see goes live without my OK". Tried: filed Inbox ca54af42 (lead lane, yes/no). On yes: fast-forward master, wait for Vercel, read back /games/bingo live, tick.
+- [ ] Waits on the lead: website World 2 (letters k to t, Notes item (1)). Meet the Six is only in the iOS app and on the unmerged web branch `redesign-oct-2026`, not on master; the plan to bring it to the website asks the lead first (docs/sessions/2026-11-22.md:319). Tried: nothing to build until the plan is answered.
 
 - [x] Mark as spam (Inbox 4766f630): LIVE 2026-12-07, 38f6fbb. SQL run on Neon by the lead 17:48Z; admin Leads list not read back (needs the admin login).
 - [ ] World Braille Day (Inbox bb43e176): Jackson 2026-12-07 "move forward w/o her reply"; the lead 19:00Z said hold for her OK. Paragraph sourced and committed, branch `world-braille-day` at 086d86a, `check` all green (2524 tests). The `merge` step was blocked by the permission check; it waits for the lead or Jackson to settle hold or ship. Then `merge`, `live`. Live by Dec 15.
