@@ -20040,3 +20040,210 @@ ul.daily-challenge-list {
 .game-about-levels dd {
   margin: 0;
 }
+
+/* Practice path: Meet the Six and the letter worlds (lead, 2026-12-17). Existing tokens only. */
+.practice-hero {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px 8px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.practice-hero h1 {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  color: var(--text-primary);
+  font-size: 2.2rem;
+  margin: 0 0 12px;
+}
+.practice-hero a {
+  color: var(--gold-text);
+  text-decoration: underline;
+}
+.practice-section {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 24px 56px;
+}
+.practice-path {
+  background: var(--section-bg);
+  border: 1px solid var(--gold-light);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.practice-path h2 {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  color: var(--text-primary);
+  font-size: 1.6rem;
+  margin: 0 0 8px;
+}
+.practice-path h2:focus {
+  outline: none;
+}
+.practice-lead,
+.practice-prompt,
+.practice-caption {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  margin: 0 0 16px;
+}
+.practice-pad {
+  max-width: 170px;
+  margin: 8px auto 20px;
+}
+.practice-pad .reflex-dot-btn {
+  width: 72px;
+  height: 72px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.practice-pad .reflex-dot-btn.active {
+  color: #fff;
+}
+.practice-pad .reflex-dot-btn:disabled {
+  cursor: default;
+}
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.practice-btn {
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--navy);
+  background: #fff;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.practice-btn-primary {
+  background: var(--navy);
+  color: #fff;
+}
+.practice-btn:focus-visible,
+.practice-stop:focus-visible,
+.practice-choice:focus-visible,
+.practice-back:focus-visible {
+  outline: 3px solid var(--gold-text);
+  outline-offset: 2px;
+}
+.practice-world + .practice-world {
+  margin-top: 32px;
+}
+.practice-world-sub {
+  margin: 0 0 12px;
+}
+.practice-stops {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.practice-stop {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'title state' 'detail state';
+  text-align: left;
+  gap: 2px 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--gold-light);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.practice-stop.next {
+  border: 2px solid var(--navy);
+}
+.practice-stop.done {
+  background: var(--gold-soft);
+}
+.practice-stop-title {
+  grid-area: title;
+  font-weight: 600;
+}
+.practice-stop-detail {
+  grid-area: detail;
+  color: var(--text-secondary);
+}
+.practice-stop-state {
+  grid-area: state;
+  align-self: center;
+  color: var(--sage-text);
+  font-weight: 600;
+}
+.practice-stop-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.practice-back {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--gold-light);
+  background: #fff;
+  color: var(--navy);
+  font-weight: 600;
+  cursor: pointer;
+}
+.practice-progress {
+  margin: 0 0 8px;
+}
+.practice-solved {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.practice-letter {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+.practice-note {
+  color: var(--text-primary);
+}
+.practice-card {
+  margin: 8px auto 20px;
+}
+.practice-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 10px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+.practice-choice {
+  min-height: 56px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--gold-light);
+  background: #fff;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.practice-choice.right {
+  border-color: var(--sage-dark);
+  background: var(--gold-soft);
+}
+.practice-choice.wrong {
+  border-color: var(--game-wrong);
+  background: var(--game-wrong-bg);
+}
+.practice-score {
+  text-align: center;
+  margin: 12px 0 0;
+}
