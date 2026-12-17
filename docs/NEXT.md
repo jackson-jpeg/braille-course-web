@@ -11,6 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [ ] Game pages for search (lead 2026-12-17): branch `games-seo` at e3e51da, pushed, all checks green (2461 tests, geometry 0, axe 0). A visible how-to-play section and LearningResource JSON-LD on all 16 game pages. Waits on the lead's OK; then fast-forward master, check live.
 - Every open item waits on Jackson (2026-12-06); see Needs Jackson. Nothing workable here until one answers.
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
 - [x] UX pass items 1 to 11 (lead 05:37Z 2026-11-30): ALL LIVE 2026-12-05. 4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 11 one FAQ icon. Shots in For Jackson ("2026-12-05 Teach Braille UX pass").
