@@ -74,7 +74,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Needs Jackson
 
 - [x] LIVE 2026-12-17 13:30Z (`d684394`, lead's OK): game pages for search, a how-to-play section and LearningResource JSON-LD on all 16 game pages. Read back at 390 px on /games/bingo; all 16 pages carry both. Follow-up: check Search Console impressions for /games/* in about four weeks (mid-January).
-- [ ] IN PROGRESS (lead's go, 2026-12-17): Meet the Six and World 2 (k to t) on branch `meet-the-six`, worktree /root/scratch/bcw-six. Nothing live without the lead's OK.
+- [ ] WAITING ON THE LEAD'S OK (Inbox 43ef9f8b, 2026-12-18): Meet the Six and Worlds 1 and 2 (a to t) at /practice, built and checked on branch `meet-the-six` (b163794), worktree /root/scratch/bcw-six. On OK: full build, merge, push, phone read-back. Open: link it from home or Games? World 3 (u to w) next?
 
 - [x] Mark as spam (Inbox 4766f630): LIVE 2026-12-07, 38f6fbb. SQL run on Neon by the lead 17:48Z; admin Leads list not read back (needs the admin login).
 - [ ] World Braille Day (Inbox bb43e176): Jackson 2026-12-07 "move forward w/o her reply"; the lead 19:00Z said hold for her OK. Paragraph sourced and committed, branch `world-braille-day` at 086d86a, `check` all green (2524 tests). The `merge` step was blocked by the permission check; it waits for the lead or Jackson to settle hold or ship. Then `merge`, `live`. Live by Dec 15.
