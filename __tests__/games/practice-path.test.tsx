@@ -76,3 +76,8 @@ test('the practice code draws braille only through the shared components', () =>
   expect(src).not.toMatch(/[\u2800-\u28ff]/);
   expect(src).not.toContain('\u2014');
 });
+
+test('the Games page links to the practice path, once', () => {
+  const src = readFileSync('app/games/page.tsx', 'utf8');
+  expect(src.match(/href="\/practice"/g)).toHaveLength(1);
+});

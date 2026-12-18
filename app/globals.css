@@ -4698,6 +4698,17 @@ summary.faq-question::after {
   font-weight: 300;
   animation: fadeDown 1s ease-out 0.5s both;
 }
+.games-hero-practice {
+  margin-top: 8px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  animation: fadeDown 1s ease-out 0.5s both;
+}
+.games-hero-practice a {
+  color: var(--gold-text);
+  text-decoration: underline;
+}
 .course-nudge {
   margin: 14px auto 0;
   max-width: 34rem;
