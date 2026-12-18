@@ -22,7 +22,7 @@ const sorted = (a: readonly number[]) => [...a].sort((x, y) => x - y);
 describe('the practice path (matches the app)', () => {
   it('has three letter worlds; the website shows the first two', () => {
     expect(worlds.map((w) => w.lessonSlug)).toEqual(['letters-a-j', 'letters-k-t', 'letters-u-z']);
-    expect(PRACTICE_WORLDS.map((w) => w.id)).toEqual([1, 2]);
+    expect(PRACTICE_WORLDS.map((w) => w.id)).toEqual([1, 2, 3]);
   });
 
   it('reads the Six down the left column, then the right', () => {
@@ -111,6 +111,26 @@ describe('the practice path (matches the app)', () => {
     expect(worldRange(world)).toBe('u to w');
     expect(world.letters).toEqual(['u', 'v', 'x', 'y', 'z', 'w']);
     expect(world.wakes).toEqual([6]);
+    expect(world.title).toBe('Six wakes up');
+    expect(world.stops.map((s) => s.id)).toEqual([1, 2, 3, 4, 5].map((n) => `w3-s${n}`));
+    expect(world.stops.map((s) => s.kind)).toEqual([
+      { type: 'lesson', wakes: [6] },
+      { type: 'lesson', wakes: [] },
+      { type: 'game', game: 'speedmatch' },
+      { type: 'lesson', wakes: [] },
+      { type: 'game', game: 'speedmatch' },
+    ]);
+    expect(world.stops.map((s) => s.teaches)).toEqual([['u', 'v'], ['x', 'y'], [], ['z', 'w'], []]);
+    expect(world.stops[0].title).toBe('Six joins');
+    expect(world.stops[1].title).toBe('New teams');
+    // u is k with Six.
+    expect([...LETTER_CELLS.u].sort()).toEqual([...LETTER_CELLS.k, 6].sort());
+    const before = [...worlds[0].letters, ...worlds[1].letters];
+    expect(world.stops[2].knows).toEqual([...before, 'u', 'v', 'x', 'y']);
+    expect(world.stops[2].detail).toBe('a to y');
+    expect(world.stops[4].knows).toEqual([...before, ...world.letters]);
+    expect([...world.stops[4].knows].sort()).toEqual('abcdefghijklmnopqrstuvwxyz'.split(''));
+    expect(world.stops.filter((s) => s.kind.type === 'game').every((s) => s.title === 'Speed Match')).toBe(true);
   });
 
   it('every stop id is unique and stable in form', () => {

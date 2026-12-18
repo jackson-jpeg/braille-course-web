@@ -188,8 +188,8 @@ function build(): World[] {
 /** Every letter world, as the app has them. */
 export const LETTER_WORLDS: readonly World[] = build();
 
-/** The worlds on the website so far: World 1 (a to j) and World 2 (k to t). */
-export const PRACTICE_WORLDS: readonly World[] = LETTER_WORLDS.slice(0, 2);
+/** The worlds on the website: all three letter worlds, a to z (World 3 reads "u to w", as in the app). */
+export const PRACTICE_WORLDS: readonly World[] = LETTER_WORLDS;
 
 export function findStop(id: string): { world: World; stop: Stop; index: number } | undefined {
   for (const world of PRACTICE_WORLDS) {

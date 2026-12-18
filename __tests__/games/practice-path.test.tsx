@@ -37,11 +37,12 @@ test('the first stop teaches a by waking One, and finishing it saves progress', 
   expect(screen.getByRole('button', { name: /Keep going: One joins|Keep going: Two joins/ })).toBeTruthy();
 });
 
-test('with progress saved, the path shows both worlds, every stop open', () => {
+test('with progress saved, the path shows all three worlds, every stop open', () => {
   localStorage.setItem('teachbraille_practice_path', JSON.stringify({ done: ['w1-s1'] }));
   render(<PracticePath />);
   expect(screen.getByRole('heading', { name: 'World 1: The top four' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'World 2: Three wakes up' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'World 3: Six wakes up' })).toBeTruthy();
   const stops = PRACTICE_WORLDS.flatMap((w) => w.stops);
   const buttons = screen.getAllByRole('button').filter((b) => b.className.includes('practice-stop'));
   expect(buttons).toHaveLength(stops.length);
