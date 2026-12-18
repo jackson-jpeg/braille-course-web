@@ -55,12 +55,16 @@ export function similarLetters(letter: string, n: number, letters: readonly stri
  * the prompt is drawn as the letter's cell and the choices are printed letters; in write mode the
  * prompt is the printed letter and the choices are drawn as cells.
  */
-export function questionSpecs(mode: SpeedMatchMode): QuestionSpec<string, string>[] {
-  return SPEEDMATCH_LETTERS.map((letter) => ({
+export function questionSpecs(
+  mode: SpeedMatchMode,
+  letters: readonly string[] = SPEEDMATCH_LETTERS,
+): QuestionSpec<string, string>[] {
+  // `letters` limits the game to what a practice-path stop has taught so far (lib/games/path.ts).
+  return letters.map((letter) => ({
     id: `speedmatch:${mode}:${letter}`,
     prompt: letter,
     answer: letter,
-    distractorPool: similarLetters(letter, DISTRACTOR_POOL_SIZE),
+    distractorPool: similarLetters(letter, DISTRACTOR_POOL_SIZE, letters),
   }));
 }
 
@@ -68,8 +72,9 @@ export function questionSpecs(mode: SpeedMatchMode): QuestionSpec<string, string
 export function makeRound(
   mode: SpeedMatchMode,
   random: () => number = Math.random,
+  letters: readonly string[] = SPEEDMATCH_LETTERS,
 ): { spec: QuestionSpec<string, string>; choices: string[] } {
-  const specs = questionSpecs(mode);
+  const specs = questionSpecs(mode, letters);
   const spec = specs[Math.floor(random() * specs.length)];
   const { choices } = buildChoices(spec, CHOICE_COUNT, random);
   return { spec, choices };
