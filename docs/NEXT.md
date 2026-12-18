@@ -74,7 +74,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Needs Jackson
 
 - [x] LIVE 2026-12-17 13:30Z (`d684394`, lead's OK): game pages for search, a how-to-play section and LearningResource JSON-LD on all 16 game pages. Read back at 390 px on /games/bingo; all 16 pages carry both. Follow-up: check Search Console impressions for /games/\* in about four weeks (mid-January).
-- [ ] WAITING ON ONE APPROVE (Inbox 965b1ede, updated 2026-12-18): Meet the Six and Worlds 1 to 3 (a to z) at /practice, plus one Games-page link. It covers exactly branch `world-3` at 1f563a5 (stacked on `meet-the-six`), full check green. On OK: merge 1f563a5, push, phone read-back; then remove worktrees /root/scratch/bcw-six and /root/scratch/bcw-w3 and both branches. Follow-up: Search Console for /practice about four weeks after it goes live.
+- [x] LIVE 2026-12-18 06:09Z (`195d284`, Jackson approved 965b1ede): Meet the Six letter practice a to z at /practice (3 worlds, 24 stops) and one link from the Games page. Read back at 390 px: first stop plays, all three worlds show, Games link present. Worktrees and branches removed. Follow-up: Search Console for /practice in mid-January; home-page link only if the lead asks.
 
 - [x] Mark as spam (Inbox 4766f630): LIVE 2026-12-07, 38f6fbb. SQL run on Neon by the lead 17:48Z; admin Leads list not read back (needs the admin login).
 - [ ] World Braille Day (Inbox bb43e176): Jackson 2026-12-07 "move forward w/o her reply"; the lead 19:00Z said hold for her OK. Paragraph sourced and committed, branch `world-braille-day` at 086d86a, `check` all green (2524 tests). The `merge` step was blocked by the permission check; it waits for the lead or Jackson to settle hold or ship. Then `merge`, `live`. Live by Dec 15.
