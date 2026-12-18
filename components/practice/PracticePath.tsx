@@ -311,7 +311,7 @@ function LessonStop(props: StopProps) {
       />
       {(solved || finished) && (
         <p className="practice-solved">
-          <span className="practice-letter">{step.letter}</span> {Six.team(cell)}. {describeCell(cell)}.
+          <span className="practice-letter">{step.letter}</span> {Six.team(cell)} ({describeCell(cell)}).
         </p>
       )}
       {!solved && !finished && note && <p className="practice-note">{note}</p>}

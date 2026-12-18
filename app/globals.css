@@ -20055,6 +20055,9 @@ ul.daily-challenge-list {
   font-size: 2.2rem;
   margin: 0 0 12px;
 }
+.practice-hero p {
+  margin: 0 0 12px;
+}
 .practice-hero a {
   color: var(--gold-text);
   text-decoration: underline;
@@ -20097,6 +20100,8 @@ ul.daily-challenge-list {
   height: 72px;
   font-size: 0.85rem;
   font-weight: 600;
+  /* The names are text, so a sleeping dot's name needs full contrast; the fill shows who is awake. */
+  color: var(--navy);
 }
 .practice-pad .reflex-dot-btn.active {
   color: #fff;
