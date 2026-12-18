@@ -13,7 +13,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) website World 2 (letters k to t, Notes item (1))
-- [ ] Website World 3 (letters u to w, matching the iOS path) on its own branch, after Meet the Six merges (lead, 2026-12-18). Nothing live without the lead's OK.
+- [x] (MOVED to Needs Jackson 2026-12-18: built, in the same Approve as Meet the Six) Website World 3 (u to w, as the app), branch `world-3` at 1f563a5.
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
 - [x] UX pass items 1 to 11 (lead 05:37Z 2026-11-30): ALL LIVE 2026-12-05. 4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 11 one FAQ icon. Shots in For Jackson ("2026-12-05 Teach Braille UX pass").
 - [x] Follow-up to item 6 (lead 16:45Z 2026-12-05: yes): /support and /policies h3 subheads in the display face, LIVE 2026-12-05.
@@ -74,7 +74,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Needs Jackson
 
 - [x] LIVE 2026-12-17 13:30Z (`d684394`, lead's OK): game pages for search, a how-to-play section and LearningResource JSON-LD on all 16 game pages. Read back at 390 px on /games/bingo; all 16 pages carry both. Follow-up: check Search Console impressions for /games/\* in about four weeks (mid-January).
-- [ ] WAITING ON THE LEAD'S OK (Inbox 965b1ede, replaces 43ef9f8b, 2026-12-18): Meet the Six and Worlds 1 and 2 (a to t) at /practice, branch `meet-the-six` at 4c2b1e8 (full check green), worktree /root/scratch/bcw-six. Lead's calls: keep /practice, one link from the Games page (done on the branch), nothing on home yet. On OK: merge, push, phone read-back.
+- [ ] WAITING ON ONE APPROVE (Inbox 965b1ede, updated 2026-12-18): Meet the Six and Worlds 1 to 3 (a to z) at /practice, plus one Games-page link. It covers exactly branch `world-3` at 1f563a5 (stacked on `meet-the-six`), full check green. On OK: merge 1f563a5, push, phone read-back; then remove worktrees /root/scratch/bcw-six and /root/scratch/bcw-w3 and both branches. Follow-up: Search Console for /practice about four weeks after it goes live.
 
 - [x] Mark as spam (Inbox 4766f630): LIVE 2026-12-07, 38f6fbb. SQL run on Neon by the lead 17:48Z; admin Leads list not read back (needs the admin login).
 - [ ] World Braille Day (Inbox bb43e176): Jackson 2026-12-07 "move forward w/o her reply"; the lead 19:00Z said hold for her OK. Paragraph sourced and committed, branch `world-braille-day` at 086d86a, `check` all green (2524 tests). The `merge` step was blocked by the permission check; it waits for the lead or Jackson to settle hold or ship. Then `merge`, `live`. Live by Dec 15.
