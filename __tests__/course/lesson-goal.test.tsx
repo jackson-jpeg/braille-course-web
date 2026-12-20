@@ -44,3 +44,18 @@ test('the writer the line links to carries the anchor id', () => {
   expect(writer).not.toBeNull();
   expect(writer!.querySelector('#lesson-drill-heading')!.textContent).toBe('Write It Yourself');
 });
+
+test('lesson 1, and only lesson 1, points brand-new learners to the practice path', async () => {
+  const { default: LessonPage } = await import('@/app/learn/[lesson]/page');
+  const lineIn = async (slug: string) => {
+    const { container, unmount } = render(await LessonPage({ params: Promise.resolve({ lesson: slug }) }));
+    const link = container.querySelector('.lesson-hero-goal a[href="/practice"]');
+    const text = link?.parentElement?.textContent ?? null;
+    unmount();
+    return text;
+  };
+  expect(await lineIn(ALL_LESSONS[0].slug)).toBe(
+    'New to the six dots? Warm up with Meet the Six, a guided letter practice.',
+  );
+  expect(await lineIn(ALL_LESSONS[1].slug)).toBeNull();
+});
