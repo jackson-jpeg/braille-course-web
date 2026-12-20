@@ -19,7 +19,7 @@ import {
   type World,
 } from '@/lib/games/path';
 import { makeRound, isCorrect } from '@/lib/games/speedmatch';
-import { track } from '@/lib/analytics-track';
+import { trackCount } from '@/lib/analytics-track';
 import type { QuestionSpec } from '@/lib/games/quiz';
 
 /** A Speed Match stop is ten cards and passes at seven right (the app's CoursePath.cardsPerRound, cardsToPass). */
@@ -70,7 +70,7 @@ export default function PracticePath() {
   const finish = useCallback((id: string) => {
     if (reported.current !== id) {
       reported.current = id;
-      track('practice_complete', id);
+      trackCount('practice_complete', id);
     }
     setDone((d) => {
       if (d.includes(id)) return d;
@@ -83,7 +83,7 @@ export default function PracticePath() {
   const nextStop = ALL_STOPS.find(({ stop }) => !done.includes(stop.id))?.stop;
   const open = (id: string) => {
     reported.current = null;
-    track('practice_start', id);
+    trackCount('practice_start', id);
     setView({ screen: 'stop', id });
   };
 

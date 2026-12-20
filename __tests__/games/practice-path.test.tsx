@@ -5,15 +5,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'fs';
 import PracticePath, { CARDS_PER_ROUND, CARDS_TO_PASS } from '@/components/practice/PracticePath';
 import { PRACTICE_WORLDS } from '@/lib/games/path';
-import { track } from '@/lib/analytics-track';
+import { trackCount } from '@/lib/analytics-track';
 
 // The sender is opt-in and tested in __tests__/lib/learn-analytics.test.ts; here only what the path reports.
-jest.mock('@/lib/analytics-track', () => ({ track: jest.fn() }));
-const tracked = () => (track as jest.Mock).mock.calls;
+jest.mock('@/lib/analytics-track', () => ({ trackCount: jest.fn() }));
+const tracked = () => (trackCount as jest.Mock).mock.calls;
 
 beforeEach(() => {
   localStorage.clear();
-  (track as jest.Mock).mockClear();
+  (trackCount as jest.Mock).mockClear();
 });
 
 const dot = (n: number) => screen.getByRole('button', { name: `Dot ${n}` });
@@ -103,5 +103,6 @@ test('the Games page links to the practice path, once', () => {
 test('the privacy page names the practice storage key and the practice activity', () => {
   const policies = readFileSync('app/policies/page.tsx', 'utf8').replace(/\s+/g, ' ');
   expect(policies).toContain('<code>teachbraille_practice_path</code>');
-  expect(policies).toContain('which lessons and letter practice stops are started and finished');
+  expect(policies).toContain('Letter practice is only counted');
+  expect(policies).toContain('with no ID, no cookie and no IP address');
 });

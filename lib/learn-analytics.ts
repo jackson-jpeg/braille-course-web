@@ -22,6 +22,17 @@ export const ANALYTICS_EVENT_TYPES = [
 ] as const;
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 
+/**
+ * Events that are only counted: sent and stored with no visitor id (the lead, 2026-12-20: no lasting id, only event
+ * names and counts). Their rows hold COUNT_ONLY_VISITOR_ID in place of an id.
+ */
+export const COUNT_EVENT_TYPES = ['practice_start', 'practice_complete'] as const;
+export type CountEventType = (typeof COUNT_EVENT_TYPES)[number];
+export const COUNT_ONLY_VISITOR_ID = '';
+export function isCountEvent(eventType: string): eventType is CountEventType {
+  return (COUNT_EVENT_TYPES as readonly string[]).includes(eventType);
+}
+
 /** Human labels for each game. */
 export const GAME_LABELS: Record<GameId, string> = GAME_NAMES;
 

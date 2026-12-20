@@ -6,7 +6,7 @@ import { isKnownTarget } from '@/lib/learn-analytics';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 import { GAME_NAMES } from '@/lib/game-recommendations';
 import { PRACTICE_WORLDS } from '@/lib/games/path';
-import { track } from '@/lib/analytics-track';
+import { track, trackCount } from '@/lib/analytics-track';
 import {
   clearProgress,
   getGameStats,
@@ -112,6 +112,15 @@ describe('track() is opt-in', () => {
     invalidateCache();
     track('lesson_start', 'letters-a-j');
     expect(beacon).not.toHaveBeenCalled();
+    expect(localStorage.getItem(VISITOR_ID_KEY)).toBeNull();
+  });
+
+  test('a practice count is opt-in and sends no id, and never creates one', () => {
+    trackCount('practice_start', 'w1-s1');
+    expect(beacon).not.toHaveBeenCalled();
+    setTrackingConsent(true);
+    trackCount('practice_complete', 'w1-s1');
+    expect(beacon).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem(VISITOR_ID_KEY)).toBeNull();
   });
 });

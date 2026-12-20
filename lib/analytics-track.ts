@@ -11,7 +11,7 @@
 'use client';
 
 import { hasActivityConsent, removeVisitorId, VISITOR_ID_KEY } from './progress-storage';
-import type { AnalyticsEventType } from './learn-analytics';
+import type { AnalyticsEventType, CountEventType } from './learn-analytics';
 
 /** Get (or lazily create) the anonymous visitor id for this device. Call only after a yes. */
 export function getVisitorId(): string | null {
@@ -62,6 +62,30 @@ export function track(eventType: AnalyticsEventType, target: string, meta?: Reco
     }
 
     // Fallback: keepalive fetch, fire-and-forget.
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Never let analytics break the learning experience.
+  }
+}
+
+/**
+ * Count an event with no id at all (the lead, 2026-12-20, for /practice): only the event name and its target reach
+ * the server, nothing that could tell two learners apart, and no id is read or created. Still opt-in, like track().
+ */
+export function trackCount(eventType: CountEventType, target: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!hasActivityConsent()) return;
+    const payload = JSON.stringify({ eventType, target });
+    if (navigator.sendBeacon) {
+      const blob = new Blob([payload], { type: 'application/json' });
+      if (navigator.sendBeacon('/api/track', blob)) return;
+    }
     fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

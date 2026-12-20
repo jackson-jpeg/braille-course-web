@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isAuthorized } from '@/lib/admin-auth';
 import { prisma } from '@/lib/prisma';
-import { GAME_LABELS } from '@/lib/learn-analytics';
+import { GAME_LABELS, COUNT_ONLY_VISITOR_ID } from '@/lib/learn-analytics';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 import type { GameId } from '@/lib/progress-types';
 import { PRACTICE_WORLDS, worldRange } from '@/lib/games/path';
@@ -30,7 +30,9 @@ export async function GET(req: NextRequest) {
     });
 
     // ── Headline totals ──
-    const uniqueLearners = new Set(events.map((e) => e.visitorId)).size;
+    // Practice rows are counts with no id; they never count as a learner.
+    const withId = events.filter((e) => e.visitorId !== COUNT_ONLY_VISITOR_ID);
+    const uniqueLearners = new Set(withId.map((e) => e.visitorId)).size;
     const lessonStarts = events.filter((e) => e.eventType === 'lesson_start').length;
     const lessonCompletes = events.filter((e) => e.eventType === 'lesson_complete').length;
     const gamePlays = events.filter((e) => e.eventType === 'game_play').length;
@@ -81,17 +83,12 @@ export async function GET(req: NextRequest) {
     const practiceCompletes = events.filter((e) => e.eventType === 'practice_complete').length;
     const stopStartCount = new Map<string, number>();
     const stopCompleteCount = new Map<string, number>();
-    const stopLearners = new Map<string, Set<string>>();
     for (const e of events) {
       if (e.eventType === 'practice_start') {
         stopStartCount.set(e.target, (stopStartCount.get(e.target) || 0) + 1);
       } else if (e.eventType === 'practice_complete') {
         stopCompleteCount.set(e.target, (stopCompleteCount.get(e.target) || 0) + 1);
-      } else {
-        continue;
       }
-      if (!stopLearners.has(e.target)) stopLearners.set(e.target, new Set());
-      stopLearners.get(e.target)!.add(e.visitorId);
     }
     const perPracticeStop = PRACTICE_WORLDS.flatMap((w) =>
       w.stops.map((s) => ({
@@ -100,13 +97,12 @@ export async function GET(req: NextRequest) {
         title: s.title,
         starts: stopStartCount.get(s.id) || 0,
         completes: stopCompleteCount.get(s.id) || 0,
-        learners: stopLearners.get(s.id)?.size ?? 0,
       })),
     ).filter((s) => s.starts > 0 || s.completes > 0);
 
     // ── Daily trend: distinct active learners per day ──
     const dayLearners = new Map<string, Set<string>>();
-    for (const e of events) {
+    for (const e of withId) {
       const key = e.createdAt.toISOString().slice(0, 10);
       if (!dayLearners.has(key)) dayLearners.set(key, new Set());
       dayLearners.get(key)!.add(e.visitorId);

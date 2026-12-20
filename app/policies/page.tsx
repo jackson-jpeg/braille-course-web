@@ -75,10 +75,12 @@ export default function PoliciesPage() {
             <p>
               Your lesson, game and letter practice progress is saved in your own browser. Anonymous activity counting
               is off unless you turn it on: only if you choose &ldquo;Get Started&rdquo; at the end of the welcome box
-              on the games page does the site also record anonymous activity (which lessons and letter practice stops
-              are started and finished, and which games are played) under a random ID stored on your device. Choosing
-              &ldquo;Skip tracking&rdquo;, closing the box or pressing Escape leaves it off, and no ID is kept. The
-              activity is never linked to your name or email, and is used only to improve the course.
+              on the games page does the site also record anonymous activity (which lessons are started and finished,
+              and which games are played) under a random ID stored on your device. Letter practice is only counted: each
+              time a practice stop is started or finished, the site records which stop it was and when, with no ID, no
+              cookie and no IP address, so nothing links one count to another or to you. Choosing &ldquo;Skip
+              tracking&rdquo;, closing the box or pressing Escape leaves all of it off, and no ID is kept. The activity
+              is never linked to your name or email, and is used only to improve the course.
             </p>
 
             <h3 id="visitor-analytics">Visitor Analytics</h3>

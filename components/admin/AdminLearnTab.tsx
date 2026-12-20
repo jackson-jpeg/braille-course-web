@@ -15,7 +15,7 @@ interface LearnAnalytics {
   };
   perGame: { gameId: string; label: string; plays: number; players: number }[];
   perLesson: { slug: string; title: string; starts: number; completes: number; learners: number }[];
-  perPracticeStop: { id: string; world: string; title: string; starts: number; completes: number; learners: number }[];
+  perPracticeStop: { id: string; world: string; title: string; starts: number; completes: number }[];
   dailyTrend: { date: string; learners: number }[];
 }
 
@@ -204,11 +204,11 @@ export default function AdminLearnTab() {
           {data!.perPracticeStop.length > 0 && (
             <div className="admin-analytics-section">
               <h3>Meet the Six Practice</h3>
+              <p>Counts only: practice sends no learner id.</p>
               <table className="admin-progress-overview-table">
                 <thead>
                   <tr>
                     <th>Stop</th>
-                    <th>Learners</th>
                     <th>Started</th>
                     <th>Completed</th>
                     <th>Completion</th>
@@ -222,7 +222,6 @@ export default function AdminLearnTab() {
                         <td>
                           {s.world}: {s.title}
                         </td>
-                        <td>{s.learners.toLocaleString()}</td>
                         <td>{s.starts.toLocaleString()}</td>
                         <td>{s.completes.toLocaleString()}</td>
                         <td>
