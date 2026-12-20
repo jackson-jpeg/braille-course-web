@@ -16,8 +16,6 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 - [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
 - [x] (BUILT, WAITS on the lead's OK) Practice to course: after World 3's last stop the finish offers "Keep going: the full course" (/learn). Branch `practice-to-course` at 8a166c5, full check passed (2480 tests, geometry 0 in 6255 cells, axe 0).
 - [x] LIVE 2026-12-20 (`e20e8b8`, the lead's yes): lesson 1 (The Braille Cell) says "New to the six dots? Warm up with Meet the Six, a guided letter practice." linking /practice. Read back on teachbraille.org; not on other lessons.
-- [ ] 2026-12-26 or later: goal-line completion (completed of opened) against docs/reviews/2026-11-18-learner-dropoff.md.
-- [ ] 2027-01-05 or later: lesson 1 completed of opened against 62%; Search Console impressions for /games/\* and /practice (mid-January).
 
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) website World 2 (letters k to t, Notes item (1))
@@ -78,6 +76,11 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 - [x] (MOVED to Needs Jackson 2026-11-19 09:00Z: waits for the afternoon, the lead's order not to message the studio session before then) unpossible.studio: send World 2 pictures
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: 3 waits on the lead, 5 on the Mac swap) Next five
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: proposal with the lead, `teachbraille-bingo-pill-target`) Bingo Beginner pill target-size
+
+## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
+
+- 2026-12-26 or later: goal-line completion (completed of opened) against docs/reviews/2026-11-18-learner-dropoff.md.
+- 2027-01-05 or later: lesson 1 completed of opened against 62%; Search Console impressions for /games/\* and /practice; the admin "Meet the Six Practice" table (counts since 2026-12-20).
 
 ## Needs Jackson
 
