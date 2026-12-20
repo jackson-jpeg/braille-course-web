@@ -256,7 +256,7 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
       December 5). Prepare everything short of her copy: a script or exact command list for copy in, checks,
       merge, live check of the page and `sitemap.xml`. Keep the branch merge-clean with `master` (rebase or merge
       `master` into it after (1) lands, then rerun checks).
-- [x] (MOVED to the lead 2026-12-20, lead lane: unpossible.studio is the studio session's site, not this repo; this session does not touch it) **(3) A Teach Braille playable update on unpossible.studio that shows the new world.** Find where that
+- [x] (DROPPED 2026-12-20, the lead on 56a1c5fd: Jackson's rule, Teach Braille stays separate from the studio; unpossible.studio does not show it) **(3) A Teach Braille playable update on unpossible.studio that shows the new world.** Find where that
       lives first (a worktree `/root/braille-unpossible` on branch `unpossible-analytics` exists and may belong
       to another session: look, do not touch until known). Follow that project's own deploy rules.
 
