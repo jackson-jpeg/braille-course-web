@@ -11,6 +11,14 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
+
+- [ ] Practice analytics: /practice sends opt-in `practice_start` / `practice_complete` per stop (target = stop id, checked by `isKnownTarget`), admin Learners tab gets a "Meet the Six Practice" table. Branch `practice-analytics`, worktree /root/scratch/bcw-pa. Full check, then ask the lead to put it live.
+- [ ] Practice to course: after the last stop (World 3's Speed Match) the finish offers the course (/learn) as the next step. Own branch, after the item above.
+- [ ] Lesson 1 to practice: one line on /learn/letters-a-j for brand-new learners pointing to /practice. Ask the lead first (the lead held the home-page link).
+- [ ] 2026-12-26 or later: goal-line completion (completed of opened) against docs/reviews/2026-11-18-learner-dropoff.md.
+- [ ] 2027-01-05 or later: lesson 1 completed of opened against 62%; Search Console impressions for /games/\* and /practice (mid-January).
+
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) website World 2 (letters k to t, Notes item (1))
 - [x] (MOVED to Needs Jackson 2026-12-18: built, in the same Approve as Meet the Six) Website World 3 (u to w, as the app), branch `world-3` at 1f563a5.
