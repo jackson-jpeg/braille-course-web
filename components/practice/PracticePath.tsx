@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import BrailleCell from '@/components/BrailleCell';
 import BrailleDotPad, { toggleDot } from '@/components/BrailleDotPad';
 import { describeCell, sameCell, type Cell, type Dot } from '@/lib/braille';
@@ -245,10 +246,15 @@ function FinishedActions({ stop, onLeave, onNext, nextTitle }: StopProps) {
       <button type="button" className="practice-btn" onClick={onLeave}>
         Back to the path
       </button>
-      {onNext && (
+      {onNext ? (
         <button type="button" className="practice-btn practice-btn-primary" onClick={onNext}>
           Keep going: {nextTitle ?? stop.title}
         </button>
+      ) : (
+        // The last stop: every letter a to z is learned, so the next step is the course.
+        <Link href="/learn" className="practice-btn practice-btn-primary">
+          Keep going: the full course
+        </Link>
       )}
     </div>
   );

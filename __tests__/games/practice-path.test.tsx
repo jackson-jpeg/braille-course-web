@@ -6,6 +6,7 @@ import { readFileSync } from 'fs';
 import PracticePath, { CARDS_PER_ROUND, CARDS_TO_PASS } from '@/components/practice/PracticePath';
 import { PRACTICE_WORLDS } from '@/lib/games/path';
 import { trackCount } from '@/lib/analytics-track';
+import { LETTER_CELLS, describeCell } from '@/lib/braille';
 
 // The sender is opt-in and tested in __tests__/lib/learn-analytics.test.ts; here only what the path reports.
 jest.mock('@/lib/analytics-track', () => ({ trackCount: jest.fn() }));
@@ -86,6 +87,35 @@ test('a Speed Match stop deals only letters learned so far, and passes at seven 
     ['practice_start', 'w1-s3'],
     ['practice_complete', 'w1-s3'],
   ]);
+  jest.useRealTimers();
+});
+
+test('passing the last stop offers the full course as the next step', () => {
+  jest.useFakeTimers();
+  const stops = PRACTICE_WORLDS.flatMap((w) => w.stops);
+  const last = stops[stops.length - 1];
+  expect(last.kind.type).toBe('game');
+  localStorage.setItem('teachbraille_practice_path', JSON.stringify({ done: stops.slice(0, -1).map((s) => s.id) }));
+  render(<PracticePath />);
+  // Every Speed Match stop shares a title; the path marks the one stop not yet done as the next step.
+  const nextStop = screen.getAllByRole('button').find((b) => b.getAttribute('aria-current') === 'step')!;
+  expect(nextStop.textContent).toContain(last.title);
+  fireEvent.click(nextStop);
+  for (let i = 0; i < CARDS_PER_ROUND; i++) {
+    const choices = screen.getAllByRole('button').filter((b) => b.className.startsWith('practice-choice'));
+    const label = document.querySelector('.practice-card')?.getAttribute('aria-label') ?? '';
+    // The drawn cell's label ends with its dots; the longest matching description is the letter.
+    const answer = choices
+      .map((c) => c.textContent ?? '')
+      .filter((l) => label.endsWith(describeCell(LETTER_CELLS[l])))
+      .sort((a, b) => describeCell(LETTER_CELLS[b]).length - describeCell(LETTER_CELLS[a]).length)[0];
+    fireEvent.click(choices.find((c) => c.textContent === answer)!);
+    act(() => void jest.advanceTimersByTime(800));
+  }
+  expect(screen.getByText(/10 of 10 right/)).toBeTruthy();
+  const next = screen.getByRole('link', { name: 'Keep going: the full course' });
+  expect(next.getAttribute('href')).toBe('/learn');
+  expect(screen.queryByRole('button', { name: /^Keep going/ })).toBeNull();
   jest.useRealTimers();
 });
 

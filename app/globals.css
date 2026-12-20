@@ -20141,6 +20141,11 @@ ul.daily-challenge-list {
   background: var(--navy);
   color: #fff;
 }
+a.practice-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 .practice-btn:focus-visible,
 .practice-stop:focus-visible,
 .practice-choice:focus-visible,
