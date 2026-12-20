@@ -243,7 +243,7 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
       (an anchor if it has a privacy section), and make sure the home page shows it. Test it; no em dashes.
 - [x] (LIVE 2026-11-19, `35215f4`) Checks through `heavy`: build, axe. Then merge to `master` (that deploys) and check live.
       0a. **Jackson, 2026-11-17 (Sessions message), next work, in this order:**
-- [ ] **(1) The second world of the free practice:** letters k to t with the same Meet the Six mechanic, then u
+- [x] (LIVE 2026-12-18, `195d284`: all three worlds a to z at /practice) **(1) The second world of the free practice:** letters k to t with the same Meet the Six mechanic, then u
       to z. Same liblouis checks (`npm run braille:oracle`, inventory registration) and axe pass, all through
       `heavy`, in a worktree. **Deployed when green** (his words; merge to `master` deploys). When it is live, file
       **one** Inbox item with screenshots (`needs-you`, for the lead).
@@ -256,7 +256,7 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
       December 5). Prepare everything short of her copy: a script or exact command list for copy in, checks,
       merge, live check of the page and `sitemap.xml`. Keep the branch merge-clean with `master` (rebase or merge
       `master` into it after (1) lands, then rerun checks).
-- [ ] **(3) A Teach Braille playable update on unpossible.studio that shows the new world.** Find where that
+- [x] (MOVED to the lead 2026-12-20, lead lane: unpossible.studio is the studio session's site, not this repo; this session does not touch it) **(3) A Teach Braille playable update on unpossible.studio that shows the new world.** Find where that
       lives first (a worktree `/root/braille-unpossible` on branch `unpossible-analytics` exists and may belong
       to another session: look, do not touch until known). Follow that project's own deploy rules.
 
