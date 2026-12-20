@@ -13,9 +13,9 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
-- [x] (BUILT, WAITS on the lead, item below) Practice analytics: /practice sends opt-in `practice_start` / `practice_complete` per stop, admin Learners tab gets a "Meet the Six Practice" table. Branch `practice-analytics` at b72cd5c. Full check passed (2506 tests, geometry 0 in 6238 cells, axe 0). Blocks: the lead's yes (21:3xZ) required "Umami events only" and "privacy page covers it"; neither held (events go to our own /api/track and Neon, like lessons and games; the privacy page omitted practice, now fixed on the branch). Asked the lead whether first-party /api/track is acceptable. On yes: rerun full check, merge, push, read back.
+- [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
 - [x] (BUILT, WAITS on the lead's OK) Practice to course: after World 3's last stop the finish offers "Keep going: the full course" (/learn). Branch `practice-to-course` at 8a166c5, full check passed (2480 tests, geometry 0 in 6255 cells, axe 0).
-- [ ] (lead said yes 2026-12-20) Lesson 1 to practice: one line on lesson 1 (The Braille Cell, not letters a to j as first written) pointing to /practice. Branch `lesson1-practice` at 05ce4e6, full check running; then merge, push, read back.
+- [x] LIVE 2026-12-20 (`e20e8b8`, the lead's yes): lesson 1 (The Braille Cell) says "New to the six dots? Warm up with Meet the Six, a guided letter practice." linking /practice. Read back on teachbraille.org; not on other lessons.
 - [ ] 2026-12-26 or later: goal-line completion (completed of opened) against docs/reviews/2026-11-18-learner-dropoff.md.
 - [ ] 2027-01-05 or later: lesson 1 completed of opened against 62%; Search Console impressions for /games/\* and /practice (mid-January).
 
