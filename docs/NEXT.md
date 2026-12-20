@@ -14,6 +14,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
 - [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
+- [x] (BUILT, WAITS on the lead's OK) Writer "Show me" (biggest gap from a new-learner walk 2026-12-20: lessons 2 to 4 show only "Write: d", examples ~1,300 px above the pad on a phone): reveals the current cell's dots on request, counts as not first try. Branch `writer-show-me` at 7e335a2, full check passed (2512 tests, geometry 0 in 6255 cells, axe 0).
 - [x] (BUILT, WAITS on the lead's OK) Practice to course: after World 3's last stop the finish offers "Keep going: the full course" (/learn). Branch `practice-to-course` at 8a166c5, full check passed (2480 tests, geometry 0 in 6255 cells, axe 0).
 - [x] LIVE 2026-12-20 (`e20e8b8`, the lead's yes): lesson 1 (The Braille Cell) says "New to the six dots? Warm up with Meet the Six, a guided letter practice." linking /practice. Read back on teachbraille.org; not on other lessons.
 
