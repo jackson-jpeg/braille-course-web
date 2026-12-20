@@ -99,3 +99,9 @@ test('the Games page links to the practice path, once', () => {
   const src = readFileSync('app/games/page.tsx', 'utf8');
   expect(src.match(/href="\/practice"/g)).toHaveLength(1);
 });
+
+test('the privacy page names the practice storage key and the practice activity', () => {
+  const policies = readFileSync('app/policies/page.tsx', 'utf8').replace(/\s+/g, ' ');
+  expect(policies).toContain('<code>teachbraille_practice_path</code>');
+  expect(policies).toContain('which lessons and letter practice stops are started and finished');
+});
