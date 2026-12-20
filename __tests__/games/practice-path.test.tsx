@@ -5,8 +5,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'fs';
 import PracticePath, { CARDS_PER_ROUND, CARDS_TO_PASS } from '@/components/practice/PracticePath';
 import { PRACTICE_WORLDS } from '@/lib/games/path';
+import { track } from '@/lib/analytics-track';
 
-beforeEach(() => localStorage.clear());
+// The sender is opt-in and tested in __tests__/lib/learn-analytics.test.ts; here only what the path reports.
+jest.mock('@/lib/analytics-track', () => ({ track: jest.fn() }));
+const tracked = () => (track as jest.Mock).mock.calls;
+
+beforeEach(() => {
+  localStorage.clear();
+  (track as jest.Mock).mockClear();
+});
 
 const dot = (n: number) => screen.getByRole('button', { name: `Dot ${n}` });
 
@@ -35,6 +43,10 @@ test('the first stop teaches a by waking One, and finishing it saves progress', 
   fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   expect(JSON.parse(localStorage.getItem('teachbraille_practice_path') ?? '{}').done).toEqual(['w1-s1']);
   expect(screen.getByRole('button', { name: /Keep going: One joins|Keep going: Two joins/ })).toBeTruthy();
+  expect(tracked()).toEqual([
+    ['practice_start', 'w1-s1'],
+    ['practice_complete', 'w1-s1'],
+  ]);
 });
 
 test('with progress saved, the path shows all three worlds, every stop open', () => {
@@ -69,6 +81,11 @@ test('a Speed Match stop deals only letters learned so far, and passes at seven 
   }
   expect(screen.getByText(/10 of 10 right/)).toBeTruthy();
   expect(JSON.parse(localStorage.getItem('teachbraille_practice_path') ?? '{}').done).toContain('w1-s3');
+  // One start and one complete, even though the finished round re-renders.
+  expect(tracked()).toEqual([
+    ['practice_start', 'w1-s3'],
+    ['practice_complete', 'w1-s3'],
+  ]);
   jest.useRealTimers();
 });
 

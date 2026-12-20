@@ -5,9 +5,17 @@ import { SkeletonCards } from './AdminSkeleton';
 
 interface LearnAnalytics {
   days: number;
-  totals: { uniqueLearners: number; lessonStarts: number; lessonCompletes: number; gamePlays: number };
+  totals: {
+    uniqueLearners: number;
+    lessonStarts: number;
+    lessonCompletes: number;
+    gamePlays: number;
+    practiceStarts: number;
+    practiceCompletes: number;
+  };
   perGame: { gameId: string; label: string; plays: number; players: number }[];
   perLesson: { slug: string; title: string; starts: number; completes: number; learners: number }[];
+  perPracticeStop: { id: string; world: string; title: string; starts: number; completes: number; learners: number }[];
   dailyTrend: { date: string; learners: number }[];
 }
 
@@ -52,7 +60,8 @@ export default function AdminLearnTab() {
     (data.totals.uniqueLearners > 0 ||
       data.totals.lessonStarts > 0 ||
       data.totals.gamePlays > 0 ||
-      data.totals.lessonCompletes > 0);
+      data.totals.lessonCompletes > 0 ||
+      data.totals.practiceStarts > 0);
 
   return (
     <>
@@ -175,6 +184,47 @@ export default function AdminLearnTab() {
                         <td>{l.learners.toLocaleString()}</td>
                         <td>{l.starts.toLocaleString()}</td>
                         <td>{l.completes.toLocaleString()}</td>
+                        <td>
+                          <div className="admin-mini-progress">
+                            <div className="admin-mini-progress-track">
+                              <div className="admin-mini-progress-fill" style={{ width: `${Math.min(pct, 100)}%` }} />
+                            </div>
+                            <span className="admin-mini-progress-pct">{pct}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* ── Meet the Six practice (/practice), per stop in path order ── */}
+          {data!.perPracticeStop.length > 0 && (
+            <div className="admin-analytics-section">
+              <h3>Meet the Six Practice</h3>
+              <table className="admin-progress-overview-table">
+                <thead>
+                  <tr>
+                    <th>Stop</th>
+                    <th>Learners</th>
+                    <th>Started</th>
+                    <th>Completed</th>
+                    <th>Completion</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data!.perPracticeStop.map((s) => {
+                    const pct = s.starts > 0 ? Math.round((s.completes / s.starts) * 100) : 0;
+                    return (
+                      <tr key={s.id}>
+                        <td>
+                          {s.world}: {s.title}
+                        </td>
+                        <td>{s.learners.toLocaleString()}</td>
+                        <td>{s.starts.toLocaleString()}</td>
+                        <td>{s.completes.toLocaleString()}</td>
                         <td>
                           <div className="admin-mini-progress">
                             <div className="admin-mini-progress-track">

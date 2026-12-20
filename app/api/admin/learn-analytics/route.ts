@@ -4,9 +4,10 @@ import { prisma } from '@/lib/prisma';
 import { GAME_LABELS } from '@/lib/learn-analytics';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 import type { GameId } from '@/lib/progress-types';
+import { PRACTICE_WORLDS, worldRange } from '@/lib/games/path';
 
 /**
- * Aggregated free-course & game engagement for the admin "Learners" tab.
+ * Aggregated free-course, game and practice-path engagement for the admin "Learners" tab.
  * Reads anonymous AnalyticsEvent rows over a rolling window and rolls them up
  * in JS (volume is small at this scale, and it keeps the shaping flexible).
  */
@@ -75,6 +76,34 @@ export async function GET(req: NextRequest) {
       learners: lessonLearners.get(l.slug)?.size ?? 0,
     })).filter((l) => l.starts > 0 || l.completes > 0);
 
+    // ── Meet the Six practice (/practice): starts + completes per stop, in path order ──
+    const practiceStarts = events.filter((e) => e.eventType === 'practice_start').length;
+    const practiceCompletes = events.filter((e) => e.eventType === 'practice_complete').length;
+    const stopStartCount = new Map<string, number>();
+    const stopCompleteCount = new Map<string, number>();
+    const stopLearners = new Map<string, Set<string>>();
+    for (const e of events) {
+      if (e.eventType === 'practice_start') {
+        stopStartCount.set(e.target, (stopStartCount.get(e.target) || 0) + 1);
+      } else if (e.eventType === 'practice_complete') {
+        stopCompleteCount.set(e.target, (stopCompleteCount.get(e.target) || 0) + 1);
+      } else {
+        continue;
+      }
+      if (!stopLearners.has(e.target)) stopLearners.set(e.target, new Set());
+      stopLearners.get(e.target)!.add(e.visitorId);
+    }
+    const perPracticeStop = PRACTICE_WORLDS.flatMap((w) =>
+      w.stops.map((s) => ({
+        id: s.id,
+        world: `World ${w.id} (${worldRange(w)})`,
+        title: s.title,
+        starts: stopStartCount.get(s.id) || 0,
+        completes: stopCompleteCount.get(s.id) || 0,
+        learners: stopLearners.get(s.id)?.size ?? 0,
+      })),
+    ).filter((s) => s.starts > 0 || s.completes > 0);
+
     // ── Daily trend: distinct active learners per day ──
     const dayLearners = new Map<string, Set<string>>();
     for (const e of events) {
@@ -92,9 +121,10 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       days,
-      totals: { uniqueLearners, lessonStarts, lessonCompletes, gamePlays },
+      totals: { uniqueLearners, lessonStarts, lessonCompletes, gamePlays, practiceStarts, practiceCompletes },
       perGame,
       perLesson,
+      perPracticeStop,
       dailyTrend,
     });
   } catch (error) {
