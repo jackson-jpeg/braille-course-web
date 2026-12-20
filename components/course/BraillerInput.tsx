@@ -18,6 +18,10 @@ import BrailleDotPad, { toggleDot } from '@/components/BrailleDotPad';
  *   • Number keys 1–6 also toggle their dot
  *   • Enter / Space checks · Backspace / C clears
  *   • Or tap the six dots directly
+ *
+ * Lessons after lesson 1 test recall, so the dots stay hidden; "Show me" reveals the current cell's dots on
+ * request (new-learner walk, 2026-12-20: on a phone the examples sit about a phone and a half above the pad). Being shown counts
+ * the character as not first try.
  */
 
 const DIGIT_TO_DOT: Record<string, Dot> = { '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6 };
@@ -33,7 +37,7 @@ interface BraillerInputProps {
   /** Called once when the learner writes every cell of the target. `firstTry` is true if no check was wrong. */
   onSolved: (firstTry: boolean) => void;
   solved: boolean;
-  /** Say the current cell's dots beside the target, from lib/braille/prose. Lesson 1 only. */
+  /** Always say the current cell's dots beside the target, from lib/braille/prose. Lesson 1 only; others offer Show me. */
   showDots?: boolean;
 }
 
@@ -42,6 +46,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
   const [cellIndex, setCellIndex] = useState(0);
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [message, setMessage] = useState('');
+  const [revealed, setRevealed] = useState(false);
   const missedRef = useRef(false);
   const total = target.cells.length;
   const multi = total > 1;
@@ -51,6 +56,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
     setCellIndex(0);
     setStatus('idle');
     setMessage('');
+    setRevealed(false);
     missedRef.current = false;
   }, [target]);
 
@@ -71,6 +77,17 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
     setMessage('');
   }, [solved]);
 
+  const showMe = useCallback(() => {
+    if (solved) return;
+    const want = target.cells[cellIndex];
+    missedRef.current = true;
+    setRevealed(true);
+    setStatus('idle');
+    setMessage(
+      `${multi ? `Cell ${cellIndex + 1} (the ${target.cellNames[cellIndex]})` : `“${target.print}”`} is ${describeCell(want)}. Raise those dots, then check.`,
+    );
+  }, [solved, target, cellIndex, multi]);
+
   const check = useCallback(() => {
     if (solved) return;
     const want = target.cells[cellIndex];
@@ -88,6 +105,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
       } else {
         setMessage(`Cell ${cellIndex + 1} is right: the ${name}. Now write cell ${cellIndex + 2} of ${total}.`);
         setCellIndex(cellIndex + 1);
+        setRevealed(false);
       }
     } else {
       missedRef.current = true;
@@ -123,7 +141,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
       <div className="brailler-prompt">
         <span className="brailler-prompt-label">Write:</span>
         <span className="brailler-prompt-char">{target.print}</span>
-        {showDots && (
+        {(showDots || (revealed && !solved)) && (
           <span className="brailler-prompt-dots">, {describeCell(target.cells[Math.min(cellIndex, total - 1)])}</span>
         )}
         {multi && (
@@ -170,6 +188,11 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
         <button type="button" className="brailler-btn brailler-btn--clear" onClick={clear} disabled={solved}>
           Clear
         </button>
+        {!showDots && !solved && (
+          <button type="button" className="brailler-btn brailler-btn--clear" onClick={showMe} disabled={revealed}>
+            Show me
+          </button>
+        )}
       </div>
 
       <p className="brailler-hint">

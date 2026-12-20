@@ -2,7 +2,7 @@
  * Lesson 1 says the dots beside the writer's target (describeCell); later lessons do not, because they
  * test recall (Jackson approved, Inbox 63387cb7, 2026-12-07).
  */
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import BraillerInput from '@/components/course/BraillerInput';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 import { describeCell } from '@/lib/braille/prose';
@@ -29,5 +29,44 @@ describe('lesson 1 dot hint', () => {
     const { container } = render(<BraillerInput target={target} solved={false} onSolved={() => {}} />);
     expect(container.querySelector('.brailler-prompt-dots')).toBeNull();
     expect(screen.getByText('Write:')).toBeTruthy();
+  });
+});
+
+describe('Show me (lessons after lesson 1)', () => {
+  test('reveals the current dots on request, says them, and counts the character as not first try', () => {
+    const target = ALL_LESSONS[1].chars[0];
+    const onSolved = jest.fn();
+    const { container } = render(<BraillerInput target={target} solved={false} onSolved={onSolved} />);
+    expect(container.querySelector('.brailler-prompt-dots')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show me' }));
+    expect(container.querySelector('.brailler-prompt-dots')?.textContent).toBe(`, ${describeCell(target.cells[0])}`);
+    expect(screen.getByRole('status').textContent).toBe(
+      `“${target.print}” is ${describeCell(target.cells[0])}. Raise those dots, then check.`,
+    );
+    expect((screen.getByRole('button', { name: 'Show me' }) as HTMLButtonElement).disabled).toBe(true);
+    for (const d of target.cells[0]) fireEvent.click(screen.getByRole('button', { name: `Dot ${d}` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(onSolved).toHaveBeenCalledWith(false);
+  });
+
+  test('on a multi-cell target it reveals one cell at a time', () => {
+    const target = ALL_LESSONS.flatMap((l) => l.chars).find((c) => c.cells.length > 1)!;
+    const { container } = render(<BraillerInput target={target} solved={false} onSolved={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show me' }));
+    expect(container.querySelector('.brailler-prompt-dots')?.textContent).toBe(`, ${describeCell(target.cells[0])}`);
+    for (const d of target.cells[0]) fireEvent.click(screen.getByRole('button', { name: `Dot ${d}` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check cell' }));
+    // The next cell starts hidden again, with Show me offered again.
+    expect(container.querySelector('.brailler-prompt-dots')).toBeNull();
+    expect((screen.getByRole('button', { name: 'Show me' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  test('lesson 1, which always shows the dots, has no Show me; a solved writer has none', () => {
+    const target = ALL_LESSONS[0].chars[0];
+    const { unmount } = render(<BraillerInput target={target} solved={false} onSolved={() => {}} showDots />);
+    expect(screen.queryByRole('button', { name: 'Show me' })).toBeNull();
+    unmount();
+    render(<BraillerInput target={ALL_LESSONS[1].chars[0]} solved onSolved={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Show me' })).toBeNull();
   });
 });
