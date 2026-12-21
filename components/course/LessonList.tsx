@@ -3,29 +3,16 @@
 import Link from 'next/link';
 import { useCourseProgress } from '@/hooks/useCourseProgress';
 import CourseProgressBar from '@/components/course/CourseProgressBar';
-import { COURSE_MODULES, TOTAL_LESSONS, ALL_LESSONS, getLessonIndex } from '@/lib/course-curriculum';
+import { ALL_LESSONS, COURSE_MODULES, TOTAL_LESSONS } from '@/lib/course-curriculum';
+import { courseStart } from '@/lib/course-start';
 
 export default function LessonList() {
   const { completedCount, percent, lastLessonSlug, isComplete } = useCourseProgress();
 
-  const allDone = completedCount >= TOTAL_LESSONS && TOTAL_LESSONS > 0;
-  const firstLesson = ALL_LESSONS[0];
-
-  // Resume at the last lesson opened, or, once that one is finished, at the first
-  // unfinished lesson after it (wrapping to the start), so Resume never reopens a done lesson.
-  const lastIndex = lastLessonSlug ? getLessonIndex(lastLessonSlug) : -1;
-  const resumeLesson =
-    lastIndex === -1
-      ? undefined
-      : ALL_LESSONS.map((_, i) => ALL_LESSONS[(lastIndex + i) % ALL_LESSONS.length]).find((l) => !isComplete(l.slug));
-
-  const nextUp = resumeLesson && !allDone ? resumeLesson : firstLesson;
-  const ctaLabel = allDone
-    ? 'Review from the start'
-    : resumeLesson
-      ? `Resume: ${resumeLesson.title}`
-      : 'Start the course';
-  const ctaHref = allDone ? `/learn/${firstLesson.slug}` : `/learn/${nextUp.slug}`;
+  const next = courseStart(ALL_LESSONS, lastLessonSlug, isComplete);
+  const ctaLabel =
+    next.kind === 'review' ? 'Review from the start' : next.kind === 'resume' ? `Resume: ${next.lesson.title}` : 'Start the course';
+  const ctaHref = next.href;
 
   let lessonNumber = 0;
 
