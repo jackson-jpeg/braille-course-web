@@ -80,11 +80,14 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 
 ## Ready for Jackson's tap
 
-The lead, 01:57Z 2026-12-21: no new Approve items until 13:00 UTC. At 13:00 UTC file ONE Approve item (`--lane jackson`, with `--why`, `--tried`, `--project braille-course-web`) covering everything below, one plain line and a picture each.
+The lead, 01:57Z and 04:58Z 2026-12-21: no new Approve items until 13:00 UTC; then file ONE Approve item (`--lane jackson --why-reason taste --why --tried --minutes 2 --project braille-course-web`, from this repo) covering all four lines below, one plain line and one picture each. On his tap: fast-forward `master` to `lower-sign-hint` (the top of one stack), push, read back the pages at 375x667, 390x844 and 430x932, remove the four worktrees and branches.
 
-- Lower signs name their letter: under each lower sign, "Same shape as “b,” one row lower." (computed, `loweredLetterOfCell`); the lower-sign lessons keep ~20%. Branch `lower-sign-hint` 5b67c91, full check passed (2515 tests, fixture unchanged, geometry 0 in 6253 cells, axe 0). Picture: /root/scratch/bcw-1300/lower-sign-hint.png (lesson Lower Groupsigns, live vs branch). Three sizes (375x667, 390x844, 430x932) looked at 2026-12-21 03:40Z: lower groupsigns, middle groupsigns, lower wordsigns and the menu, nothing clipped.
-- Phone fit (FIXES A LIVE FLAW; the lead's three-size rule 03:03Z found it): Show me's ", dot 6" squeezes into a column after a long target ("capital letter indicator", live since c655ebe), and in 11 lessons long sign names ("opening parenthesis", "indicator") are cut off in 3 to 4 column cards on phones (live before today). Fix: target and dots are one inline run; long-name lessons get 2 columns on a phone (odd last card centred), print text never overflows. Branch `phone-fit` 9cfc977. Full check and three-size shots running.
-- Lesson 11 notes: each sign tied to a known one (opening and closing quotation marks are lowered h and j, the dash ends in the hyphen, parentheses share a first cell); lesson 11 kept 24% with six of seven signs bare. Branch `punct-notes` dee173f, stacked on `phone-fit`.
+Stack (oldest first, pushed): `phone-fit` 32046dc, `punct-notes` 9c368fc, `writer-cell-names` 8a92110, `lower-sign-hint` bb99e1c. Full check on the top 2026-12-21 ~06:30Z: 2526 tests, fixture unchanged, geometry 0 in 6273 cells, axe 0, card overflow measure 0 on every lesson at the three sizes; 26 three-size shot sets looked at (every changed lesson, writers in each state, practice, menus), nothing clipped.
+
+1. Phone fit (fixes a live flaw): on phones, long sign names were cut off in the lesson cards (4 lessons measured, e.g. "opening parenthesis") and Show me's dots squeezed into a column after a long name; now two columns and the dots wrap as text. Picture `/root/scratch/bcw-1300/1-cards-fit-lesson11-notes.png` and `2-writer-long-name.png`.
+2. Lesson 11 notes: each new sign is tied to one already known (the quotation marks are a lowered h and j, the dash ends in the hyphen). Same picture 1.
+3. Writer names a sign's cell once: "Cell 1 of the capitalized word indicator", not "Cell 1 (the capitalized word indicator, cell 1)". Picture `3-writer-cell-names.png`.
+4. Lower signs name their letter: "Same shape as “b,” one row lower." under each lower sign. Picture `lower-sign-hint.png`.
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
