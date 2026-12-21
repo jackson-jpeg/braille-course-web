@@ -80,14 +80,18 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 
 ## Ready for Jackson's tap
 
-The lead, 01:57Z and 04:58Z 2026-12-21: no new Approve items until 13:00 UTC; then file ONE Approve item (`--lane jackson --why-reason taste --why --tried --minutes 2 --project braille-course-web`, from this repo) covering all four lines below, one plain line and one picture each. On his tap: fast-forward `master` to `lower-sign-hint` (the top of one stack), push, read back the pages at 375x667, 390x844 and 430x932, remove the four worktrees and branches.
+The lead, 01:57Z and 04:58Z 2026-12-21: no new Approve items until 13:00 UTC; then file ONE Approve item (`--lane jackson --why-reason taste --why --tried --minutes 2 --project braille-course-web`, from this repo) covering all five lines below, one plain line and one picture each. On his tap: fast-forward `master` to `wordsign-rule` (the top of one stack), push, read back the pages at 375x667, 390x844 and 430x932, remove the five worktrees and branches.
 
-Stack (oldest first, pushed): `phone-fit` 32046dc, `punct-notes` 9c368fc, `writer-cell-names` 8a92110, `lower-sign-hint` bb99e1c. Full check on the top 2026-12-21 ~06:30Z: 2526 tests, fixture unchanged, geometry 0 in 6273 cells, axe 0, card overflow measure 0 on every lesson at the three sizes; 26 three-size shot sets looked at (every changed lesson, writers in each state, practice, menus), nothing clipped.
+Stack (oldest first, pushed): `phone-fit` 32046dc, `punct-notes` 9c368fc, `writer-cell-names` 8a92110, `lower-sign-hint` bb99e1c, `wordsign-rule` 8aeff2d (worktree /root/scratch/bcw-ws). Full check on `wordsign-rule` ~09:00Z: 2531 tests, fixture unchanged after adding two liblouis-checked phrases, geometry 0 in 6276 cells, axe 0, measure 0 at the three sizes; Learn, writer, wrong answer and menu looked at. Full check on the top 2026-12-21 ~06:30Z: 2526 tests, fixture unchanged, geometry 0 in 6273 cells, axe 0, card overflow measure 0 on every lesson at the three sizes; 26 three-size shot sets looked at (every changed lesson, writers in each state, practice, menus), nothing clipped.
 
 1. Phone fit (fixes a live flaw): on phones, long sign names were cut off in the lesson cards (4 lessons measured, e.g. "opening parenthesis") and Show me's dots squeezed into a column after a long name; now two columns and the dots wrap as text. Picture `/root/scratch/bcw-1300/1-cards-fit-lesson11-notes.png` and `2-writer-long-name.png`.
 2. Lesson 11 notes: each new sign is tied to one already known (the quotation marks are a lowered h and j, the dash ends in the hyphen). Same picture 1.
 3. Writer names a sign's cell once: "Cell 1 of the capitalized word indicator", not "Cell 1 (the capitalized word indicator, cell 1)". Picture `3-writer-cell-names.png`.
 4. Lower signs name their letter: "Same shape as “b,” one row lower." under each lower sign. Picture `lower-sign-hint.png`.
+
+5. Lower Wordsigns says its rule once (the lead, 07:06Z: lowest completion after lesson 4, 20% of 25 in the 2026-11-18 read): each card repeated a 17-word rule, about ten lines in three narrow columns on a phone. Now the intro says it once with an example ("his book" uses the sign, "his." is h, i, s, then the period), names the three words the lesson skips (be, enough and in are the groupsigns be, en and in), and each card keeps its shape hint. Picture `5-lower-wordsigns-rule-once.png`. Measure completed of opened with the other dated reads.
+
+Follow-up, not in the item: at 375 the keyboard keys line still shows on touch in some writer states (live too).
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
