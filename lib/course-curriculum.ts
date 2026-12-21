@@ -307,6 +307,68 @@ export const MIDDLE_WORDS: readonly ContractedWord[] = [
   contractedWord('ebb', ['e', 'b', 'b']),
 ];
 
+/**
+ * The words for the lower-groupsigns lesson (ICEB 10.6.2 and 10.6.8), checked against liblouis g2. The lesson
+ * showed none, and kept 21% of its learners (docs/reviews/2026-11-18-learner-dropoff.md). "start": be, con and
+ * dis begin a word; "anywhere": en and in at the start, middle and end; "notAtStart": be and con inside a word
+ * are spelled out. Only signs taught by this lesson are used (no st, ou or ed yet).
+ */
+export const LOWER_GROUPSIGN_WORDS = {
+  start: [
+    contractedWord('begin', ['be/lower-groupsign', 'g', 'in/lower-groupsign']),
+    contractedWord('become', ['be/lower-groupsign', 'c', 'o', 'm', 'e']),
+    contractedWord('concert', ['con/lower-groupsign', 'c', 'er/strong-groupsign', 't']),
+    contractedWord('content', ['con/lower-groupsign', 't', 'en/lower-groupsign', 't']),
+    contractedWord('discover', ['dis/lower-groupsign', 'c', 'o', 'v', 'er/strong-groupsign']),
+    contractedWord('dislike', ['dis/lower-groupsign', 'l', 'i', 'k', 'e']),
+  ],
+  anywhere: [
+    contractedWord('enter', ['en/lower-groupsign', 't', 'er/strong-groupsign']),
+    contractedWord('open', ['o', 'p', 'en/lower-groupsign']),
+    contractedWord('inside', ['in/lower-groupsign', 's', 'i', 'd', 'e']),
+    contractedWord('find', ['f', 'in/lower-groupsign', 'd']),
+  ],
+  notAtStart: [
+    contractedWord('rebel', ['r', 'e', 'b', 'e', 'l']),
+    contractedWord('second', ['s', 'e', 'c', 'o', 'n', 'd']),
+  ],
+} as const;
+
+/** Punctuation from the two punctuation lessons that shares its one cell with a lower groupsign ("dis" is the period). */
+const EARLIER_PUNCTUATION = [
+  PUNCTUATION.period,
+  PUNCTUATION.comma,
+  PUNCTUATION.question,
+  PUNCTUATION.exclamation,
+  PUNCTUATION.apostrophe,
+  PUNCTUATION.openQuote,
+  PUNCTUATION.closeQuote,
+  PUNCTUATION.hyphen,
+  PUNCTUATION.colon,
+];
+export const LOWER_GROUPSIGN_PUNCTUATION_TWINS: readonly (readonly [string, string])[] = [
+  'be',
+  'con',
+  'dis',
+  'en',
+  'in',
+].flatMap((t) => {
+  const cells = describeCells(getContraction(t, 'lower-groupsign').cells);
+  const p = EARLIER_PUNCTUATION.find((s) => s.cells.length === 1 && describeCells(s.cells) === cells);
+  return p ? [[t, p.name] as const] : [];
+});
+
+/** Quoted words in house style, commas and a closing mark inside the quotes: “begin,” “concert,” and “discover.” */
+function quoted(words: readonly { word: string }[], end = ''): string {
+  const q = words.map((w) => w.word);
+  if (q.length === 1) return `“${q[0]}${end}”`;
+  if (q.length === 2) return `“${q[0]}” and “${q[1]}${end}”`;
+  return `${q
+    .slice(0, -1)
+    .map((w) => `“${w},”`)
+    .join(' ')} and “${q[q.length - 1]}${end}”`;
+}
+
 /** A shortform as a lesson item: two to five cells, named cell by cell. */
 function shortformItem(text: string): CharItem {
   const c = getShortform(text);
@@ -1170,19 +1232,26 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'grade2',
         summary: 'Contractions written in the lower part of the cell.',
         intro: [
-          'Lower groupsigns sit in the lower part of the cell, never using the top row. “be,” “con,” and “dis” stand for those letters at the beginning of a word; “en” and “in” can appear anywhere in a word.',
-          'Each one is the shape of a letter from a to j, moved down one row; the note under each sign names its letter.',
+          'Lower groupsigns sit in the lower part of the cell, never using the top row. Each one is the shape of a letter from a to j, moved down one row; the note under each sign names its letter.',
+          `“be,” “con,” and “dis” are used only at the beginning of a word, with more letters after them: ${quoted(
+            LOWER_GROUPSIGN_WORDS.start.filter((_, i) => i % 2 === 0),
+            '.',
+          )} Inside a word, write the letters: ${quoted(LOWER_GROUPSIGN_WORDS.notAtStart)} are spelled out.`,
+          `“en” and “in” are used anywhere in a word: ${quoted(LOWER_GROUPSIGN_WORDS.anywhere, '.')}`,
+          `Write all five below, then read ${Object.values(LOWER_GROUPSIGN_WORDS).flat().length} words.`,
         ],
         chars: [
-          contractionItem('be', 'lower-groupsign'),
-          contractionItem('con', 'lower-groupsign'),
-          contractionItem('dis', 'lower-groupsign'),
-          contractionItem('en', 'lower-groupsign'),
-          contractionItem('in', 'lower-groupsign'),
+          contractionItem('be', 'lower-groupsign', ''),
+          contractionItem('con', 'lower-groupsign', ''),
+          contractionItem('dis', 'lower-groupsign', ''),
+          contractionItem('en', 'lower-groupsign', ''),
+          contractionItem('in', 'lower-groupsign', ''),
         ],
+        readingWords: Object.values(LOWER_GROUPSIGN_WORDS).flat(),
+        readingIntro: `Each word is in contracted braille. Most use one of the five signs; the last ${NUMBER_WORDS[LOWER_GROUPSIGN_WORDS.notAtStart.length].toLowerCase()} show where they are not used. Read it, then check yourself.`,
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
-        tip: 'Lower-cell shapes are the same as some punctuation marks. Context tells the reader which is meant. Next come five more lower groupsigns, used only inside a word.',
+        tip: `${LOWER_GROUPSIGN_PUNCTUATION_TWINS.map(([g, p], i) => `${i === 0 ? 'The' : 'the'} cell for “${g}” is also the ${p}`).join(', and ')}: at the start of a word, read the groupsign; after a word, read the punctuation. Next come five more lower groupsigns, used only inside a word.`,
       },
       {
         slug: 'middle-groupsigns',

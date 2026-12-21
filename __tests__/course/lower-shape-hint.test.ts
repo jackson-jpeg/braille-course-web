@@ -19,8 +19,8 @@ test.each(LOWER_LESSONS)('every sign written in %s names the letter it is, one r
     expect(m).not.toBeNull();
     expect(c.cells).toHaveLength(1);
     expect(moveDown(LETTER_CELLS[m![1]])).toEqual([...c.cells[0]]);
-    // The usage note is kept and the shape note follows it, except in lower-wordsigns, whose rule is in the intro.
-    if (slug === 'lower-wordsigns') expect(c.note).toMatch(/^Same shape/);
+    // The usage note is kept and the shape note follows it, except where the lesson says the rule once in its intro.
+    if (slug === 'lower-wordsigns' || slug === 'lower-groupsigns') expect(c.note).toMatch(/^Same shape/);
     else expect(c.note!.indexOf('Same shape')).toBeGreaterThan(0);
   }
 });
