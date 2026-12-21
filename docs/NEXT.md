@@ -14,9 +14,8 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
 - [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
-- [x] (BUILT, WAITS on Jackson's tap, Inbox 2ba89c4f with before/after (refiled from the lead lane: 0b1b8d65 lacked --tried); the lead 01:14Z: learner-facing goes live only by his tap) Writer "Show me" (biggest gap from a new-learner walk 2026-12-20: lessons 2 to 4 show only "Write: d", examples ~1,300 px above the pad on a phone): reveals the current cell's dots on request, counts as not first try. Branch `writer-show-me` at 8fe5f55 (adds: comma fix "a, dot 1", also lesson 1), full check passed at 7e335a2, rebuild 8fe5f55 2512 tests (2512 tests, geometry 0 in 6255 cells, axe 0).
-- [x] (BUILT, WAITS on Jackson's tap, Inbox a08c15de with before/after (refiled, was fc56bd1f)) Practice to course: after World 3's last stop the finish offers "Keep going: the full course" (/learn). Branch `practice-to-course` at bf79715 (adds: practice buttons use the site font), full check passed at 8a166c5, rebuild bf79715 2480 tests (2480 tests, geometry 0 in 6255 cells, axe 0).
-- [ ] (BUILT on a branch, full check running) Lower signs name their letter: the note under each lower sign says "Same shape as “b,” one row lower." (computed, lib/braille/prose loweredLetterOfCell); lessons lower groupsigns, middle groupsigns, lower wordsigns keep ~20%. Branch `lower-sign-hint` 5b67c91. On check pass: before/after, Approve item in Jackson's lane.
+- [x] (LIVE 2026-12-21 c655ebe, Jackson approved Inbox 2ba89c4f; read back on teachbraille.org/learn/letters-a-j at 390) (was: Inbox 2ba89c4f with before/after (refiled from the lead lane: 0b1b8d65 lacked --tried); the lead 01:14Z: learner-facing goes live only by his tap) Writer "Show me" (biggest gap from a new-learner walk 2026-12-20: lessons 2 to 4 show only "Write: d", examples ~1,300 px above the pad on a phone): reveals the current cell's dots on request, counts as not first try. Branch `writer-show-me` at 8fe5f55 (adds: comma fix "a, dot 1", also lesson 1), full check passed at 7e335a2, rebuild 8fe5f55 2512 tests (2512 tests, geometry 0 in 6255 cells, axe 0).
+- [x] (LIVE 2026-12-21 c655ebe, Jackson approved Inbox a08c15de; read back on /practice at 390, last stop shows Keep going: the full course) (was: Inbox a08c15de with before/after (refiled, was fc56bd1f)) Practice to course: after World 3's last stop the finish offers "Keep going: the full course" (/learn). Branch `practice-to-course` at bf79715 (adds: practice buttons use the site font), full check passed at 8a166c5, rebuild bf79715 2480 tests (2480 tests, geometry 0 in 6255 cells, axe 0).
 - [x] LIVE 2026-12-20 (`e20e8b8`, the lead's yes): lesson 1 (The Braille Cell) says "New to the six dots? Warm up with Meet the Six, a guided letter practice." linking /practice. Read back on teachbraille.org; not on other lessons.
 
 - [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests
@@ -78,6 +77,12 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 - [x] (MOVED to Needs Jackson 2026-11-19 09:00Z: waits for the afternoon, the lead's order not to message the studio session before then) unpossible.studio: send World 2 pictures
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: 3 waits on the lead, 5 on the Mac swap) Next five
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: proposal with the lead, `teachbraille-bingo-pill-target`) Bingo Beginner pill target-size
+
+## Ready for Jackson's tap
+
+The lead, 01:57Z 2026-12-21: no new Approve items until 13:00 UTC. At 13:00 UTC file ONE Approve item (`--lane jackson`, with `--why`, `--tried`, `--project braille-course-web`) covering everything below, one plain line and a picture each.
+
+- Lower signs name their letter: under each lower sign, "Same shape as “b,” one row lower." (computed, `loweredLetterOfCell`); the lower-sign lessons keep ~20%. Branch `lower-sign-hint` 5b67c91, full check passed (2515 tests, fixture unchanged, geometry 0 in 6253 cells, axe 0). Picture still to take (lesson lower groupsigns, live vs branch).
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
