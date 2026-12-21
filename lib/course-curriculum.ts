@@ -34,7 +34,7 @@ import {
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
-import { describeCell, describeCells, renderProse } from './braille/prose';
+import { describeCell, describeCells, loweredLetterOfCell, renderProse } from './braille/prose';
 import type { Emphasis, InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
 
@@ -139,13 +139,24 @@ function signItem(sign: { name: string; cells: readonly Cell[] }, note?: string)
   };
 }
 
+/**
+ * Lower signs are letters a to j moved down one row (be is b, were is g). Saying so turns a new shape into one
+ * the learner already knows; computed from the cells, so it is never claimed for a sign it does not fit.
+ */
+export function lowerShapeNote(c: Contraction): string | undefined {
+  if (c.kind !== 'lower-groupsign' && c.kind !== 'lower-wordsign') return undefined;
+  if (c.cells.length !== 1) return undefined;
+  const letter = loweredLetterOfCell(c.cells[0]);
+  return letter ? `Same shape as “${letter},” one row lower.` : undefined;
+}
+
 function contractionItem(text: string, kind?: Contraction['kind'], note?: string): CharItem {
   const c = getContraction(text, kind);
   return {
     print: c.text,
     cells: [...c.cells],
     cellNames: [`${c.text} contraction`],
-    note: note ?? c.usage,
+    note: [note ?? c.usage, lowerShapeNote(c)].filter(Boolean).join(' ') || undefined,
     source: 'contraction',
     contractionKind: c.kind,
   };
@@ -1129,7 +1140,7 @@ export const COURSE_MODULES: CourseModule[] = [
         summary: 'Contractions written in the lower part of the cell.',
         intro: [
           'Lower groupsigns sit in the lower part of the cell, never using the top row. “be,” “con,” and “dis” stand for those letters at the beginning of a word; “en” and “in” can appear anywhere in a word.',
-          'Because they leave the top row empty, they’re easy to tell apart from the letter shapes you already know.',
+          'Each one is the shape of a letter from a to j, moved down one row; the note under each sign names its letter.',
         ],
         chars: [
           contractionItem('be', 'lower-groupsign'),
