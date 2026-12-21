@@ -18968,6 +18968,8 @@ summary.faq-question::after {
 }
 .brailler-prompt-progress {
   margin-left: auto;
+  /* "cell 1 of 2" stays on one line beside a long target. */
+  white-space: nowrap;
   font-size: 0.78rem;
   color: var(--text-secondary);
   font-weight: 600;
