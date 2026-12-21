@@ -82,7 +82,7 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 
 The lead, 01:57Z 2026-12-21: no new Approve items until 13:00 UTC. At 13:00 UTC file ONE Approve item (`--lane jackson`, with `--why`, `--tried`, `--project braille-course-web`) covering everything below, one plain line and a picture each.
 
-- Lower signs name their letter: under each lower sign, "Same shape as “b,” one row lower." (computed, `loweredLetterOfCell`); the lower-sign lessons keep ~20%. Branch `lower-sign-hint` 5b67c91, full check passed (2515 tests, fixture unchanged, geometry 0 in 6253 cells, axe 0). Picture still to take (lesson lower groupsigns, live vs branch).
+- Lower signs name their letter: under each lower sign, "Same shape as “b,” one row lower." (computed, `loweredLetterOfCell`); the lower-sign lessons keep ~20%. Branch `lower-sign-hint` 5b67c91, full check passed (2515 tests, fixture unchanged, geometry 0 in 6253 cells, axe 0). Picture: /root/scratch/bcw-1300/lower-sign-hint.png (lesson Lower Groupsigns, live vs branch).
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
