@@ -180,6 +180,37 @@ const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Sev
 
 const LOWER_WORDSIGNS = CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign').map((c) => c.text);
 
+/** The three lower wordsigns the lesson writes; the other three share a cell with a lower groupsign. */
+export const LOWER_WORDSIGN_DRILL = ['his', 'was', 'were'] as const;
+
+/** Each lower wordsign not drilled, with the lower groupsign that has the same cell. */
+export const LOWER_WORDSIGN_TWINS: readonly (readonly [string, string])[] = LOWER_WORDSIGNS.filter(
+  (w) => !(LOWER_WORDSIGN_DRILL as readonly string[]).includes(w),
+).map((w) => {
+  const cells = describeCells(getContraction(w, 'lower-wordsign').cells);
+  // Two groupsigns can share a cell (be and bb); the twin is the one the word starts with (enough: en).
+  const twin = CONTRACTIONS.find(
+    (g) => g.kind === 'lower-groupsign' && describeCells(g.cells) === cells && w.startsWith(g.text),
+  );
+  if (!twin) throw new Error(`course-curriculum: no lower groupsign shares a cell with ${w}`);
+  return [w, twin.text] as const;
+});
+
+/** ICEB 10.5.1: the lower wordsigns not used next to punctuation that has only lower dots. */
+export const LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER = CONTRACTIONS.filter(
+  (c) => c.kind === 'lower-wordsign' && c.rule === '10.5.1',
+).map((c) => c.text);
+
+/** The lesson's example pair, checked against liblouis g2 in the braille inventory. */
+export const LOWER_WORDSIGN_EXAMPLES = {
+  alone: contractedPhrase('his book', ['his', '= book']),
+  beforePeriod: contractedPhrase('his.', ['=his.']),
+} as const;
+
+function andList(words: readonly string[]): string {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
 /** A final-letter groupsign as a lesson item: two cells, named cell by cell. */
 function finalGroupsignItem(text: string): CharItem {
   const c = getFinalGroupsign(text);
@@ -1182,14 +1213,11 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'grade2',
         summary: 'Whole words written in the lower part of the cell.',
         intro: [
-          `${NUMBER_WORDS[LOWER_WORDSIGNS.length]} whole words are written in the lower part of the cell: ${LOWER_WORDSIGNS.slice(0, -1).join(', ')} and ${LOWER_WORDSIGNS[LOWER_WORDSIGNS.length - 1]}. Here are three of them.`,
-          'Standing alone, each is a single cell. These round out the core contractions you need to start reading real Grade 2 text.',
+          `${NUMBER_WORDS[LOWER_WORDSIGNS.length]} whole words are written in the lower part of the cell: ${andList(LOWER_WORDSIGNS)}. You already know the cells for ${andList(LOWER_WORDSIGN_TWINS.map(([w]) => w))}: they are the groupsigns ${andList(LOWER_WORDSIGN_TWINS.map(([, g]) => `“${g}”`))} from Lower Groupsigns. Here are the other ${NUMBER_WORDS[LOWER_WORDSIGN_DRILL.length].toLowerCase()}.`,
+          `Each one means the whole word only when the word stands alone. ${andList(LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER.map((w, i) => (i === 0 ? w[0].toUpperCase() + w.slice(1) : w)))} have one more limit: next to a period, comma or other mark that is also low in the cell, the sign is not used. So “${LOWER_WORDSIGN_EXAMPLES.alone.word}” uses the sign, but “${LOWER_WORDSIGN_EXAMPLES.beforePeriod.word}” at the end of a sentence is written h, i, s, then the period.`,
         ],
-        chars: [
-          contractionItem('his', 'lower-wordsign'),
-          contractionItem('was', 'lower-wordsign'),
-          contractionItem('were', 'lower-wordsign'),
-        ],
+        // The rule is in the intro once; each card keeps only its shape hint.
+        chars: LOWER_WORDSIGN_DRILL.map((w) => contractionItem(w, 'lower-wordsign', '')),
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'lower-wordsigns' },
@@ -1526,6 +1554,8 @@ export function brailleInventory(): InventoryItem[] {
   }
   // Words the lessons spell out in contracted braille.
   items.push({ where: 'lesson:strong-groupsigns', print: 'bath', table: 'g2', cells: BATH.cells });
+  for (const ex of Object.values(LOWER_WORDSIGN_EXAMPLES))
+    items.push({ where: 'lesson:lower-wordsigns', print: ex.word, table: 'g2', cells: ex.cells });
   for (const l of ['b', 'X'])
     items.push({ where: 'lesson:letters-on-their-own', print: l, table: 'g2', cells: letterOnItsOwn(l) });
   for (const lesson of ALL_LESSONS)
