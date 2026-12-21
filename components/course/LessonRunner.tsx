@@ -169,6 +169,8 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
   }, [complete, lesson.slug]);
 
   const lessonFinished = drillDone || manualDone || alreadyDone;
+  // Practice waits on the writing drill; a lesson with nothing to write (the wrap-up) has nothing to wait on.
+  const practiceOpen = lessonFinished || !hasChars;
 
   return (
     <>
@@ -345,6 +347,17 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
         </section>
       )}
 
+      {/* ===== WRAP-UP LESSON (no chars): the finish button comes before practice, which has no drill to wait on ===== */}
+      {!hasChars && !manualDone && !alreadyDone && (
+        <section className="lesson-drill" aria-label="Complete lesson">
+          <div className="lesson-inner">
+            <button type="button" className="cta-button" onClick={finishWrapUp}>
+              Mark this lesson complete
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* ===== PRACTICE (embedded existing game) ===== */}
       {PracticeGame && (
         <section className="lesson-practice" aria-labelledby="lesson-practice-heading">
@@ -354,12 +367,12 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
               Keep Practicing{lesson.practiceGameLabel ? `: ${lesson.practiceGameLabel}` : ''}
             </h2>
             <p className="lesson-text">
-              {lessonFinished
+              {practiceOpen
                 ? 'Reinforce what you just learned with a full practice activity.'
                 : 'Finish writing the characters above, then this practice activity will help it stick.'}
             </p>
           </div>
-          {lessonFinished ? (
+          {practiceOpen ? (
             <div className="lesson-practice-game">
               <GameErrorBoundary gameName={lesson.practiceGameLabel ?? 'Practice'}>
                 <PracticeGame {...(lesson.practiceGameProps ?? {})} />
@@ -372,17 +385,6 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
               </div>
             </div>
           )}
-        </section>
-      )}
-
-      {/* ===== WRAP-UP LESSON (no chars) ===== */}
-      {!hasChars && !manualDone && !alreadyDone && (
-        <section className="lesson-drill" aria-label="Complete lesson">
-          <div className="lesson-inner">
-            <button type="button" className="cta-button" onClick={finishWrapUp}>
-              Mark this lesson complete
-            </button>
-          </div>
         </section>
       )}
 

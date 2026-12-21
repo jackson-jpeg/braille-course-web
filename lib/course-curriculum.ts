@@ -1569,8 +1569,8 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Celebrate, and choose where to go next.',
         intro: [
-          'You’ve gone from a blank cell to reading capitals, numbers, punctuation and the most common contractions. That’s the whole foundation. From here, fluency is a matter of practice.',
-          'Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
+          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
+          'Mark this lesson complete below, then play a round of Braille Bingo. Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
         ],
         chars: [],
         practiceGameId: 'bingo',
