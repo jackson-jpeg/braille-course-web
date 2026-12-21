@@ -86,7 +86,10 @@ Nothing waiting. Measure lessons 11, 15, 16 and wrap-up completed of opened with
 
 Follow-up: at 375 the keyboard keys line still shows on touch in some writer states (live too).
 
-Next batch (not in `581e0112`; checks run 19:04Z, peak holds them): `reading-sentences-read` 3903792 on the now-live stack (pushed; worktree /root/scratch/bcw-rs): Reading Contracted Sentences (30% of 27) had no sentences; it now shows six Sentence Decoder sentences to read (its 4 tests pass). `home-starts-lesson` on top (local; worktree /root/scratch/bcw-home; the lead 15:22Z: help new visitors from home to lesson 1): the home hero's "Start the free course" opened the lesson list; it now opens lesson 1, or "Resume the free course" to the lesson a returning learner is on, by one rule shared with the course page.
+Next batch, checked, for the next Approve item (not live): `reading-sentences-read` 3903792, then `home-starts-lesson` 341fa3e on top (both pushed; worktrees /root/scratch/bcw-rs, /root/scratch/bcw-home). On his tap: fast-forward or merge `master` to `home-starts-lesson`, read back, remove both.
+8. Reading Contracted Sentences (30% of 27) had no sentences in it; it now shows six Sentence Decoder sentences to read, each with Show sentence and its contractions, a clearer intro and a tip that teaches. Picture `/root/scratch/bcw-1300/8-reading-sentences.png`.
+9. Home to lesson 1 (the lead 15:22Z): the home hero's "Start the free course" opened the lesson list; it now opens lesson 1, or "Resume the free course" to a returning learner's lesson, by one rule shared with the course page (no braille data added to the home page). Picture `9-home-starts-lesson.png`.
+Full check on `home-starts-lesson` 2026-12-21 ~18:15Z: 2555 tests, fixture unchanged, geometry 0 in 6601 cells, axe 0 on 144 pages (rerun alone after a page-load timeout), measure 0, format clean after a fix; Reading Sentences (learn, sentences with answers, tip, writer, wrong answer, practice, menu) and home (hero, buttons, landing on lesson 1, menu) looked at, three sizes, light and dark (no dark styles; differences are the hero's animation), plus live before.
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
