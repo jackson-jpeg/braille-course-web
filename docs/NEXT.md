@@ -82,7 +82,9 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 
 The lead, 01:57Z 2026-12-21: no new Approve items until 13:00 UTC. At 13:00 UTC file ONE Approve item (`--lane jackson`, with `--why`, `--tried`, `--project braille-course-web`) covering everything below, one plain line and a picture each.
 
-- Lower signs name their letter: under each lower sign, "Same shape as “b,” one row lower." (computed, `loweredLetterOfCell`); the lower-sign lessons keep ~20%. Branch `lower-sign-hint` 5b67c91, full check passed (2515 tests, fixture unchanged, geometry 0 in 6253 cells, axe 0). Picture: /root/scratch/bcw-1300/lower-sign-hint.png (lesson Lower Groupsigns, live vs branch).
+- Lower signs name their letter: under each lower sign, "Same shape as “b,” one row lower." (computed, `loweredLetterOfCell`); the lower-sign lessons keep ~20%. Branch `lower-sign-hint` 5b67c91, full check passed (2515 tests, fixture unchanged, geometry 0 in 6253 cells, axe 0). Picture: /root/scratch/bcw-1300/lower-sign-hint.png (lesson Lower Groupsigns, live vs branch). Three sizes (375x667, 390x844, 430x932) looked at 2026-12-21 03:40Z: lower groupsigns, middle groupsigns, lower wordsigns and the menu, nothing clipped.
+- Phone fit (FIXES A LIVE FLAW; the lead's three-size rule 03:03Z found it): Show me's ", dot 6" squeezes into a column after a long target ("capital letter indicator", live since c655ebe), and in 11 lessons long sign names ("opening parenthesis", "indicator") are cut off in 3 to 4 column cards on phones (live before today). Fix: target and dots are one inline run; long-name lessons get 2 columns on a phone (odd last card centred), print text never overflows. Branch `phone-fit` 9cfc977. Full check and three-size shots running.
+- Lesson 11 notes: each sign tied to a known one (opening and closing quotation marks are lowered h and j, the dash ends in the hyphen, parentheses share a first cell); lesson 11 kept 24% with six of seven signs bare. Branch `punct-notes` dee173f, stacked on `phone-fit`.
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
