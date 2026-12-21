@@ -144,7 +144,12 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
         <span className="brailler-prompt-target">
           <span className="brailler-prompt-char">{target.print}</span>
           {(showDots || (revealed && !solved)) && (
-            <span className="brailler-prompt-dots">, {describeCell(target.cells[Math.min(cellIndex, total - 1)])}</span>
+            <span className="brailler-prompt-dots">
+              ,{' '}
+              <span className="brailler-prompt-dots-cell">
+                {describeCell(target.cells[Math.min(cellIndex, total - 1)])}
+              </span>
+            </span>
           )}
         </span>
         {multi && (

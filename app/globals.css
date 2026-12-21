@@ -18964,6 +18964,9 @@ summary.faq-question::after {
 .brailler-prompt-dots {
   font-weight: 600;
   color: var(--navy);
+}
+/* The comma stays on the target's last word; a line may break after it, never inside "dots 1, 4". */
+.brailler-prompt-dots-cell {
   white-space: nowrap;
 }
 .brailler-prompt-progress {
