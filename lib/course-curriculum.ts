@@ -1029,18 +1029,12 @@ export const COURSE_MODULES: CourseModule[] = [
         chars: [
           // Lesson 11 kept 24% (docs/reviews/2026-11-18-learner-dropoff.md) with six of seven signs bare; each note
           // ties a new sign to one already known, and __tests__/course/punctuation-more-notes.test.ts checks each claim.
-          signItem(
-            PUNCTUATION.openQuote,
-            'A lowered {lowered:openQuote}, the same cell as the question mark: {dots:openQuote}.',
-          ),
-          signItem(PUNCTUATION.closeQuote, 'A lowered {lowered:closeQuote}: {dots:closeQuote}.'),
-          signItem(PUNCTUATION.hyphen, 'One cell, low in the cell: {dots:hyphen}.'),
-          signItem(PUNCTUATION.dash, 'Two cells: {dots:dash}. The second is the hyphen.'),
-          signItem(PUNCTUATION.openParen, 'Two cells: {dots:openParen}.'),
-          signItem(
-            PUNCTUATION.closeParen,
-            'Two cells: {dots:closeParen}. The first is the same as in the opening one.',
-          ),
+          signItem(PUNCTUATION.openQuote, 'A lowered {lowered:openQuote}, the same cell as the question mark.'),
+          signItem(PUNCTUATION.closeQuote, 'A lowered {lowered:closeQuote}.'),
+          signItem(PUNCTUATION.hyphen, 'One cell, low in the cell.'),
+          signItem(PUNCTUATION.dash, 'Two cells. The second is the hyphen.'),
+          signItem(PUNCTUATION.openParen, 'Two cells. The closing one starts the same way.'),
+          signItem(PUNCTUATION.closeParen, 'Two cells. The first is the same as in the opening one.'),
           signItem(PUNCTUATION.colon, 'A lowered {lowered:colon}: {dots:colon}.'),
         ],
         examples: [

@@ -21,7 +21,7 @@ test('the quotation marks are lowered letters, and the opening one is the questi
   const open = note(PUNCTUATION.openQuote.name).match(/A lowered ([a-j]),/)![1];
   expect(moveDown(LETTER_CELLS[open])).toEqual([...PUNCTUATION.openQuote.cells[0]]);
   expect(PUNCTUATION.openQuote.cells).toEqual(PUNCTUATION.question.cells);
-  const close = note(PUNCTUATION.closeQuote.name).match(/A lowered ([a-j]):/)![1];
+  const close = note(PUNCTUATION.closeQuote.name).match(/A lowered ([a-j])\./)![1];
   expect(moveDown(LETTER_CELLS[close])).toEqual([...PUNCTUATION.closeQuote.cells[0]]);
 });
 
@@ -32,6 +32,7 @@ test('the hyphen sits low in the cell, the dash ends with it, and both parenthes
   expect(PUNCTUATION.dash.cells).toHaveLength(2);
   expect(PUNCTUATION.dash.cells[1]).toEqual(PUNCTUATION.hyphen.cells[0]);
   expect(note(PUNCTUATION.closeParen.name)).toContain('The first is the same as in the opening one.');
+  expect(note(PUNCTUATION.openParen.name)).toContain('The closing one starts the same way.');
   expect(PUNCTUATION.openParen.cells).toHaveLength(2);
   expect(PUNCTUATION.closeParen.cells).toHaveLength(2);
   expect(PUNCTUATION.closeParen.cells[0]).toEqual(PUNCTUATION.openParen.cells[0]);
