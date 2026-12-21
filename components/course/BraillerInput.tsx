@@ -41,6 +41,21 @@ interface BraillerInputProps {
   showDots?: boolean;
 }
 
+/**
+ * How a message names one cell of a multi-cell target. A sign's cell names repeat the position ("capitalized word
+ * indicator, cell 1"), so say "Cell 1 of the capitalized word indicator", not "Cell 1 (the ..., cell 1)"; a word's
+ * cells have their own names ("the b", "the th").
+ */
+export function cellPhrase(name: string, index: number): string {
+  const m = name.match(/^(.*), cell \d+$/);
+  return m ? `Cell ${index + 1} of the ${m[1]}` : `Cell ${index + 1} (the ${name})`;
+}
+
+export function rightPhrase(name: string, index: number): string {
+  const m = name.match(/^(.*), cell \d+$/);
+  return m ? `Cell ${index + 1} of the ${m[1]} is right.` : `Cell ${index + 1} is right: the ${name}.`;
+}
+
 export default function BraillerInput({ target, onSolved, solved, showDots = false }: BraillerInputProps) {
   const [dots, setDots] = useState<Cell>([]);
   const [cellIndex, setCellIndex] = useState(0);
@@ -84,7 +99,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
     setRevealed(true);
     setStatus('idle');
     setMessage(
-      `${multi ? `Cell ${cellIndex + 1} (the ${target.cellNames[cellIndex]})` : `“${target.print}”`} is ${describeCell(want)}. Raise those dots, then check.`,
+      `${multi ? cellPhrase(target.cellNames[cellIndex], cellIndex) : `“${target.print}”`} is ${describeCell(want)}. Raise those dots, then check.`,
     );
   }, [solved, target, cellIndex, multi]);
 
@@ -103,7 +118,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
         );
         onSolved(!missedRef.current);
       } else {
-        setMessage(`Cell ${cellIndex + 1} is right: the ${name}. Now write cell ${cellIndex + 2} of ${total}.`);
+        setMessage(`${rightPhrase(name, cellIndex)} Now write cell ${cellIndex + 2} of ${total}.`);
         setCellIndex(cellIndex + 1);
         setRevealed(false);
       }
@@ -111,7 +126,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
       missedRef.current = true;
       setStatus('wrong');
       setMessage(
-        `Not quite. You wrote ${describeCell(dots)}. ${multi ? `Cell ${cellIndex + 1} (the ${name})` : `“${target.print}”`} is ${describeCell(want)}. Adjust the dots and check again.`,
+        `Not quite. You wrote ${describeCell(dots)}. ${multi ? cellPhrase(name, cellIndex) : `“${target.print}”`} is ${describeCell(want)}. Adjust the dots and check again.`,
       );
     }
   }, [dots, target, cellIndex, total, multi, onSolved, solved]);
@@ -140,10 +155,18 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
     <div className={`brailler${solved ? ' brailler--solved' : ''} brailler--${status}`}>
       <div className="brailler-prompt">
         <span className="brailler-prompt-label">Write:</span>
-        <span className="brailler-prompt-char">{target.print}</span>
-        {(showDots || (revealed && !solved)) && (
-          <span className="brailler-prompt-dots">, {describeCell(target.cells[Math.min(cellIndex, total - 1)])}</span>
-        )}
+        {/* One inline run, so after a long name ("capital letter indicator") the dots wrap as text, not as a column. */}
+        <span className="brailler-prompt-target">
+          <span className="brailler-prompt-char">{target.print}</span>
+          {(showDots || (revealed && !solved)) && (
+            <span className="brailler-prompt-dots">
+              ,{' '}
+              <span className="brailler-prompt-dots-cell">
+                {describeCell(target.cells[Math.min(cellIndex, total - 1)])}
+              </span>
+            </span>
+          )}
+        </span>
         {multi && (
           <span className="brailler-prompt-progress">
             {solved ? `${total} cells` : `cell ${cellIndex + 1} of ${total}`}

@@ -216,14 +216,20 @@ function renderFact(name: string): string {
 export function loweredLetter(signId: string): string {
   const cells = signCells(signId);
   if (cells.length !== 1) throw new Error(`prose: ${signId} is not one cell`);
-  const target = cells[0];
+  const l = loweredLetterOfCell(cells[0]);
+  if (!l) throw new Error(`prose: ${signId} is not a lowered letter a–j`);
+  return l;
+}
+
+/** The letter from a–j whose shape, moved down one row, is this cell; undefined when there is none. */
+export function loweredLetterOfCell(target: Cell): string | undefined {
   for (const l of firstDecade) {
     const cell = LETTER_CELLS[l];
     if (cell.some((d) => d === 3 || d === 6)) continue;
     const lowered = toCell(cell.map((d) => (d + 1) as Dot));
     if (sameCell(lowered, target)) return l;
   }
-  throw new Error(`prose: ${signId} is not a lowered letter a–j`);
+  return undefined;
 }
 
 /** Screen-reader label for a cell: "dots 1, 2, 5" (or a name first when known). */

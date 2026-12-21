@@ -18482,6 +18482,11 @@ summary.faq-question::after {
   font-size: 1.3rem;
   color: var(--text-primary);
   margin-top: 4px;
+  /* A long sign name never runs out of its card; it breaks (hyphenated where the browser can) instead. */
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .lesson-char-dots {
   font-size: 0.75rem;
@@ -18952,14 +18957,22 @@ summary.faq-question::after {
 }
 
 /* Lesson 1 only: the dots beside the target, from describeCell (Inbox 63387cb7, 2026-12-07) */
+.brailler-prompt-target {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .brailler-prompt-dots {
   font-weight: 600;
   color: var(--navy);
-  /* The prompt is a flex row with a 10px gap; pull the comma back against the letter ("a, dot 1"). */
-  margin-left: -10px;
+}
+/* The comma stays on the target's last word; a line may break after it, never inside "dots 1, 4". */
+.brailler-prompt-dots-cell {
+  white-space: nowrap;
 }
 .brailler-prompt-progress {
   margin-left: auto;
+  /* "cell 1 of 2" stays on one line beside a long target. */
+  white-space: nowrap;
   font-size: 0.78rem;
   color: var(--text-secondary);
   font-weight: 600;
@@ -19979,6 +19992,12 @@ ul.daily-challenge-list {
 @media (max-width: 520px) {
   .lesson-chars {
     grid-template-columns: repeat(var(--cols-narrow, 3), minmax(0, 1fr));
+  }
+  /* Long sign names get two columns on a phone; an odd last card sits centred under the pairs. */
+  .lesson-chars--long > .lesson-char:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 8px);
   }
 }
 /* Intro, five grade examples: three then two on a phone, centred. */
