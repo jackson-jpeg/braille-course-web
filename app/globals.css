@@ -18955,6 +18955,8 @@ summary.faq-question::after {
 .brailler-prompt-dots {
   font-weight: 600;
   color: var(--navy);
+  /* The prompt is a flex row with a 10px gap; pull the comma back against the letter ("a, dot 1"). */
+  margin-left: -10px;
 }
 .brailler-prompt-progress {
   margin-left: auto;
