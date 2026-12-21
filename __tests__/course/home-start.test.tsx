@@ -11,7 +11,10 @@ import { ALL_LESSONS } from '@/lib/course-curriculum';
 import { courseStart } from '@/lib/course-start';
 import { clearProgress, markLessonComplete, setLastLesson } from '@/lib/progress-storage';
 
-const done = (...slugs: string[]) => (s: string) => slugs.includes(s);
+const done =
+  (...slugs: string[]) =>
+  (s: string) =>
+    slugs.includes(s);
 const L = ALL_LESSONS;
 
 describe('courseStart', () => {
@@ -62,6 +65,8 @@ describe('the home page button', () => {
     await act(async () => {
       render(<StartCourseLink lessons={lessons} />);
     });
-    expect(screen.getByRole('link', { name: 'Start the free course' }).getAttribute('href')).toBe(`/learn/${L[0].slug}`);
+    expect(screen.getByRole('link', { name: 'Start the free course' }).getAttribute('href')).toBe(
+      `/learn/${L[0].slug}`,
+    );
   });
 });

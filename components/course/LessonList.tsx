@@ -11,7 +11,11 @@ export default function LessonList() {
 
   const next = courseStart(ALL_LESSONS, lastLessonSlug, isComplete);
   const ctaLabel =
-    next.kind === 'review' ? 'Review from the start' : next.kind === 'resume' ? `Resume: ${next.lesson.title}` : 'Start the course';
+    next.kind === 'review'
+      ? 'Review from the start'
+      : next.kind === 'resume'
+        ? `Resume: ${next.lesson.title}`
+        : 'Start the course';
   const ctaHref = next.href;
 
   let lessonNumber = 0;
