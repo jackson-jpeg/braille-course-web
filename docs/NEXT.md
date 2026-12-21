@@ -80,7 +80,7 @@ Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branch
 
 ## Ready for Jackson's tap
 
-The lead, 01:57Z and 04:58Z 2026-12-21: no new Approve items until 13:00 UTC; then file ONE Approve item (`--lane jackson --why-reason taste --why --tried --minutes 2 --project braille-course-web`, from this repo) covering all seven lines below, one plain line and one picture each. On his tap: fast-forward `master` to `wrapup-unlock` (the top of one stack), push, read back the pages at 375x667, 390x844 and 430x932, remove the seven worktrees and branches.
+Filed 13:00Z 2026-12-21 as ONE Approve item, Inbox `581e0112` (six pictures: lines 2 and 3 share one, `2-3-writer-long-name-and-cell-names.png`); waiting on his tap. It was filed per the lead, 01:57Z and 04:58Z: ONE Approve item (`--lane jackson --why-reason taste --why --tried --minutes 2 --project braille-course-web`, from this repo) covering all seven lines below, one plain line and one picture each. On his tap: fast-forward `master` to `wrapup-unlock` (the top of one stack), push, read back the pages at 375x667, 390x844 and 430x932, remove the seven worktrees and branches.
 
 Stack (oldest first, pushed): `phone-fit` 32046dc, `punct-notes` 9c368fc, `writer-cell-names` 8a92110, `lower-sign-hint` bb99e1c, `wordsign-rule` 8aeff2d (worktree /root/scratch/bcw-ws), `groupsign-examples` a7d6901 (worktree /root/scratch/bcw-lg), `wrapup-unlock` 1c4efb7 (worktree /root/scratch/bcw-wu). Full check on `wrapup-unlock` 11:25Z: 2543 tests, fixture unchanged, geometry 0 in 6421 cells, axe 0, measure 0; wrap-up before and after finishing, practice and menu looked at, three sizes, light and dark (the site has no dark styles; dark renders the same, pixel-compared). Full check on `groupsign-examples` ~10:00Z: 2538 tests, fixture unchanged after adding 12 liblouis-checked words, geometry 0 in 6405 cells, axe 0 (144 pages), measure 0; Learn, words with answers open, tip, writer, wrong answer and menu looked at, three sizes. Full check on `wordsign-rule` ~09:00Z: 2531 tests, fixture unchanged after adding two liblouis-checked phrases, geometry 0 in 6276 cells, axe 0, measure 0 at the three sizes; Learn, writer, wrong answer and menu looked at. Full check on the top 2026-12-21 ~06:30Z: 2526 tests, fixture unchanged, geometry 0 in 6273 cells, axe 0, card overflow measure 0 on every lesson at the three sizes; 26 three-size shot sets looked at (every changed lesson, writers in each state, practice, menus), nothing clipped.
 
@@ -96,6 +96,8 @@ Stack (oldest first, pushed): `phone-fit` 32046dc, `punct-notes` 9c368fc, `write
 7. Wrap-up no longer dead-ends (the lead, 10:50Z: next drop-off, 25% of 24; lesson 11 at 24% is already line 2): it is the one lesson with nothing to write, yet it said "Finish writing the characters above" and locked practice, with the finish button below the lock. Now the button comes first, Braille Bingo is open, and the intro names what the course teaches now (it said "the most common contractions"). Picture `7-wrap-up-unlocked.png`.
 
 Follow-up, not in the item: at 375 the keyboard keys line still shows on touch in some writer states (live too).
+
+Next batch (not in `581e0112`): `reading-sentences-read` on `wrapup-unlock` (worktree /root/scratch/bcw-rs, not pushed): Reading Contracted Sentences (30% of 27) had no sentences; it now shows six Sentence Decoder sentences to read. Checks wait for 19:00Z.
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
