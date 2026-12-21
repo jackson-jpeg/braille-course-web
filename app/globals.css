@@ -20133,6 +20133,7 @@ ul.daily-challenge-list {
   border: 2px solid var(--navy);
   background: #fff;
   color: var(--navy);
+  font-family: inherit;
   font-weight: 600;
   font-size: 1rem;
   cursor: pointer;
