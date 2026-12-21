@@ -97,7 +97,7 @@ Stack (oldest first, pushed): `phone-fit` 32046dc, `punct-notes` 9c368fc, `write
 
 Follow-up, not in the item: at 375 the keyboard keys line still shows on touch in some writer states (live too).
 
-Next batch (not in `581e0112`): `reading-sentences-read` on `wrapup-unlock` (worktree /root/scratch/bcw-rs, not pushed): Reading Contracted Sentences (30% of 27) had no sentences; it now shows six Sentence Decoder sentences to read. Checks wait for 19:00Z.
+Next batch (not in `581e0112`; checks run 19:04Z, peak holds them): `reading-sentences-read` 3903792 on `wrapup-unlock` (pushed; worktree /root/scratch/bcw-rs): Reading Contracted Sentences (30% of 27) had no sentences; it now shows six Sentence Decoder sentences to read (its 4 tests pass). `home-starts-lesson` on top (local; worktree /root/scratch/bcw-home; the lead 15:22Z: help new visitors from home to lesson 1): the home hero's "Start the free course" opened the lesson list; it now opens lesson 1, or "Resume the free course" to the lesson a returning learner is on, by one rule shared with the course page.
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
