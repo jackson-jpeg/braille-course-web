@@ -70,3 +70,12 @@ describe('Show me (lessons after lesson 1)', () => {
     expect(screen.queryByRole('button', { name: 'Show me' })).toBeNull();
   });
 });
+
+test('the target and its dots are one inline run, so a long name wraps as text (capital letter indicator)', () => {
+  const target = ALL_LESSONS.flatMap((l) => l.chars).find((c) => c.print === 'capital letter indicator')!;
+  const { container } = render(<BraillerInput target={target} solved={false} onSolved={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Show me' }));
+  const run = container.querySelector('.brailler-prompt > .brailler-prompt-target')!;
+  expect(run.querySelector('.brailler-prompt-char')?.textContent).toBe('capital letter indicator');
+  expect(run.querySelector('.brailler-prompt-dots')?.textContent).toBe(`, ${describeCell(target.cells[0])}`);
+});

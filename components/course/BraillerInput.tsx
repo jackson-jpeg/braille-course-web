@@ -140,10 +140,13 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
     <div className={`brailler${solved ? ' brailler--solved' : ''} brailler--${status}`}>
       <div className="brailler-prompt">
         <span className="brailler-prompt-label">Write:</span>
-        <span className="brailler-prompt-char">{target.print}</span>
-        {(showDots || (revealed && !solved)) && (
-          <span className="brailler-prompt-dots">, {describeCell(target.cells[Math.min(cellIndex, total - 1)])}</span>
-        )}
+        {/* One inline run, so after a long name ("capital letter indicator") the dots wrap as text, not as a column. */}
+        <span className="brailler-prompt-target">
+          <span className="brailler-prompt-char">{target.print}</span>
+          {(showDots || (revealed && !solved)) && (
+            <span className="brailler-prompt-dots">, {describeCell(target.cells[Math.min(cellIndex, total - 1)])}</span>
+          )}
+        </span>
         {multi && (
           <span className="brailler-prompt-progress">
             {solved ? `${total} cells` : `cell ${cellIndex + 1} of ${total}`}

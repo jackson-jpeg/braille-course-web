@@ -13,12 +13,23 @@ export function orphanFreeColumns(count: number, max: number, min = 2): number {
 }
 
 /** Column counts for a lesson's letter cards at the three widths the course page lays out. */
-export function lessonCharColumns(count: number): { wide: number; mid: number; narrow: number } {
+export function lessonCharColumns(count: number, long = false): { wide: number; mid: number; narrow: number } {
+  if (long) {
+    // Names with a long word ("indicator", "parenthesis") need about 130px a card: fewer columns between 520 and
+    // 700px, and two on a phone, where an odd last card is centred by CSS (.lesson-chars--long).
+    return { wide: orphanFreeColumns(count, 5, 3), mid: orphanFreeColumns(count, 3), narrow: Math.min(count, 2) };
+  }
   return {
     wide: orphanFreeColumns(count, 5, 3),
     mid: orphanFreeColumns(count, 4),
     narrow: orphanFreeColumns(count, 3),
   };
+}
+
+/** A card name with a word of nine letters or more ("indicator", "quotation") will not fit a three-column phone card. */
+export const LONG_NAME_WORD = 9;
+export function hasLongName(prints: readonly string[]): boolean {
+  return prints.some((p) => p.split(/\s+/).some((w) => w.length >= LONG_NAME_WORD));
 }
 
 /** True when `count` cards in `cols` columns leave one card alone on a last row under a fuller row. */
