@@ -1213,7 +1213,14 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'grade2',
         summary: 'Whole words written in the lower part of the cell.',
         intro: [
-          `${NUMBER_WORDS[LOWER_WORDSIGNS.length]} whole words are written in the lower part of the cell: ${andList(LOWER_WORDSIGNS)}. You already know the cells for ${andList(LOWER_WORDSIGN_TWINS.map(([w]) => w))}: they are the groupsigns ${andList(LOWER_WORDSIGN_TWINS.map(([, g]) => `“${g}”`))} from Lower Groupsigns. Here are the other ${NUMBER_WORDS[LOWER_WORDSIGN_DRILL.length].toLowerCase()}.`,
+          `${NUMBER_WORDS[LOWER_WORDSIGNS.length]} whole words are written in the lower part of the cell: ${andList(LOWER_WORDSIGNS)}. You already know the cells for ${andList(LOWER_WORDSIGN_TWINS.map(([w]) => w))}: they are the groupsigns ${LOWER_WORDSIGN_TWINS.slice(
+            0,
+            -1,
+          )
+            .map(([, g]) => `“${g},”`)
+            .join(
+              ' ',
+            )} and “${LOWER_WORDSIGN_TWINS[LOWER_WORDSIGN_TWINS.length - 1][1]}” from Lower Groupsigns. Here are the other ${NUMBER_WORDS[LOWER_WORDSIGN_DRILL.length].toLowerCase()}.`,
           `Each one means the whole word only when the word stands alone. ${andList(LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER.map((w, i) => (i === 0 ? w[0].toUpperCase() + w.slice(1) : w)))} have one more limit: next to a period, comma or other mark that is also low in the cell, the sign is not used. So “${LOWER_WORDSIGN_EXAMPLES.alone.word}” uses the sign, but “${LOWER_WORDSIGN_EXAMPLES.beforePeriod.word}” at the end of a sentence is written h, i, s, then the period.`,
         ],
         // The rule is in the intro once; each card keeps only its shape hint.

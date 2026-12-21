@@ -26,11 +26,12 @@ test('the six lower wordsigns are the three written plus three twins of a lower 
   expect(lesson.chars.map((c) => c.print)).toEqual([...LOWER_WORDSIGN_DRILL]);
   for (const [w, g] of LOWER_WORDSIGN_TWINS) {
     expect(same(getContraction(w, 'lower-wordsign').cells, getContraction(g, 'lower-groupsign').cells)).toBe(true);
-    expect(intro).toContain(`“${g}”`);
+    expect(intro).toMatch(new RegExp(`“${g},?”`));
   }
 });
 
 test('the twins are taught in the lesson the intro names', () => {
+  expect(intro).toContain('the groupsigns “be,” “en,” and “in” from Lower Groupsigns');
   expect(intro).toContain('from Lower Groupsigns');
   const named = ALL_LESSONS.find((l) => l.title === 'Lower Groupsigns')!;
   const prints = named.chars.map((c) => c.print);
@@ -42,7 +43,7 @@ test('the punctuation limit names exactly the ICEB 10.5.1 signs', () => {
   expect([...LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER].sort()).toEqual(['be', 'his', 'was', 'were']);
   expect(intro).toMatch(/Be, were, his and was have one more limit/);
   // The period really is low in the cell: no dot 1 or 4.
-  expect(PUNCTUATION.period.cells[0].some((d) => d === 1 || d === 4)).toBe(false);
+  expect((PUNCTUATION.period.cells[0] as readonly number[]).some((d) => d === 1 || d === 4)).toBe(false);
 });
 
 test('the example pair: the sign alone, letters before a period', () => {
