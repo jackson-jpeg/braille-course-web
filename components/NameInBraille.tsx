@@ -1,14 +1,17 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import BrailleText from '@/components/BrailleText';
+import { cardImage, canShareFiles, shareOrSave } from '@/components/wbd-card-image';
 import { EXAMPLE_NAME, NAME_MAX_LENGTH, type DotRow, dotRows, nameToBraille } from '@/lib/world-braille-day';
 
 /**
  * "Write your name in braille" and the printable name card, for /world-braille-day.
  *
  * What is typed stays in this component's state: it is never sent, stored or counted, and it is
- * never put in the address bar. Characters the site cannot write are refused and marked; nothing
+ * never put in the address bar. The card picture is drawn on this device and handed to the share
+ * sheet or saved as a file (components/wbd-card-image.ts). Characters the site cannot write are refused and marked; nothing
  * is guessed (lib/world-braille-day.ts).
  */
 function DotList({ rows, className }: { rows: DotRow[]; className: string }) {
@@ -80,8 +83,18 @@ function cellCount(n: number): string {
   return `${n} ${n === 1 ? 'cell' : 'cells'}`;
 }
 
+const CARD_KICKER = 'World Braille Day, January 4';
+const CARD_NOTE =
+  'Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From teachbraille.org.';
+
 export default function NameInBraille() {
   const [value, setValue] = useState(EXAMPLE_NAME);
+  const [canShare, setCanShare] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [shareNote, setShareNote] = useState('');
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setCanShare(canShareFiles()), []);
+  useEffect(() => setShareNote(''), [value]);
   const inputId = useId();
   const hintId = useId();
   const result = nameToBraille(value);
@@ -95,9 +108,9 @@ export default function NameInBraille() {
   if (result.status === 'ok') status = `${result.print}: ${cellCount(cells)} of braille.`;
   else if (result.status === 'empty') status = 'Type a name to see it in braille.';
   else if (result.status === 'too-long')
-    status = `That is too long for the card. Names of up to ${NAME_MAX_LENGTH} characters fit.`;
+    status = `That is too long for the card. Up to ${NAME_MAX_LENGTH} characters fit.`;
   else if (result.unsupported.length > 0)
-    status = `Nothing is shown, because this box cannot write ${result.unsupported.map((c) => `“${c}”`).join(', ')} yet. It writes only the letters a to z, spaces, hyphens and apostrophes, and it does not guess.`;
+    status = `Nothing is shown, because this box cannot write ${result.unsupported.map((c) => `“${c}”`).join(', ')} yet. It writes the letters a to z, the numbers 0 to 9, spaces, hyphens, apostrophes, periods, commas, exclamation marks and question marks, and it does not guess.`;
   else status = 'Nothing is shown, because this box cannot write that name correctly. It does not guess.';
 
   return (
@@ -107,7 +120,7 @@ export default function NameInBraille() {
           <h2 id="wbd-name-heading">Write your name in braille</h2>
           <form className="wbd-name-form" onSubmit={(e) => e.preventDefault()}>
             <label htmlFor={inputId} className="wbd-name-label">
-              Your name, or a short word
+              Your name, or a short message
             </label>
             <input
               id={inputId}
@@ -122,8 +135,8 @@ export default function NameInBraille() {
               aria-describedby={hintId}
             />
             <p id={hintId} className="wbd-name-hint">
-              Letters a to z, spaces, hyphens and apostrophes, written in uncontracted braille (every letter spelled
-              out). What you type stays on this device: it is not sent anywhere or counted.
+              Letters, numbers, spaces, hyphens, apostrophes and . , ! ? written in uncontracted braille (every letter
+              spelled out). What you type stays on this device: it is not sent anywhere or counted.
             </p>
           </form>
 
@@ -163,9 +176,14 @@ export default function NameInBraille() {
               </div>
               <h3 className="wbd-dot-heading">The dots, sign by sign</h3>
               <DotList rows={rows} className="wbd-dot-list" />
-              {result.tokens.some((t) => t.kind === 'indicator') && (
+              {result.tokens.some((t) => t.signId.startsWith('capital')) && (
                 <p className="wbd-name-hint">
                   A capital is shown by a sign written before the letter, so a capital letter takes two cells.
+                </p>
+              )}
+              {result.tokens.some((t) => t.kind === 'digit') && (
+                <p className="wbd-name-hint">
+                  A number starts with the numeric indicator, then uses the letters a to j as the digits 1 to 0.
                 </p>
               )}
             </div>
@@ -184,11 +202,42 @@ export default function NameInBraille() {
           </p>
           {result.status === 'ok' ? (
             <>
-              <button type="button" className="wbd-print-btn wbd-noprint" onClick={() => window.print()}>
-                Print the name card
-              </button>
-              <div className="wbd-card wbd-fit" style={fit}>
-                <p className="wbd-card-kicker">World Braille Day, January 4</p>
+              <div className="wbd-card-actions wbd-noprint">
+                <button type="button" className="wbd-print-btn" onClick={() => window.print()}>
+                  Print the name card
+                </button>
+                <button
+                  type="button"
+                  className="wbd-print-btn wbd-share-btn"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (!cardRef.current) return;
+                    setBusy(true);
+                    setShareNote('');
+                    try {
+                      const blob = await cardImage(cardRef.current, {
+                        kicker: CARD_KICKER,
+                        print: result.print,
+                        note: CARD_NOTE,
+                      });
+                      const outcome = await shareOrSave(blob);
+                      if (outcome === 'saved') setShareNote('The card picture is saved to your downloads.');
+                      else if (outcome === 'shared') setShareNote('The card picture is shared.');
+                    } catch {
+                      setShareNote('The picture could not be made on this device. Printing still works.');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {canShare ? 'Share the card as a picture' : 'Save the card as a picture'}
+                </button>
+              </div>
+              <p className="wbd-name-hint wbd-noprint" aria-live="polite">
+                {shareNote}
+              </p>
+              <div className="wbd-card wbd-fit" style={fit} ref={cardRef}>
+                <p className="wbd-card-kicker">{CARD_KICKER}</p>
                 <p className="wbd-card-print">{result.print}</p>
                 <BrailleScroll watch={result.print}>
                   <BrailleText
@@ -201,15 +250,29 @@ export default function NameInBraille() {
                   />
                 </BrailleScroll>
                 <DotList rows={rows} className="wbd-dot-list wbd-card-dots" />
-                <p className="wbd-card-note">
-                  Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for
-                  reading by touch. From teachbraille.org.
-                </p>
+                <p className="wbd-card-note">{CARD_NOTE}</p>
               </div>
             </>
           ) : (
             <p className="wbd-text">The card appears here once the name above can be written.</p>
           )}
+        </div>
+      </section>
+
+      <section
+        className="wbd-section wbd-next-section wbd-noprint"
+        id="learn-to-read-it"
+        aria-labelledby="wbd-next-heading"
+      >
+        <div className="wbd-inner">
+          <h2 id="wbd-next-heading">Read it yourself</h2>
+          <p className="wbd-text">
+            Every letter on the card is made from the same six dots. The free course starts with the cell itself and has
+            you reading and writing your first letters in about ten minutes. No account, nothing to install.
+          </p>
+          <Link href="/learn/the-braille-cell" className="cta-button wbd-next-cta">
+            Start lesson 1: The Braille Cell
+          </Link>
         </div>
       </section>
     </>

@@ -6,7 +6,7 @@ import NameInBraille from '@/components/NameInBraille';
 import { APP_STORE_URL, CLASSROOM_PATHS, resolveStep } from '@/lib/world-braille-day';
 
 /*
- * Not yet in app/sitemap.ts or linked from the home page: both wait for go-live (Jackson's OK).
+ * In app/sitemap.ts; the home page links here from December 1 to January 31 and shows a banner on January 4.
  * "What the day is": facts from UN A/RES/73/161 (first observed 2019) and Britannica (born 1809, blind at three, code
  * at fifteen). Jackson 2026-12-07 (Inbox bb43e176): go ahead without Delaney's reply.
  */
@@ -14,7 +14,7 @@ import { APP_STORE_URL, CLASSROOM_PATHS, resolveStep } from '@/lib/world-braille
 export const metadata: Metadata = {
   title: 'World Braille Day Activities for Braille Literacy Month',
   description:
-    'Free World Braille Day and Braille Literacy Month activities for January: write a name in braille, print a name card, and follow a ten minute, thirty minute or one week classroom path. No account needed.',
+    'Free World Braille Day and Braille Literacy Month activities for January: write a name or message in braille, print or share a name card, and follow a ten minute, thirty minute or one week classroom path. No account needed.',
   alternates: { canonical: 'https://teachbraille.org/world-braille-day' },
   openGraph: {
     title: 'World Braille Day Activities for Braille Literacy Month | TeachBraille.org',

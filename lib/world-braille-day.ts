@@ -3,20 +3,21 @@
  * classroom paths.
  *
  * The name box writes uncontracted UEB through lib/braille/transcribe.ts and nothing else. It
- * accepts only what a name needs and the transcriber is checked for: the letters a to z in either
- * case, spaces, hyphens and apostrophes. Anything else (accented letters, digits, other
- * punctuation) is refused and pointed out, never dropped or guessed, because a name with a letter
- * silently missing is a different name. Nothing typed leaves the browser.
+ * accepts what a name or a short message needs and the transcriber is checked for: the letters a to
+ * z in either case, the digits 0 to 9, spaces, hyphens, apostrophes, and the period, comma,
+ * exclamation mark and question mark. Anything else (accented letters, other punctuation) is
+ * refused and pointed out, never dropped or guessed, because a name with a letter silently missing
+ * is a different name. Nothing typed leaves the browser.
  */
 import { type InventoryItem } from '@/lib/braille/inventory';
 import { describeCells } from '@/lib/braille/prose';
 import { type BrailleToken, TranscriptionError, transcribeTokens } from '@/lib/braille/transcribe';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 
-export const NAME_MAX_LENGTH = 30;
+export const NAME_MAX_LENGTH = 40;
 
 /** One print character the name box can write. */
-const WRITABLE_RE = /^[A-Za-z '’-]$/;
+const WRITABLE_RE = /^[A-Za-z0-9 '’.,!?-]$/;
 
 export function isWritable(ch: string): boolean {
   return WRITABLE_RE.test(ch);
@@ -95,8 +96,29 @@ export const SAMPLE_NAMES: readonly string[] = [
   'zoe',
 ];
 
+/**
+ * Short messages that exercise the numbers and punctuation the box writes (numeric indicator, a
+ * letter a to j after a digit, a period or comma ending a number, a question mark at the start),
+ * checked against liblouis with the names.
+ */
+export const SAMPLE_MESSAGES: readonly string[] = [
+  'Happy birthday, Louis!',
+  'Happy World Braille Day!',
+  'Jan 4, 1809',
+  'Born in 1809.',
+  'Room 12B',
+  'Class 3b',
+  'Is it 2026?',
+  'Why not?',
+  '?!',
+  'Hi, Jo. Bye!',
+  '1.5 and 10,000',
+  "It's 4 o'clock.",
+  'Grade 3-B, 7 kids!',
+];
+
 export function brailleInventory(): InventoryItem[] {
-  return SAMPLE_NAMES.map((n) => {
+  return [...SAMPLE_NAMES, ...SAMPLE_MESSAGES].map((n) => {
     const r = nameToBraille(n);
     if (r.status !== 'ok') throw new Error(`world braille day: sample name "${n}" is not writable`);
     return {
@@ -192,6 +214,17 @@ export function resolveStep(step: PathStep): ResolvedStep {
 export function isWorldBrailleDaySeason(now: Date): boolean {
   const month = now.getUTCMonth();
   return month === 11 || month === 0;
+}
+
+/**
+ * January 4 itself, as the day is lived in the United States: from midnight Eastern (05:00 UTC on
+ * January 4) to midnight Hawaii (10:00 UTC on January 5). The home page shows its World Braille Day
+ * banner in this window, any year, with no deploy (it regenerates hourly).
+ */
+export function isWorldBrailleDay(now: Date): boolean {
+  const y = now.getUTCFullYear();
+  const t = now.getTime();
+  return t >= Date.UTC(y, 0, 4, 5) && t < Date.UTC(y, 0, 5, 10);
 }
 
 /** The iPhone and iPad app on the App Store. */

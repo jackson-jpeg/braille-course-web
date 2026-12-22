@@ -15,9 +15,11 @@ import {
   EXAMPLE_NAME,
   NAME_MAX_LENGTH,
   PATH_GAMES,
+  SAMPLE_MESSAGES,
   SAMPLE_NAMES,
   brailleInventory,
   dotRows,
+  isWorldBrailleDay,
   isWorldBrailleDaySeason,
   isWritable,
   nameToBraille,
@@ -28,7 +30,20 @@ import { GAMES } from '@/lib/games/catalog';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
-const WRITABLE = [...LETTERS, ...LETTERS.map((l) => l.toUpperCase()), ' ', '-', "'", '’'];
+const DIGITS = [...'0123456789'];
+const WRITABLE = [
+  ...LETTERS,
+  ...LETTERS.map((l) => l.toUpperCase()),
+  ...DIGITS,
+  ' ',
+  '-',
+  "'",
+  '’',
+  '.',
+  ',',
+  '!',
+  '?',
+];
 
 function okTokens(raw: string) {
   const r = nameToBraille(raw);
@@ -36,8 +51,89 @@ function okTokens(raw: string) {
   return r;
 }
 
+/*
+ * Known UEB cells, typed here from the rulebook (ICEB Rules of UEB, 2024) and not from lib/braille,
+ * so the box's output is checked against an independent answer. Each cell is its raised dots.
+ */
+const K = {
+  cap: [6],
+  num: [3, 4, 5, 6],
+  g1: [5, 6],
+  period: [2, 5, 6],
+  comma: [2],
+  excl: [2, 3, 5],
+  quest: [2, 3, 6],
+  apos: [3],
+  hyphen: [3, 6],
+  a: [1],
+  b: [1, 2],
+  c: [1, 4],
+  d: [1, 4, 5],
+  e: [1, 5],
+  f: [1, 2, 4],
+  g: [1, 2, 4, 5],
+  h: [1, 2, 5],
+  i: [2, 4],
+  j: [2, 4, 5],
+  k: [1, 3],
+  l: [1, 2, 3],
+  m: [1, 3, 4],
+  n: [1, 3, 4, 5],
+  o: [1, 3, 5],
+  p: [1, 2, 3, 4],
+  r: [1, 2, 3, 5],
+  s: [2, 3, 4],
+  t: [2, 3, 4, 5],
+  u: [1, 3, 6],
+  w: [2, 4, 5, 6],
+  y: [1, 3, 4, 5, 6],
+} as const;
+type Known = keyof typeof K;
+const cellsOf = (raw: string) =>
+  okTokens(raw)
+    .tokens.filter((t) => t.kind !== 'space')
+    .flatMap((t) => t.cells.map((c) => [...c].sort((x, y) => x - y)));
+const known = (...signs: Known[]) => signs.map((s) => [...K[s]]);
+
+describe('name box: numbers and punctuation against known UEB cells', () => {
+  test.each([
+    // digits are a to j after the numeric indicator (6.1)
+    ['1234567890', known('num', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j')],
+    ['2026', known('num', 'b', 'j', 'b', 'f')],
+    // a space ends the number; a new number takes the indicator again (6.1.2)
+    ['Jan 4, 1809', known('cap', 'j', 'a', 'n', 'num', 'd', 'comma', 'num', 'a', 'h', 'j', 'i')],
+    // period and comma inside a number stay in numeric mode (6.2.1)
+    ['1.5', known('num', 'a', 'period', 'e')],
+    ['10,000', known('num', 'a', 'j', 'comma', 'j', 'j', 'j')],
+    // a lowercase a to j right after a digit takes the grade 1 indicator (6.5.2); a capital does not
+    ['3b', known('num', 'c', 'g1', 'b')],
+    ['Room 12B', known('cap', 'r', 'o', 'o', 'm', 'num', 'a', 'b', 'cap', 'b')],
+    // letters after k need no indicator
+    ['4 kids', known('num', 'd', 'k', 'i', 'd', 's')],
+    // punctuation (7.x)
+    ['Hi!', known('cap', 'h', 'i', 'excl')],
+    ['Why?', known('cap', 'w', 'h', 'y', 'quest')],
+    ['Hi, Jo.', known('cap', 'h', 'i', 'comma', 'cap', 'j', 'o', 'period')],
+    ['Born in 1809.', known('cap', 'b', 'o', 'r', 'n', 'i', 'n', 'num', 'a', 'h', 'j', 'i', 'period')],
+    // a question mark opening a sequence takes the grade 1 indicator (7.5.3)
+    ['?', known('g1', 'quest')],
+    // capitals: one letter (8.3), a whole word (8.4)
+    ['Louis', known('cap', 'l', 'o', 'u', 'i', 's')],
+    ['JO', [[6], [6], ...known('j', 'o')]],
+    ["It's 4.", known('cap', 'i', 't', 'apos', 's', 'num', 'd', 'period')],
+    ['Grade 3-B', known('cap', 'g', 'r', 'a', 'd', 'e', 'num', 'c', 'hyphen', 'cap', 'b')],
+  ] as [string, number[][]][])('"%s"', (text, expected) => {
+    expect(cellsOf(text)).toEqual(expected);
+  });
+
+  test('every digit and each of . , ! ? writes inside, before and after words and numbers', () => {
+    for (const ch of [...DIGITS, '.', ',', '!', '?'])
+      for (const s of [`a${ch}b`, `${ch}ab`, `ab${ch}`, `Ab ${ch}`, `1${ch}2`]) expect(okTokens(s).print).toBe(s);
+  });
+});
+
 describe('name box: what it writes', () => {
-  test('exactly the letters, space, hyphen and apostrophes are writable (every BMP code point checked)', () => {
+  test('exactly the letters, digits, space, hyphen, apostrophes and . , ! ? are writable (every BMP code point checked)', () => {
     const writable: string[] = [];
     for (let cp = 0; cp <= 0xffff; cp++) {
       const ch = String.fromCodePoint(cp);
@@ -50,10 +146,13 @@ describe('name box: what it writes', () => {
     for (const s of [`a${ch}b`, `${ch}ab`, `ab${ch}`, `AB${ch}CD`]) expect(okTokens(s).print).toBe(s);
   });
 
-  test.each(SAMPLE_NAMES)('sample "%s": cells are exactly the transcriber’s uncontracted UEB', (name) => {
-    const r = okTokens(name);
-    expect(cellsKey(r.tokens.flatMap((t) => t.cells))).toBe(cellsKey(transcribe(name)));
-  });
+  test.each([...SAMPLE_NAMES, ...SAMPLE_MESSAGES])(
+    'sample "%s": cells are exactly the transcriber’s uncontracted UEB',
+    (name) => {
+      const r = okTokens(name);
+      expect(cellsKey(r.tokens.flatMap((t) => t.cells))).toBe(cellsKey(transcribe(name)));
+    },
+  );
 
   test('a capital is written with the capital letter indicator, a capitalized word with the word indicator', () => {
     expect(okTokens('Louis').tokens[0].signId).toBe(INDICATORS.capitalLetter.id);
@@ -78,9 +177,11 @@ describe('name box: what it writes', () => {
   test.each([
     ['Zoë', ['ë']],
     ['José', ['é']],
-    ['Room 3', ['3']],
+    ['Room #3', ['#']],
     ['Ann & Bo', ['&']],
-    ['Jo.', ['.']],
+    ['Jo; Ann', [';']],
+    ['50%', ['%']],
+    ['“Hi”', ['“', '”']],
     ['<b>Jo</b>', ['<', '>', '/']],
     ['Zoë', ['ë']], // decomposed ë is normalized first, then refused
   ])('"%s" is refused and the unwritable characters named', (name, bad) => {
@@ -102,13 +203,19 @@ describe('name box: what it writes', () => {
   test('the page’s braille is registered with the site inventory (checked against liblouis)', () => {
     const mine = siteInventory().filter((i) => i.where === 'page:world-braille-day');
     expect(mine).toEqual(brailleInventory());
-    expect(mine.map((i) => i.print)).toEqual([...SAMPLE_NAMES]);
+    expect(mine.map((i) => i.print)).toEqual([...SAMPLE_NAMES, ...SAMPLE_MESSAGES]);
+    // the messages checked against liblouis use every digit and every sign the box adds
+    const used = new Set(SAMPLE_MESSAGES.flatMap((m) => okTokens(m).tokens.map((t) => t.signId)));
+    for (const id of ['numeric', 'grade1Symbol', 'period', 'comma', 'exclamation', 'question']) {
+      expect([...used].some((u) => u === id || u.endsWith(id))).toBe(true);
+    }
+    expect(new Set(SAMPLE_MESSAGES.join('').replace(/\D/g, ''))).toEqual(new Set(DIGITS));
   });
 });
 
 describe('name box: the component', () => {
   function typeName(value: string) {
-    fireEvent.change(screen.getByLabelText('Your name, or a short word'), { target: { value } });
+    fireEvent.change(screen.getByLabelText('Your name, or a short message'), { target: { value } });
   }
 
   test('shows the example name in braille and on the card, drawn correctly', () => {
@@ -208,8 +315,12 @@ describe('name box: the component', () => {
   });
 
   test('the component source has no network, storage or tracking calls', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'components', 'NameInBraille.tsx'), 'utf8');
-    expect(src).not.toMatch(/fetch\(|sendBeacon|localStorage|sessionStorage|track\(|umami|history\.|router/i);
+    for (const f of ['NameInBraille.tsx', 'wbd-card-image.ts']) {
+      const src = fs.readFileSync(path.join(ROOT, 'components', f), 'utf8');
+      expect(src).not.toMatch(
+        /fetch\(|sendBeacon|localStorage|sessionStorage|track\(|umami|history\.|router|XMLHttpRequest|WebSocket|\?name=/i,
+      );
+    }
   });
 });
 
@@ -302,5 +413,40 @@ describe('going live: sitemap and the home page link', () => {
       jest.useRealTimers();
     }
     expect(homeRevalidate).toBe(3600);
+  });
+
+  test('World Braille Day is January 4 from midnight Eastern to midnight Hawaii, every year', () => {
+    for (const y of [2027, 2028, 2031]) {
+      expect(isWorldBrailleDay(new Date(Date.UTC(y, 0, 4, 4, 59)))).toBe(false);
+      expect(isWorldBrailleDay(new Date(Date.UTC(y, 0, 4, 5, 0)))).toBe(true);
+      expect(isWorldBrailleDay(new Date(Date.UTC(y, 0, 4, 23, 0)))).toBe(true);
+      expect(isWorldBrailleDay(new Date(Date.UTC(y, 0, 5, 9, 59)))).toBe(true);
+      expect(isWorldBrailleDay(new Date(Date.UTC(y, 0, 5, 10, 0)))).toBe(false);
+      expect(isWorldBrailleDay(new Date(Date.UTC(y - 1, 11, 25, 12)))).toBe(false);
+    }
+  });
+
+  test('on January 4 the home page shows the banner instead of the season link; other days it does not', () => {
+    const at = (iso: string) =>
+      jest.useFakeTimers({ doNotFake: ['setTimeout', 'setInterval'] }).setSystemTime(Date.parse(iso));
+    try {
+      at('2027-01-04T15:00:00Z');
+      const day = render(<HubPage />);
+      const banner = day.getByRole('complementary', { name: 'World Braille Day' });
+      expect(banner.textContent).toContain('Today is World Braille Day');
+      expect(banner.querySelector('a')?.getAttribute('href')).toBe('/world-braille-day');
+      expect(banner.textContent).not.toContain('—');
+      expect(day.container.querySelector('.hub-hero-season')).toBeNull();
+      day.unmount();
+
+      for (const iso of ['2027-01-03T15:00:00Z', '2027-01-06T15:00:00Z', '2026-12-10T12:00:00Z']) {
+        at(iso);
+        const other = render(<HubPage />);
+        expect(other.queryByRole('complementary', { name: 'World Braille Day' })).toBeNull();
+        other.unmount();
+      }
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
