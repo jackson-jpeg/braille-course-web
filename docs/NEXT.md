@@ -86,10 +86,7 @@ Nothing waiting. Measure lessons 11, 15, 16 and wrap-up completed of opened with
 
 Follow-up: at 375 the keyboard keys line still shows on touch in some writer states (live too).
 
-Next batch, checked, filed 2026-12-21 ~23:20Z as Inbox 3e568457 (Approve: "Put both live"; not live): `reading-sentences-read` 3903792, then `home-starts-lesson` 341fa3e on top (both pushed; worktrees /root/scratch/bcw-rs, /root/scratch/bcw-home). On his tap: fast-forward or merge `master` to `home-starts-lesson`, read back, remove both.
-8. Reading Contracted Sentences (30% of 27) had no sentences in it; it now shows six Sentence Decoder sentences to read, each with Show sentence and its contractions, a clearer intro and a tip that teaches. Picture `/root/scratch/bcw-1300/8-reading-sentences.png`.
-9. Home to lesson 1 (the lead 15:22Z): the home hero's "Start the free course" opened the lesson list; it now opens lesson 1, or "Resume the free course" to a returning learner's lesson, by one rule shared with the course page (no braille data added to the home page). Picture `9-home-starts-lesson.png`.
-Full check on `home-starts-lesson` 2026-12-21 ~18:15Z: 2555 tests, fixture unchanged, geometry 0 in 6601 cells, axe 0 on 144 pages (rerun alone after a page-load timeout), measure 0, format clean after a fix; Reading Sentences (learn, sentences with answers, tip, writer, wrong answer, practice, menu) and home (hero, buttons, landing on lesson 1, menu) looked at, three sizes, light and dark (no dark styles; differences are the hero's animation), plus live before.
+- [x] LIVE 2026-12-22 00:36Z (`299e5bb`, Jackson approved Inbox `3e568457`): Reading Contracted Sentences shows six sentences to read (Show sentence, contractions, clearer intro, a tip that teaches); the home "Start the free course" opens lesson 1 ("Resume" for a returning learner). Merged as checked (tree identical to 341fa3e apart from NEXT); Vercel build green. Read back on teachbraille.org at 375, 390 and 430: lesson sentences, answers, tip, writer, wrong answer, locked practice, menu; home button lands on /learn/the-braille-cell at every size (no lesson finished). Both worktrees and branches removed, local and remote.
 
 ## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
 
