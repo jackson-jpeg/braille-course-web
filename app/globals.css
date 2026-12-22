@@ -16026,7 +16026,15 @@ summary.faq-question::after {
   grid-template-columns: 1fr;
 }
 .csprint-choices-word .csprint-cells {
-  gap: 12px;
+  gap: 10px;
+}
+/* Room for the choice number in the corner: ten 24px cells and their gaps (330px) between 32px sides. */
+.csprint-choices-word .csprint-choice {
+  padding-left: 32px;
+  padding-right: 32px;
+}
+.csprint-choices-word .csprint-cell-small {
+  width: 24px;
 }
 @media (max-width: 560px) {
   .csprint-choices.csprint-choices-long {
@@ -16050,6 +16058,10 @@ summary.faq-question::after {
     gap: 2px;
   }
   /* Two 7px dots and the 3px between them fill the 17px cell exactly, so the 8px between cells stays visible. */
+  .csprint-choices-word .csprint-choice {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .csprint-choices-word .csprint-cell-small {
     width: 17px;
   }
