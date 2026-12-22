@@ -16012,11 +16012,21 @@ summary.faq-question::after {
   height: 60px;
   gap: 5px;
 }
-/* Whole words (compound words, prefixes and suffixes) run to ten cells: smaller cells, so a word fits a phone */
+/* Whole words (compound words, prefixes and suffixes) run to ten cells: smaller cells, one answer per row, and
+   the space between cells about half a cell wide so each cell still reads as a cell. */
+.csprint-prompt .csprint-cells-word {
+  gap: 14px;
+}
 .csprint-cells-word .csprint-cell-large {
-  width: 34px;
-  height: 48px;
+  width: 30px;
+  height: 42px;
   gap: 4px;
+}
+.csprint-choices.csprint-choices-word {
+  grid-template-columns: 1fr;
+}
+.csprint-choices-word .csprint-cells {
+  gap: 12px;
 }
 @media (max-width: 560px) {
   .csprint-choices.csprint-choices-long {
@@ -16030,19 +16040,17 @@ summary.faq-question::after {
     height: 50px;
     gap: 4px;
   }
-  .csprint-prompt .csprint-cells-word {
-    gap: 5px;
+  .csprint-prompt .csprint-cells-word,
+  .csprint-choices-word .csprint-cells {
+    gap: 8px;
   }
   .csprint-cells-word .csprint-cell-large {
-    width: 26px;
-    height: 36px;
-    gap: 3px;
-  }
-  .csprint-choices-word .csprint-cells {
-    gap: 4px;
+    width: 18px;
+    height: 26px;
+    gap: 2px;
   }
   .csprint-choices-word .csprint-cell-small {
-    width: 20px;
+    width: 18px;
   }
 }
 .csprint-focus {
