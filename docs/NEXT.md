@@ -11,7 +11,8 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] IN PROGRESS (the lead 15:20Z 2026-12-22): two new lessons on branch `two-lessons` (worktree /root/scratch/bcw-2l): Compound Words and Prefixes and Suffixes (ICEB 10.11 Bridging, 12 rulebook words each, liblouis agrees on all), Sprint sets "Compound words" and "Prefixes and suffixes"; then the course walk at 375/390/430, WebKit and Chromium, light and dark; ONE Jackson item "Teach Braille: two new lessons + phone fixes" with 390 shots. Candidate for later: Spelling It Out (ICEB 5.3 to 5.5), liblouis disagrees with every rulebook example.
+- [ ] WAITING on Jackson (Inbox 47c02d00, filed 2026-12-22): branch `two-lessons` (worktree /root/scratch/bcw-2l, head 41bca7a, all checks green). On Approve: merge to master, heavy build, push, read back live at 375/390/430 (never complete lessons on live), tick here, remove worktree and branch. Ships lessons 22 Compound Words and 23 Prefixes and Suffixes, two Sprint sets, the long-word phone fix (4 live lessons too) and the Mixed review reveal fix.
+- [ ] Later candidate: Spelling It Out (ICEB 5.3 to 5.5). liblouis disagrees with every rulebook example (repeats ⠰ for grade 1 word and passage indicators), so it needs discrepancies.ts entries with citations first.
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
 - [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
