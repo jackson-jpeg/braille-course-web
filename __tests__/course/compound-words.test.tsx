@@ -135,15 +135,26 @@ test('no em dash in the lesson copy', () => {
     expect(t).not.toContain('—');
 });
 
-test('a reading word of seven cells or more is marked long (smaller dots on a phone), a shorter one is not', () => {
+test('a reading word of 7 to 10 cells is marked long (smaller dots on a phone), a shorter one is not', () => {
   const { prev, next } = getAdjacentLessons(lesson.slug);
   const { container } = render(<LessonRunner lesson={lesson} prev={prev} next={next} />);
   const cells = container.querySelectorAll('.lesson-reading-cells');
   COMPOUND_WORDS.forEach((b, i) =>
     expect([b.word.word, cells[i].classList.contains('lesson-reading-cells-long')]).toEqual([
       b.word.word,
-      b.word.cells.length >= 7,
+      b.word.cells.length >= 7 && b.word.cells.length <= 10,
     ]),
   );
   expect(COMPOUND_WORDS.some((b) => b.word.cells.length < 7)).toBe(true);
+});
+
+test('a reading word longer than 10 cells keeps the usual size (it wraps anyway)', () => {
+  const other = ALL_LESSONS.find((l) => l.slug === 'italic-bold-underline')!;
+  const { prev, next } = getAdjacentLessons(other.slug);
+  const { container } = render(<LessonRunner lesson={other} prev={prev} next={next} />);
+  const cells = container.querySelectorAll('.lesson-reading-cells');
+  const words = other.readingWords!;
+  const i = words.findIndex((w) => !w.word.includes(' ') && w.cells.length > 10);
+  expect(i).toBeGreaterThanOrEqual(0);
+  expect(cells[i].classList.contains('lesson-reading-cells-long')).toBe(false);
 });
