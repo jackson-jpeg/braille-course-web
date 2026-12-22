@@ -3,6 +3,11 @@ import BrailleHero from '@/components/BrailleHero';
 import Footer from '@/components/Footer';
 import { PRICING } from '@/lib/pricing';
 import Link from 'next/link';
+import StartCourseLink from '@/components/course/StartCourseLink';
+import { ALL_LESSONS } from '@/lib/course-curriculum';
+
+// Only slugs and titles cross to the client button (see StartCourseLink).
+const START_LESSONS = ALL_LESSONS.map(({ slug, title }) => ({ slug, title }));
 
 export const metadata: Metadata = {
   title: {
@@ -40,9 +45,7 @@ export default function HubPage() {
             <Link href="/appointments" className="cta-button">
               Request a session
             </Link>
-            <Link href="/learn" className="hub-hero-secondary">
-              Start the free course
-            </Link>
+            <StartCourseLink lessons={START_LESSONS} className="hub-hero-secondary" />
           </div>
         </div>
       </section>

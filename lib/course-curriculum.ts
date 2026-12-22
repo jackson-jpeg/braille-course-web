@@ -37,6 +37,8 @@ import { type ContractedWord, contractedPhrase, contractedWord } from './braille
 import { describeCell, describeCells, loweredLetterOfCell, renderProse } from './braille/prose';
 import type { Emphasis, InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
+import { CONTRACTED_SENTENCES } from './sentence-bank';
+import { contractedSentence } from './sentence-generator';
 
 /** Something the learner writes in the drill: one or more cells. */
 export interface CharItem {
@@ -357,6 +359,35 @@ export const LOWER_GROUPSIGN_PUNCTUATION_TWINS: readonly (readonly [string, stri
   const p = EARLIER_PUNCTUATION.find((s) => s.cells.length === 1 && describeCells(s.cells) === cells);
   return p ? [[t, p.name] as const] : [];
 });
+
+/**
+ * Reading Contracted Sentences shows sentences to read before the Sentence Decoder opens (it showed none: the
+ * learner wrote three cells and waited on a locked game). Each is a Sentence Decoder sentence, so it is already
+ * checked against liblouis, and each leans on a different family the course taught.
+ */
+const READING_SENTENCE_PRINTS = [
+  'The child can go out.',
+  'She was in the park.',
+  'I shall bring the cake.',
+  'Bread and cheese are for us.',
+  'Was it enough for you?',
+  'Dad will begin the concert.',
+] as const;
+export const READING_SENTENCES: readonly { sentence: ContractedWord; contractions: string[] }[] =
+  READING_SENTENCE_PRINTS.map((print) => {
+    const spec = CONTRACTED_SENTENCES.find((s) => s.print === print);
+    if (!spec) throw new Error(`course-curriculum: "${print}" is not a Sentence Decoder sentence`);
+    const { tokens, cells } = contractedSentence(spec);
+    const contractions = [...new Set(tokens.filter((t) => t.kind === 'contraction').map((t) => t.print))];
+    return {
+      sentence: {
+        word: print,
+        pieces: tokens.filter((t) => t.print !== '').map((t) => ({ print: t.print, cells: t.cells })),
+        cells,
+      },
+      contractions,
+    };
+  });
 
 /** Quoted words in house style, commas and a closing mark inside the quotes: “begin,” “concert,” and “discover.” */
 function quoted(words: readonly { word: string }[], end = ''): string {
@@ -1555,13 +1586,20 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Combine letters and contractions into full sentences.',
         intro: [
-          'Real braille mixes letters and contractions together. Refresh three of the most common contractions below, then read complete contracted sentences in the Sentence Decoder below, the way a braille reader does.',
+          'Real braille mixes letters and contractions in every sentence. Read the six sentences below: each is built only from signs you have learned, and you can check each one yourself.',
+          'Then write three of the most common contractions, “the,” “and,” and “of,” to open the Sentence Decoder and read more.',
         ],
         chars: [contractionItem('the'), contractionItem('and'), contractionItem('of')],
+        readingHeading: 'Read These Sentences',
+        readingItemName: 'sentence',
+        readingIntro:
+          'Read one word at a time: a space ends each word. Then open the sentence to check yourself and see the contractions it uses.',
+        readingWords: READING_SENTENCES.map((r) => r.sentence),
+        readingNotes: READING_SENTENCES.map((r) => `contractions: ${r.contractions.join(', ')}`),
         practiceGameId: 'sentence-decoder',
         practiceGameLabel: 'Sentence Decoder',
         practiceGameProps: { fixedLevel: 'advanced' },
-        tip: 'Reading fluency comes from meeting the same patterns again and again. Keep going!',
+        tip: 'A cell standing alone between spaces is often a whole word: “c” alone is “can,” and the cell for “the” alone is “the.” Fluency comes from meeting these patterns again and again.',
       },
       {
         slug: 'wrap-up',
