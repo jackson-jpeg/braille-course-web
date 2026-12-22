@@ -120,6 +120,9 @@ describe('component', () => {
     for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
       expect(checkAllCells(container)).toEqual([]);
       labels.add(container.querySelector('.csprint-question-label')!.textContent!);
+      // The print keeps its own capitals (the prompt style is otherwise all capitals): "It." is not "IT."
+      const printed = container.querySelector('.csprint-prompt-text');
+      if (printed) expect(printed.classList.contains('csprint-prompt-text-as-printed')).toBe(true);
       const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
       fireEvent.click(choices[0]);
       const reveal = container.querySelector('.csprint-answer-reveal');

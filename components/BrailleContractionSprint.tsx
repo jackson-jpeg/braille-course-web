@@ -440,7 +440,9 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                   ))}
                 </span>
               ) : (
-                <span className="csprint-prompt-text">{question.spec.prompt.text}</span>
+                <span className={`csprint-prompt-text${isBridgeSet(focus) ? ' csprint-prompt-text-as-printed' : ''}`}>
+                  {question.spec.prompt.text}
+                </span>
               )}
             </div>
 
