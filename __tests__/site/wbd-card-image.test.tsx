@@ -116,7 +116,7 @@ describe('card picture: the braille is copied from the drawn cells', () => {
 
 describe('card picture: share or save, on this device only', () => {
   const blob = new Blob(['png'], { type: 'image/png' });
-  const nav = navigator as Navigator & { share?: unknown; canShare?: unknown };
+  const nav = navigator as unknown as Record<string, unknown>;
   afterEach(() => {
     delete nav.share;
     delete nav.canShare;
