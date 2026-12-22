@@ -16049,8 +16049,13 @@ summary.faq-question::after {
     height: 26px;
     gap: 2px;
   }
+  /* Two 7px dots and the 3px between them fill the 17px cell exactly, so the 8px between cells stays visible. */
   .csprint-choices-word .csprint-cell-small {
-    width: 18px;
+    width: 17px;
+  }
+  .csprint-choices-word .csprint-dot {
+    width: 7px;
+    height: 7px;
   }
 }
 .csprint-focus {
@@ -16153,6 +16158,22 @@ summary.faq-question::after {
 }
 
 /* Wrong-answer reveal */
+/* The right word's braille under "Correct:" (Mixed review, compound words, prefixes and suffixes): one row of
+   small cells that wraps, never one cell per line. */
+.csprint-reveal-word {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.csprint-reveal-word .csprint-cell-small {
+  width: 17px;
+}
+.csprint-reveal-word .csprint-dot {
+  width: 7px;
+  height: 7px;
+}
 .csprint-answer-reveal {
   text-align: center;
   font-size: 0.82rem;
