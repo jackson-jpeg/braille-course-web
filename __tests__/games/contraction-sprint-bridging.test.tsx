@@ -1,0 +1,120 @@
+/**
+ * Contraction Sprint "Compound words" and "Prefixes and suffixes": the practice for the two ICEB 10.11
+ * (Bridging) lessons, and two sets on /games. Read a rulebook word, and pick its right braille over the tempting
+ * wrong spelling.
+ */
+import { render, fireEvent, act } from '@testing-library/react';
+import BrailleContractionSprint from '@/components/BrailleContractionSprint';
+import {
+  BRIDGE_WORDS,
+  bridgeSpecsByKind,
+  brailleInventory,
+  isCorrect,
+  nextSetQuestion,
+} from '@/lib/games/contraction-sprint';
+import { cellsKey } from '@/lib/braille/ueb';
+import { seededRandom } from '@/lib/games/quiz';
+import { checkAllCells } from '../helpers/cells';
+
+const SETS = ['compounds', 'affixes'] as const;
+
+describe.each(SETS)('%s', (set) => {
+  const words = BRIDGE_WORDS[set];
+
+  test('one recognition and one recall question per rulebook word, each with one right answer', () => {
+    const k = bridgeSpecsByKind(set);
+    expect(k.recognition).toHaveLength(words.length);
+    expect(k.recall).toHaveLength(words.length);
+    expect(k.application).toEqual([]);
+    for (const spec of [...k.recognition, ...k.recall]) {
+      expect(isCorrect(spec, spec.answer)).toBe(true);
+      expect(spec.distractorPool.length).toBeGreaterThanOrEqual(3);
+      for (const d of spec.distractorPool) expect(isCorrect(spec, d)).toBe(false);
+      expect(new Set(spec.distractorPool.map((d) => d.key)).size).toBe(spec.distractorPool.length);
+    }
+    words.forEach((b, i) => {
+      expect(k.recognition[i].prompt.cells).toEqual(b.word.cells);
+      expect(k.recognition[i].answer.label).toBe(b.word.word);
+      expect(k.recall[i].prompt.text).toBe(b.word.word);
+      expect(k.recall[i].answer.cells).toEqual(b.word.cells);
+    });
+  });
+
+  test('every recall round offers the tempting wrong spelling', () => {
+    const k = bridgeSpecsByKind(set);
+    words.forEach((b, i) => {
+      const spec = k.recall[i];
+      expect(spec.alwaysShow).toHaveLength(1);
+      expect(spec.alwaysShow![0].key).toBe(cellsKey(b.mistake.cells));
+      expect(spec.distractorPool).toContain(spec.alwaysShow![0]);
+    });
+  });
+
+  test('random rounds always show 4 different choices with exactly one right answer, from both kinds', () => {
+    const rnd = seededRandom(11);
+    const kinds = new Set<string>();
+    for (let i = 0; i < 500; i++) {
+      const q = nextSetQuestion(set, [], rnd);
+      kinds.add(q.spec.prompt.kind);
+      expect(q.choices).toHaveLength(4);
+      expect(new Set(q.choices.map((c) => c.key)).size).toBe(4);
+      expect(q.choices.filter((c) => isCorrect(q.spec, c))).toEqual([q.choices[q.correctIndex]]);
+      if (q.spec.prompt.kind === 'recall') {
+        const b = words.find((w) => w.word.word === q.spec.prompt.text)!;
+        expect(q.choices.some((c) => c.key === cellsKey(b.mistake.cells))).toBe(true);
+      }
+    }
+    expect([...kinds].sort()).toEqual(['recall', 'recognition']);
+  });
+});
+
+test('the game inventory holds the rulebook spellings only, never a wrong one', () => {
+  const inv = brailleInventory();
+  for (const b of [...BRIDGE_WORDS.compounds, ...BRIDGE_WORDS.affixes]) {
+    expect(inv.some((x) => x.print === b.word.word && cellsKey(x.cells) === cellsKey(b.word.cells))).toBe(true);
+    expect(inv.some((x) => cellsKey(x.cells) === cellsKey(b.mistake.cells))).toBe(false);
+  }
+});
+
+describe('component', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    window.localStorage.clear();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  test.each([
+    ['compounds', 'Rapid-fire quiz: compound words'],
+    ['affixes', 'Rapid-fire quiz: prefixes and suffixes'],
+  ] as const)('lesson mode (%s): its own wording, cells drawn right, the note on a wrong answer', (set, title) => {
+    const { container, getByText } = render(<BrailleContractionSprint focus={set} />);
+    expect(getByText(title)).toBeTruthy();
+    fireEvent.click(getByText('Start Sprint'));
+    const labels = new Set<string>();
+    let notes = 0;
+    for (let i = 0; i < 40 && !container.textContent!.includes('Play Again'); i++) {
+      expect(checkAllCells(container)).toEqual([]);
+      labels.add(container.querySelector('.csprint-question-label')!.textContent!);
+      const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
+      fireEvent.click(choices[0]);
+      const reveal = container.querySelector('.csprint-answer-reveal');
+      if (reveal) {
+        const text = reveal.textContent!;
+        const b = BRIDGE_WORDS[set].find((w) => text.includes(`${w.word.word}. ${w.note}`));
+        if (b) notes++;
+      }
+      act(() => {
+        jest.advanceTimersByTime(2500);
+      });
+    }
+    expect([...labels].sort()).toEqual(['Which is the right braille for this word?', 'Which word is this?']);
+    expect(notes).toBeGreaterThan(0);
+  });
+
+  test.each(['Compound words', 'Prefixes and suffixes'])('on /games, "%s" is a set button', (name) => {
+    const { getByRole } = render(<BrailleContractionSprint />);
+    const b = getByRole('button', { name });
+    fireEvent.click(b);
+    expect(b.getAttribute('aria-pressed')).toBe('true');
+  });
+});

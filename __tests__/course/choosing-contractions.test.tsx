@@ -25,11 +25,11 @@ const book = (
 
 beforeEach(() => clearProgress());
 
-test('it follows Shortforms and comes before Letters on Their Own', () => {
+test('it follows Shortforms and comes before Compound Words', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
   expect(ALL_LESSONS[i - 1].slug).toBe('shortforms');
-  expect(ALL_LESSONS[i + 1].slug).toBe('letters-on-their-own');
+  expect(ALL_LESSONS[i + 1].slug).toBe('compound-words');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'review' });
 });

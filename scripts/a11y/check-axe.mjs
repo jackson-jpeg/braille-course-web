@@ -149,6 +149,8 @@ for (const width of [1280, 390]) {
     'italic-bold-underline',
     'symbols',
     'accented-letters',
+    'compound-words',
+    'prefixes-and-suffixes',
   ]) {
     const reading = `/learn/${slug}`;
     // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:

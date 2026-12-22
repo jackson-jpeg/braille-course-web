@@ -35,10 +35,10 @@ const wordsign = (l: string) => ALPHABETIC_WORDSIGNS.find(([, x]) => x === l)![0
 
 beforeEach(() => clearProgress());
 
-test('it comes after Choosing Contractions and before Italic, Bold and Underline, with its Sprint set', () => {
+test('it comes after Prefixes and Suffixes and before Italic, Bold and Underline, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
-  expect(ALL_LESSONS[i - 1].slug).toBe('choosing-contractions');
+  expect(ALL_LESSONS[i - 1].slug).toBe('prefixes-and-suffixes');
   expect(ALL_LESSONS[i + 1].slug).toBe('italic-bold-underline');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'standalone' });

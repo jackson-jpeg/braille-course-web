@@ -15963,6 +15963,12 @@ summary.faq-question::after {
   height: 60px;
   gap: 5px;
 }
+/* Whole words (compound words, prefixes and suffixes) run to ten cells: smaller cells, so a word fits a phone */
+.csprint-cells-word .csprint-cell-large {
+  width: 34px;
+  height: 48px;
+  gap: 4px;
+}
 @media (max-width: 560px) {
   .csprint-choices.csprint-choices-long {
     grid-template-columns: 1fr;
@@ -15974,6 +15980,20 @@ summary.faq-question::after {
     width: 36px;
     height: 50px;
     gap: 4px;
+  }
+  .csprint-prompt .csprint-cells-word {
+    gap: 5px;
+  }
+  .csprint-cells-word .csprint-cell-large {
+    width: 26px;
+    height: 36px;
+    gap: 3px;
+  }
+  .csprint-choices-word .csprint-cells {
+    gap: 4px;
+  }
+  .csprint-choices-word .csprint-cell-small {
+    width: 20px;
   }
 }
 .csprint-focus {

@@ -36,6 +36,9 @@ import {
   cellsKey,
 } from '@/lib/braille/ueb';
 import {
+  AFFIX_WORDS,
+  type BridgeWord,
+  COMPOUND_WORDS,
   ENDING_WORDS,
   INITIAL_LETTER_WORDS,
   MIDDLE_WORDS,
@@ -410,7 +413,15 @@ export function nextFocusQuestion(
 /* ── Mixed review: every family at once, for the Choosing Contractions lesson ── */
 
 /** A practice set: one family (a focus set) or the mixed review of all of them. */
-export type SprintSet = SprintFocus | 'review' | 'standalone' | 'typeforms' | 'symbols' | 'accents';
+export type SprintSet =
+  | SprintFocus
+  | 'review'
+  | 'standalone'
+  | 'typeforms'
+  | 'symbols'
+  | 'accents'
+  | 'compounds'
+  | 'affixes';
 export const SPRINT_SETS: readonly SprintSet[] = [
   ...SPRINT_FOCUSES,
   'review',
@@ -418,6 +429,8 @@ export const SPRINT_SETS: readonly SprintSet[] = [
   'typeforms',
   'symbols',
   'accents',
+  'compounds',
+  'affixes',
 ];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
@@ -426,6 +439,8 @@ export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   typeforms: 'Italic, bold, underline',
   symbols: 'Symbols',
   accents: 'Accents',
+  compounds: 'Compound words',
+  affixes: 'Prefixes and suffixes',
 };
 
 /**
@@ -625,6 +640,52 @@ export function accentSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
 }
 let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
+/* ── Bridging (ICEB 10.11), for the Compound Words and Prefixes and Suffixes lessons ── */
+
+/** The rulebook words each bridging set drills. */
+export const BRIDGE_WORDS: Readonly<Record<'compounds' | 'affixes', readonly BridgeWord[]>> = {
+  compounds: COMPOUND_WORDS,
+  affixes: AFFIX_WORDS,
+};
+const printChoice = (w: ContractedWord): SprintChoice => ({ key: `word:${w.word}`, label: w.word });
+const spellingChoice = (w: ContractedWord): SprintChoice => ({
+  key: cellsKey(w.cells),
+  label: describeCells(w.cells),
+  cells: w.cells,
+});
+
+/**
+ * For each rulebook word:
+ * - recognition: its braille → the word in print; the other words of the set are the wrong choices;
+ * - recall: the word in print → its braille; the tempting wrong spelling (a sign across the join, or a sign left
+ *   out where the rule uses one) is always a choice, and the other words' braille fill the rest.
+ */
+export function bridgeSpecsByKind(set: 'compounds' | 'affixes'): Record<SprintQuestionKind, SprintSpec[]> {
+  const words = BRIDGE_WORDS[set];
+  const others = (b: BridgeWord) => words.filter((o) => o !== b);
+  return {
+    recognition: words.map((b) => ({
+      id: `contraction-sprint:${set}:recognition:${b.word.word}`,
+      prompt: { kind: 'recognition' as const, cells: b.word.cells },
+      answer: printChoice(b.word),
+      distractorPool: others(b).map((o) => printChoice(o.word)),
+    })),
+    recall: words.map((b) => {
+      // alwaysShow holds the very pool entry (buildChoices matches by reference).
+      const mistake = spellingChoice(b.mistake);
+      return {
+        id: `contraction-sprint:${set}:recall:${b.word.word}`,
+        prompt: { kind: 'recall' as const, text: b.word.word, word: b.word },
+        answer: spellingChoice(b.word),
+        distractorPool: [mistake, ...others(b).map((o) => spellingChoice(o.word))],
+        alwaysShow: [mistake],
+      };
+    }),
+    application: [],
+  };
+}
+const bridgeCache = new Map<'compounds' | 'affixes', Record<SprintQuestionKind, SprintSpec[]>>();
+
 const TYPEFORM_WEIGHTS: readonly [SprintQuestionKind, number][] = [
   ['recognition', 0.5],
   ['recall', 0.5],
@@ -637,6 +698,14 @@ export function nextSetQuestion(
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
+  if (set === 'compounds' || set === 'affixes') {
+    let byKind = bridgeCache.get(set);
+    if (!byKind) {
+      byKind = bridgeSpecsByKind(set);
+      bridgeCache.set(set, byKind);
+    }
+    return pickFrom(TYPEFORM_WEIGHTS, byKind, recentIds, random);
+  }
   if (set === 'accents') {
     accentCache ??= accentSpecsByKind();
     return pickFrom(TYPEFORM_WEIGHTS, accentCache, recentIds, random);
@@ -668,6 +737,9 @@ export function brailleInventory(): InventoryItem[] {
     ...focusWords('shortforms'),
     ...focusWords('middle-groupsigns'),
     ...PREFERENCE_WORDS.map((p) => p.word),
+    // Bridging: only the rulebook spellings; the wrong spellings are answers to reject, not braille to learn.
+    ...COMPOUND_WORDS.map((b) => b.word),
+    ...AFFIX_WORDS.map((b) => b.word),
   ]
     .map((w) => ({
       where: 'game:contraction-sprint',

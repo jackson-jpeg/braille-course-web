@@ -9,6 +9,7 @@ import {
   type SprintQuestionKind,
   type SprintSet,
   type SprintSpec,
+  BRIDGE_WORDS,
   SET_LABELS,
   FOCUS_TIME_LIMIT,
   SPRINT_SETS,
@@ -94,7 +95,16 @@ const ACCENT_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Find the cells for this accent',
   application: '',
 };
+/** Compound words, prefixes and suffixes: the ICEB 10.11 rulebook words. */
+const BRIDGE_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which word is this?',
+  recall: 'Which is the right braille for this word?',
+  application: '',
+};
+const isBridgeSet = (set: SprintSet | null): set is 'compounds' | 'affixes' =>
+  set === 'compounds' || set === 'affixes';
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (isBridgeSet(set)) return BRIDGE_LABELS[spec.prompt.kind];
   if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];
   if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];
   if (set === 'typeforms') return TYPEFORM_LABELS[spec.prompt.kind];
@@ -108,6 +118,8 @@ function questionLabel(set: SprintSet, spec: SprintSpec): string {
 
 /** Signs this many cells long (shortforms like "perceiving") get smaller cells and, on phones, one column. */
 const LONG_SIGN = 4;
+/** Whole words this many cells long (bridging words run to ten) get smaller cells still, to fit a phone. */
+const WORD_CELLS = 7;
 
 const cellsOf = (x: { cell?: Cell; cells?: readonly Cell[] }): readonly Cell[] | null =>
   x.cells ?? (x.cell ? [x.cell] : null);
@@ -288,6 +300,12 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
 
   function revealText(q: SprintQuestion): string {
     const answer = q.spec.answer;
+    if (isBridgeSet(focus)) {
+      // Say why: the word's rulebook note (the join, and the sign it stops or lets through).
+      const word = q.spec.prompt.word?.word ?? answer.label;
+      const b = BRIDGE_WORDS[focus].find((x) => x.word.word === word);
+      if (b) return `${word}. ${b.note}`;
+    }
     if (q.spec.prompt.kind === 'recall') return `${q.spec.prompt.text} is ${answer.label}`;
     if (q.spec.prompt.kind === 'application') {
       const pieces = q.spec.prompt.word!.pieces.map((p) => p.print).join(' + ');
@@ -400,9 +418,9 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
                 />
               ) : question.spec.prompt.kind === 'recognition' && promptCells ? (
                 <span
-                  className={`csprint-cells${promptCells.length >= LONG_SIGN ? ' csprint-cells-long' : ''}`}
+                  className={`csprint-cells${promptCells.length >= LONG_SIGN ? ' csprint-cells-long' : ''}${promptCells.length >= WORD_CELLS ? ' csprint-cells-word' : ''}`}
                   role="img"
-                  aria-label={`${focus === 'typeforms' ? 'Indicator' : focus === 'symbols' ? 'Symbol' : focus === 'accents' ? 'Accent' : 'Contraction'} cells, ${describeCells(promptCells)}`}
+                  aria-label={`${focus === 'typeforms' ? 'Indicator' : focus === 'symbols' ? 'Symbol' : focus === 'accents' ? 'Accent' : isBridgeSet(focus) ? 'Word' : 'Contraction'} cells, ${describeCells(promptCells)}`}
                 >
                   {promptCells.map((c, j) => (
                     <BrailleCell
@@ -420,7 +438,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
 
             {/* 2×2 choices */}
             <div
-              className={`csprint-choices${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= LONG_SIGN) ? ' csprint-choices-long' : ''}`}
+              className={`csprint-choices${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= LONG_SIGN) ? ' csprint-choices-long' : ''}${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= WORD_CELLS) ? ' csprint-choices-word' : ''}`}
               role="group"
               aria-label="Answer choices"
             >
