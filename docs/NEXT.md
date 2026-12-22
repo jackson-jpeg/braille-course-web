@@ -11,7 +11,16 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- Every open item waits on Jackson (2026-12-06); see Needs Jackson. Nothing workable here until one answers.
+Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
+
+- [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
+- [x] (LIVE 2026-12-21 c655ebe, Jackson approved Inbox 2ba89c4f; read back on teachbraille.org/learn/letters-a-j at 390) (was: Inbox 2ba89c4f with before/after (refiled from the lead lane: 0b1b8d65 lacked --tried); the lead 01:14Z: learner-facing goes live only by his tap) Writer "Show me" (biggest gap from a new-learner walk 2026-12-20: lessons 2 to 4 show only "Write: d", examples ~1,300 px above the pad on a phone): reveals the current cell's dots on request, counts as not first try. Branch `writer-show-me` at 8fe5f55 (adds: comma fix "a, dot 1", also lesson 1), full check passed at 7e335a2, rebuild 8fe5f55 2512 tests (2512 tests, geometry 0 in 6255 cells, axe 0).
+- [x] (LIVE 2026-12-21 c655ebe, Jackson approved Inbox a08c15de; read back on /practice at 390, last stop shows Keep going: the full course) (was: Inbox a08c15de with before/after (refiled, was fc56bd1f)) Practice to course: after World 3's last stop the finish offers "Keep going: the full course" (/learn). Branch `practice-to-course` at bf79715 (adds: practice buttons use the site font), full check passed at 8a166c5, rebuild bf79715 2480 tests (2480 tests, geometry 0 in 6255 cells, axe 0).
+- [x] LIVE 2026-12-20 (`e20e8b8`, the lead's yes): lesson 1 (The Braille Cell) says "New to the six dots? Warm up with Meet the Six, a guided letter practice." linking /practice. Read back on teachbraille.org; not on other lessons.
+
+- [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) Game pages for search, branch `games-seo` at e3e51da, pushed, all checks green (2461 tests
+- [x] (MOVED to Needs Jackson 2026-12-17: waits on the lead) website World 2 (letters k to t, Notes item (1))
+- [x] (MOVED to Needs Jackson 2026-12-18: built, in the same Approve as Meet the Six) Website World 3 (u to w, as the app), branch `world-3` at 1f563a5.
 - [x] Admin mail and backend fix list (lead, 2026-11-30) LIVE through `7b89710`; FYI with shots in For Jackson 2026-12-04.
 - [x] UX pass items 1 to 11 (lead 05:37Z 2026-11-30): ALL LIVE 2026-12-05. 4 games index, 5 lesson cells, 6 serif course headings, 7 smaller braille headers and no hover hint on touch, 8 no lone last card, 9 Summer price in the facts row, 10 Request a session, 11 one FAQ icon. Shots in For Jackson ("2026-12-05 Teach Braille UX pass").
 - [x] Follow-up to item 6 (lead 16:45Z 2026-12-05: yes): /support and /policies h3 subheads in the display face, LIVE 2026-12-05.
@@ -69,12 +78,30 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: 3 waits on the lead, 5 on the Mac swap) Next five
 - [x] (MOVED to Needs Jackson 2026-11-19 09:01Z: proposal with the lead, `teachbraille-bingo-pill-target`) Bingo Beginner pill target-size
 
+## Ready for Jackson's tap
+
+Nothing waiting. Measure lessons 11, 15, 16 and wrap-up completed of opened with the dated reads.
+
+- [x] LIVE 2026-12-21 16:04Z (`df31d73`, Jackson approved Inbox `581e0112`): seven course fixes in one push: phone fit for long sign names and Show me, lesson 11 notes, writer names a cell once, lower signs name their letter, Lower Wordsigns says its rule once, Lower Groupsigns shows 12 words, Wrap-up finish button first and Bingo open. Merged as checked (tree identical to the 11:25Z check apart from NEXT); Vercel build green. Read back on teachbraille.org at 375, 390 and 430: lesson 11 cards, lower cards, Lower Wordsigns, Lower Groupsigns with answers, wrap-up (not finished, to keep analytics clean); overflow measure 0 on every lesson. Seven worktrees and branches removed, local and remote.
+
+Follow-up: at 375 the keyboard keys line still shows on touch in some writer states (live too).
+
+- [x] LIVE 2026-12-22 00:36Z (`299e5bb`, Jackson approved Inbox `3e568457`): Reading Contracted Sentences shows six sentences to read (Show sentence, contractions, clearer intro, a tip that teaches); the home "Start the free course" opens lesson 1 ("Resume" for a returning learner). Merged as checked (tree identical to 341fa3e apart from NEXT); Vercel build green. Read back on teachbraille.org at 375, 390 and 430: lesson sentences, answers, tip, writer, wrong answer, locked practice, menu; home button lands on /learn/the-braille-cell at every size (no lesson finished). Both worktrees and branches removed, local and remote.
+
+## Dated follow-ups (not before the date; moved out of the Queue 2026-12-20 so the foreman does not send them early)
+
+- 2026-12-26 or later: goal-line completion (completed of opened) against docs/reviews/2026-11-18-learner-dropoff.md.
+- 2027-01-05 or later: lesson 1 completed of opened against 62%; Search Console impressions for /games/\* and /practice; the admin "Meet the Six Practice" table (counts since 2026-12-20).
+
 ## Needs Jackson
 
-- [ ] Mark as spam (Inbox 4766f630, jackson lane): after the SPAM SQL runs on Neon, merge branch `lead-spam`, check, push, read back. Detail: docs/sessions/2026-11-22.md, 2026-12-04 handoff.
-- [ ] World Braille Day copy from Delaney (Inbox bb43e176, moved to Jackson's lane 2026-12-05): her paragraph, keep or drop the paid-lessons line, alphabet sheet or not. Do not email or chase her. Branch `world-braille-day` is current with master (2026-12-06) and `scripts/wbd-golive.sh check` is green. When the copy arrives: worktree on the branch, copy in, commit, `check`, `merge`, `live`. Live by Dec 15.
-- [ ] Lesson 1 dot hint, "WRITE: a, dot 1" (Inbox 63387cb7, moved to Jackson's lane): build on yes.
-- [ ] Delaney's private session length and price (Inbox de443c75, jackson lane; suggested 60 minutes, $75). When answered, set both in lib/sessions.ts and its test; /appointments then shows "Sessions are <length>, <price> each."
+- [x] LIVE 2026-12-17 13:30Z (`d684394`, lead's OK): game pages for search, a how-to-play section and LearningResource JSON-LD on all 16 game pages. Read back at 390 px on /games/bingo; all 16 pages carry both. Follow-up: check Search Console impressions for /games/\* in about four weeks (mid-January).
+- [x] LIVE 2026-12-18 06:09Z (`195d284`, Jackson approved 965b1ede): Meet the Six letter practice a to z at /practice (3 worlds, 24 stops) and one link from the Games page. Read back at 390 px: first stop plays, all three worlds show, Games link present. Worktrees and branches removed. Follow-up: Search Console for /practice in mid-January; home-page link only if the lead asks.
+
+- [x] Mark as spam (Inbox 4766f630): LIVE 2026-12-07, 38f6fbb. SQL run on Neon by the lead 17:48Z; admin Leads list not read back (needs the admin login).
+- [ ] World Braille Day (Inbox bb43e176): Jackson 2026-12-07 "move forward w/o her reply"; the lead 19:00Z said hold for her OK. Paragraph sourced and committed, branch `world-braille-day` at 086d86a, `check` all green (2524 tests). The `merge` step was blocked by the permission check; it waits for the lead or Jackson to settle hold or ship. Then `merge`, `live`. Live by Dec 15.
+- [x] Lesson 1 dot hint (Inbox 63387cb7): LIVE 2026-12-07, 38f6fbb. Measure lesson 1 completed of opened for 4 weeks against 62% (from 2026-12-08).
+- [x] Private sessions (Inbox de443c75): LIVE 2026-12-07, 38f6fbb. 60 minutes, $75, plus the financial assistance line on /appointments.
 - **DONE 2026-11-20 ~02:05Z: d1 to d4, both previews on 1.1.1 (COMPLETE), nothing submitted.** Was: **WAITS until 19:00Z UTC 2026-11-19 (peak hours, not a Jackson decision; lead item `teachbraille-preview-peak`)**: (UNBLOCKED 2026-11-19 14:21Z: Jackson restarted the Mac 14:17Z, swap 0 MB, `mac-sim` free. OFF-PEAK ONLY: start after 19:00Z. Check swap first (`ssh macbook "sysctl vm.swapusage"`, under 6144), then `cd /root/teachbraille-ios && git checkout preview-turn-split && TB_SKIP_STUDIO=1 hub-lock mac-sim --label "teachbraille preview turn iphone" -- bash scripts/preview-turn.sh iphone`, then d2 to d4 as in Needs Jackson. Do not push teachbraille-ios) Listing (d1) to (d4): preview turn, after 19:00Z
   - 2026-11-19 14:22Z: foreman sent it during peak (weekday 13:00 to 19:00 UTC); held, not started. Not a stop:
     it starts after 19:00Z.
@@ -227,7 +254,7 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
       (an anchor if it has a privacy section), and make sure the home page shows it. Test it; no em dashes.
 - [x] (LIVE 2026-11-19, `35215f4`) Checks through `heavy`: build, axe. Then merge to `master` (that deploys) and check live.
       0a. **Jackson, 2026-11-17 (Sessions message), next work, in this order:**
-- [ ] **(1) The second world of the free practice:** letters k to t with the same Meet the Six mechanic, then u
+- [x] (LIVE 2026-12-18, `195d284`: all three worlds a to z at /practice) **(1) The second world of the free practice:** letters k to t with the same Meet the Six mechanic, then u
       to z. Same liblouis checks (`npm run braille:oracle`, inventory registration) and axe pass, all through
       `heavy`, in a worktree. **Deployed when green** (his words; merge to `master` deploys). When it is live, file
       **one** Inbox item with screenshots (`needs-you`, for the lead).
@@ -240,14 +267,14 @@ In order. The latest session handoff is `docs/sessions/2026-11-20.md` (before it
       December 5). Prepare everything short of her copy: a script or exact command list for copy in, checks,
       merge, live check of the page and `sitemap.xml`. Keep the branch merge-clean with `master` (rebase or merge
       `master` into it after (1) lands, then rerun checks).
-- [ ] **(3) A Teach Braille playable update on unpossible.studio that shows the new world.** Find where that
+- [x] (DROPPED 2026-12-20, the lead on 56a1c5fd: Jackson's rule, Teach Braille stays separate from the studio; unpossible.studio does not show it) **(3) A Teach Braille playable update on unpossible.studio that shows the new world.** Find where that
       lives first (a worktree `/root/braille-unpossible` on branch `unpossible-analytics` exists and may belong
       to another session: look, do not touch until known). Follow that project's own deploy rules.
 
 1. **iOS 1.1.1: set up, not submitted** (1.1 approved, Jackson, 2026-11-17). Done in App Store Connect the same
    day: `newversion` (PREPARE_FOR_SUBMISSION), `build 202611170158`, `whatsnew` and `notes` (read back identical),
    `autorelease` (AFTER_APPROVAL), review recording attached (COMPLETE). **Left: `submit`, only on Jackson's word in
-   the session that runs it.** Original steps, for reference: when Apple approves iOS 1.1, on the Mac (`source ~/.sanger-build/secrets.env && cd ~/teachbraille-ios`):
+   the session that runs it.** Original steps, for reference: when Apple approves iOS 1.1, on the Mac (`source ~/.sanger-build/secrets.env && cd ~/Studio/Builds/teachbraille-ios`):
    `TB_VERSION=1.1.1 ruby scripts/asc/asc-store.rb newversion`, `build 202611170158`, `whatsnew`, `notes`,
    `autorelease`, `attach ~/Downloads/TeachBraille-iOS/review-recording/TeachBraille-App-Review-1.1.1.mp4`. Then
    `submit` only on Jackson's word, given in the session that runs it. Details: `teachbraille-ios/docs/1.1.1/HANDOFF.md`.

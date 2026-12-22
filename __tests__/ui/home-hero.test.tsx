@@ -8,7 +8,8 @@ test('the hero offers "Request a session" and "Start the free course" right afte
   const book = screen.getByRole('link', { name: 'Request a session' });
   const course = screen.getByRole('link', { name: 'Start the free course' });
   expect(book.getAttribute('href')).toBe('/appointments');
-  expect(course.getAttribute('href')).toBe('/learn');
+  // 2026-12-21: straight into lesson 1, not the lesson list (__tests__/course/home-start.test.tsx).
+  expect(course.getAttribute('href')).toBe('/learn/the-braille-cell');
   expect(hero.contains(book) && hero.contains(course)).toBe(true);
   // Order inside the hero: h1 (name, title), tagline, then the two buttons.
   const order = [...hero.querySelectorAll('h1, .hub-hero-subtitle, .hub-hero-actions')].map(

@@ -1,9 +1,9 @@
 /**
- * Difficulty system: unlock conditions and per-game settings.
+ * Difficulty system: per-game settings. Every level is open from the first visit (Jackson, 2026-12-14, at the
+ * request of Seedlings Braille Books): no wins are needed to play Intermediate or Advanced.
  */
 
 import { GameId, Difficulty } from './progress-types';
-import { getGameStats } from './progress-storage';
 
 export interface DifficultyConfig {
   label: string;
@@ -94,43 +94,4 @@ export function getDifficultyParams(gameId: GameId, difficulty: Difficulty): Rec
   };
 
   return params[gameId]?.[difficulty] || params[gameId]?.['beginner'] || {};
-}
-
-/** Check if a difficulty level is unlocked for a game */
-export function isDifficultyUnlocked(gameId: GameId, difficulty: Difficulty): boolean {
-  if (difficulty === 'beginner') return true;
-
-  const stats = getGameStats(gameId);
-
-  if (difficulty === 'intermediate') {
-    return stats.gamesWon >= 5;
-  }
-
-  if (difficulty === 'advanced') {
-    return stats.gamesWon >= 15 && stats.difficultyStats.intermediate.won >= 5;
-  }
-
-  return false;
-}
-
-/** Get suggestion message for difficulty upgrade */
-export function getDifficultySuggestion(gameId: GameId): string | null {
-  const stats = getGameStats(gameId);
-  const winRate = stats.gamesPlayed > 0 ? stats.gamesWon / stats.gamesPlayed : 0;
-
-  if (winRate >= 0.7 && stats.gamesWon >= 5) {
-    if (!isDifficultyUnlocked(gameId, 'intermediate')) return null;
-    if (stats.difficultyStats.intermediate.played === 0) {
-      return "You're doing great! Ready to try Intermediate?";
-    }
-  }
-
-  if (winRate >= 0.7 && stats.difficultyStats.intermediate.won >= 5) {
-    if (!isDifficultyUnlocked(gameId, 'advanced')) return null;
-    if (stats.difficultyStats.advanced.played === 0) {
-      return 'Impressive! Think you can handle Advanced?';
-    }
-  }
-
-  return null;
 }

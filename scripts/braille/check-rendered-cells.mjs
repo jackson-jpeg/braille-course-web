@@ -31,6 +31,7 @@ const games = [...catalog.matchAll(/\bid: '([a-z-]+)'/g)].map((m) => `/games/${m
 const pages = [
   '/',
   '/games',
+  '/practice',
   ...games,
   '/learn',
   '/intro',

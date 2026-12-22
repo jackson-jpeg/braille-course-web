@@ -34,9 +34,11 @@ import {
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
-import { describeCell, describeCells, renderProse } from './braille/prose';
+import { describeCell, describeCells, loweredLetterOfCell, renderProse } from './braille/prose';
 import type { Emphasis, InventoryItem } from './braille/inventory';
 import type { GameId } from './progress-types';
+import { CONTRACTED_SENTENCES } from './sentence-bank';
+import { contractedSentence } from './sentence-generator';
 
 /** Something the learner writes in the drill: one or more cells. */
 export interface CharItem {
@@ -139,13 +141,24 @@ function signItem(sign: { name: string; cells: readonly Cell[] }, note?: string)
   };
 }
 
+/**
+ * Lower signs are letters a to j moved down one row (be is b, were is g). Saying so turns a new shape into one
+ * the learner already knows; computed from the cells, so it is never claimed for a sign it does not fit.
+ */
+export function lowerShapeNote(c: Contraction): string | undefined {
+  if (c.kind !== 'lower-groupsign' && c.kind !== 'lower-wordsign') return undefined;
+  if (c.cells.length !== 1) return undefined;
+  const letter = loweredLetterOfCell(c.cells[0]);
+  return letter ? `Same shape as “${letter},” one row lower.` : undefined;
+}
+
 function contractionItem(text: string, kind?: Contraction['kind'], note?: string): CharItem {
   const c = getContraction(text, kind);
   return {
     print: c.text,
     cells: [...c.cells],
     cellNames: [`${c.text} contraction`],
-    note: note ?? c.usage,
+    note: [note ?? c.usage, lowerShapeNote(c)].filter(Boolean).join(' ') || undefined,
     source: 'contraction',
     contractionKind: c.kind,
   };
@@ -168,6 +181,37 @@ export const BATH = contractedWord('bath', ['b', 'a', 'th']);
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
 const LOWER_WORDSIGNS = CONTRACTIONS.filter((c) => c.kind === 'lower-wordsign').map((c) => c.text);
+
+/** The three lower wordsigns the lesson writes; the other three share a cell with a lower groupsign. */
+export const LOWER_WORDSIGN_DRILL = ['his', 'was', 'were'] as const;
+
+/** Each lower wordsign not drilled, with the lower groupsign that has the same cell. */
+export const LOWER_WORDSIGN_TWINS: readonly (readonly [string, string])[] = LOWER_WORDSIGNS.filter(
+  (w) => !(LOWER_WORDSIGN_DRILL as readonly string[]).includes(w),
+).map((w) => {
+  const cells = describeCells(getContraction(w, 'lower-wordsign').cells);
+  // Two groupsigns can share a cell (be and bb); the twin is the one the word starts with (enough: en).
+  const twin = CONTRACTIONS.find(
+    (g) => g.kind === 'lower-groupsign' && describeCells(g.cells) === cells && w.startsWith(g.text),
+  );
+  if (!twin) throw new Error(`course-curriculum: no lower groupsign shares a cell with ${w}`);
+  return [w, twin.text] as const;
+});
+
+/** ICEB 10.5.1: the lower wordsigns not used next to punctuation that has only lower dots. */
+export const LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER = CONTRACTIONS.filter(
+  (c) => c.kind === 'lower-wordsign' && c.rule === '10.5.1',
+).map((c) => c.text);
+
+/** The lesson's example pair, checked against liblouis g2 in the braille inventory. */
+export const LOWER_WORDSIGN_EXAMPLES = {
+  alone: contractedPhrase('his book', ['his', '= book']),
+  beforePeriod: contractedPhrase('his.', ['=his.']),
+} as const;
+
+function andList(words: readonly string[]): string {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
 
 /** A final-letter groupsign as a lesson item: two cells, named cell by cell. */
 function finalGroupsignItem(text: string): CharItem {
@@ -264,6 +308,97 @@ export const MIDDLE_WORDS: readonly ContractedWord[] = [
   contractedWord('tea', ['t', 'e', 'a']),
   contractedWord('ebb', ['e', 'b', 'b']),
 ];
+
+/**
+ * The words for the lower-groupsigns lesson (ICEB 10.6.2 and 10.6.8), checked against liblouis g2. The lesson
+ * showed none, and kept 21% of its learners (docs/reviews/2026-11-18-learner-dropoff.md). "start": be, con and
+ * dis begin a word; "anywhere": en and in at the start, middle and end; "notAtStart": be and con inside a word
+ * are spelled out. Only signs taught by this lesson are used (no st, ou or ed yet).
+ */
+export const LOWER_GROUPSIGN_WORDS = {
+  start: [
+    contractedWord('begin', ['be/lower-groupsign', 'g', 'in/lower-groupsign']),
+    contractedWord('become', ['be/lower-groupsign', 'c', 'o', 'm', 'e']),
+    contractedWord('concert', ['con/lower-groupsign', 'c', 'er/strong-groupsign', 't']),
+    contractedWord('content', ['con/lower-groupsign', 't', 'en/lower-groupsign', 't']),
+    contractedWord('discover', ['dis/lower-groupsign', 'c', 'o', 'v', 'er/strong-groupsign']),
+    contractedWord('dislike', ['dis/lower-groupsign', 'l', 'i', 'k', 'e']),
+  ],
+  anywhere: [
+    contractedWord('enter', ['en/lower-groupsign', 't', 'er/strong-groupsign']),
+    contractedWord('open', ['o', 'p', 'en/lower-groupsign']),
+    contractedWord('inside', ['in/lower-groupsign', 's', 'i', 'd', 'e']),
+    contractedWord('find', ['f', 'in/lower-groupsign', 'd']),
+  ],
+  notAtStart: [
+    contractedWord('rebel', ['r', 'e', 'b', 'e', 'l']),
+    contractedWord('second', ['s', 'e', 'c', 'o', 'n', 'd']),
+  ],
+} as const;
+
+/** Punctuation from the two punctuation lessons that shares its one cell with a lower groupsign ("dis" is the period). */
+const EARLIER_PUNCTUATION = [
+  PUNCTUATION.period,
+  PUNCTUATION.comma,
+  PUNCTUATION.question,
+  PUNCTUATION.exclamation,
+  PUNCTUATION.apostrophe,
+  PUNCTUATION.openQuote,
+  PUNCTUATION.closeQuote,
+  PUNCTUATION.hyphen,
+  PUNCTUATION.colon,
+];
+export const LOWER_GROUPSIGN_PUNCTUATION_TWINS: readonly (readonly [string, string])[] = [
+  'be',
+  'con',
+  'dis',
+  'en',
+  'in',
+].flatMap((t) => {
+  const cells = describeCells(getContraction(t, 'lower-groupsign').cells);
+  const p = EARLIER_PUNCTUATION.find((s) => s.cells.length === 1 && describeCells(s.cells) === cells);
+  return p ? [[t, p.name] as const] : [];
+});
+
+/**
+ * Reading Contracted Sentences shows sentences to read before the Sentence Decoder opens (it showed none: the
+ * learner wrote three cells and waited on a locked game). Each is a Sentence Decoder sentence, so it is already
+ * checked against liblouis, and each leans on a different family the course taught.
+ */
+const READING_SENTENCE_PRINTS = [
+  'The child can go out.',
+  'She was in the park.',
+  'I shall bring the cake.',
+  'Bread and cheese are for us.',
+  'Was it enough for you?',
+  'Dad will begin the concert.',
+] as const;
+export const READING_SENTENCES: readonly { sentence: ContractedWord; contractions: string[] }[] =
+  READING_SENTENCE_PRINTS.map((print) => {
+    const spec = CONTRACTED_SENTENCES.find((s) => s.print === print);
+    if (!spec) throw new Error(`course-curriculum: "${print}" is not a Sentence Decoder sentence`);
+    const { tokens, cells } = contractedSentence(spec);
+    const contractions = [...new Set(tokens.filter((t) => t.kind === 'contraction').map((t) => t.print))];
+    return {
+      sentence: {
+        word: print,
+        pieces: tokens.filter((t) => t.print !== '').map((t) => ({ print: t.print, cells: t.cells })),
+        cells,
+      },
+      contractions,
+    };
+  });
+
+/** Quoted words in house style, commas and a closing mark inside the quotes: “begin,” “concert,” and “discover.” */
+function quoted(words: readonly { word: string }[], end = ''): string {
+  const q = words.map((w) => w.word);
+  if (q.length === 1) return `“${q[0]}${end}”`;
+  if (q.length === 2) return `“${q[0]}” and “${q[1]}${end}”`;
+  return `${q
+    .slice(0, -1)
+    .map((w) => `“${w},”`)
+    .join(' ')} and “${q[q.length - 1]}${end}”`;
+}
 
 /** A shortform as a lesson item: two to five cells, named cell by cell. */
 function shortformItem(text: string): CharItem {
@@ -1027,12 +1162,14 @@ export const COURSE_MODULES: CourseModule[] = [
           P('The colon is {dots:colon}, the semicolon {dots:semicolon}, and the slash is two cells: {dots:slash}.'),
         ],
         chars: [
-          signItem(PUNCTUATION.openQuote),
-          signItem(PUNCTUATION.closeQuote),
-          signItem(PUNCTUATION.hyphen),
-          signItem(PUNCTUATION.dash),
-          signItem(PUNCTUATION.openParen),
-          signItem(PUNCTUATION.closeParen),
+          // Lesson 11 kept 24% (docs/reviews/2026-11-18-learner-dropoff.md) with six of seven signs bare; each note
+          // ties a new sign to one already known, and __tests__/course/punctuation-more-notes.test.ts checks each claim.
+          signItem(PUNCTUATION.openQuote, 'A lowered {lowered:openQuote}, the same cell as the question mark.'),
+          signItem(PUNCTUATION.closeQuote, 'A lowered {lowered:closeQuote}.'),
+          signItem(PUNCTUATION.hyphen, 'One cell, low in the cell.'),
+          signItem(PUNCTUATION.dash, 'Two cells. The second is the hyphen.'),
+          signItem(PUNCTUATION.openParen, 'Two cells. The closing one starts the same way.'),
+          signItem(PUNCTUATION.closeParen, 'Two cells. The first is the same as in the opening one.'),
           signItem(PUNCTUATION.colon, 'A lowered {lowered:colon}: {dots:colon}.'),
         ],
         examples: [
@@ -1126,19 +1263,26 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'grade2',
         summary: 'Contractions written in the lower part of the cell.',
         intro: [
-          'Lower groupsigns sit in the lower part of the cell, never using the top row. “be,” “con,” and “dis” stand for those letters at the beginning of a word; “en” and “in” can appear anywhere in a word.',
-          'Because they leave the top row empty, they’re easy to tell apart from the letter shapes you already know.',
+          'Lower groupsigns sit in the lower part of the cell, never using the top row. Each one is the shape of a letter from a to j, moved down one row; the note under each sign names its letter.',
+          `“be,” “con,” and “dis” are used only at the beginning of a word, with more letters after them: ${quoted(
+            LOWER_GROUPSIGN_WORDS.start.filter((_, i) => i % 2 === 0),
+            '.',
+          )} Inside a word, write the letters: ${quoted(LOWER_GROUPSIGN_WORDS.notAtStart)} are spelled out.`,
+          `“en” and “in” are used anywhere in a word: ${quoted(LOWER_GROUPSIGN_WORDS.anywhere, '.')}`,
+          `Write all five below, then read ${Object.values(LOWER_GROUPSIGN_WORDS).flat().length} words.`,
         ],
         chars: [
-          contractionItem('be', 'lower-groupsign'),
-          contractionItem('con', 'lower-groupsign'),
-          contractionItem('dis', 'lower-groupsign'),
-          contractionItem('en', 'lower-groupsign'),
-          contractionItem('in', 'lower-groupsign'),
+          contractionItem('be', 'lower-groupsign', ''),
+          contractionItem('con', 'lower-groupsign', ''),
+          contractionItem('dis', 'lower-groupsign', ''),
+          contractionItem('en', 'lower-groupsign', ''),
+          contractionItem('in', 'lower-groupsign', ''),
         ],
+        readingWords: Object.values(LOWER_GROUPSIGN_WORDS).flat(),
+        readingIntro: `Each word is in contracted braille. Most use one of the five signs; the last ${NUMBER_WORDS[LOWER_GROUPSIGN_WORDS.notAtStart.length].toLowerCase()} show where they are not used. Read it, then check yourself.`,
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
-        tip: 'Lower-cell shapes are the same as some punctuation marks. Context tells the reader which is meant. Next come five more lower groupsigns, used only inside a word.',
+        tip: `${LOWER_GROUPSIGN_PUNCTUATION_TWINS.map(([g, p], i) => `${i === 0 ? 'The' : 'the'} cell for “${g}” is also the ${p}`).join(', and ')}: at the start of a word, read the groupsign; after a word, read the punctuation. Next come five more lower groupsigns, used only inside a word.`,
       },
       {
         slug: 'middle-groupsigns',
@@ -1169,14 +1313,18 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'grade2',
         summary: 'Whole words written in the lower part of the cell.',
         intro: [
-          `${NUMBER_WORDS[LOWER_WORDSIGNS.length]} whole words are written in the lower part of the cell: ${LOWER_WORDSIGNS.slice(0, -1).join(', ')} and ${LOWER_WORDSIGNS[LOWER_WORDSIGNS.length - 1]}. Here are three of them.`,
-          'Standing alone, each is a single cell. These round out the core contractions you need to start reading real Grade 2 text.',
+          `${NUMBER_WORDS[LOWER_WORDSIGNS.length]} whole words are written in the lower part of the cell: ${andList(LOWER_WORDSIGNS)}. You already know the cells for ${andList(LOWER_WORDSIGN_TWINS.map(([w]) => w))}: they are the groupsigns ${LOWER_WORDSIGN_TWINS.slice(
+            0,
+            -1,
+          )
+            .map(([, g]) => `“${g},”`)
+            .join(
+              ' ',
+            )} and “${LOWER_WORDSIGN_TWINS[LOWER_WORDSIGN_TWINS.length - 1][1]}” from Lower Groupsigns. Here are the other ${NUMBER_WORDS[LOWER_WORDSIGN_DRILL.length].toLowerCase()}.`,
+          `Each one means the whole word only when the word stands alone. ${andList(LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER.map((w, i) => (i === 0 ? w[0].toUpperCase() + w.slice(1) : w)))} have one more limit: next to a period, comma or other mark that is also low in the cell, the sign is not used. So “${LOWER_WORDSIGN_EXAMPLES.alone.word}” uses the sign, but “${LOWER_WORDSIGN_EXAMPLES.beforePeriod.word}” at the end of a sentence is written h, i, s, then the period.`,
         ],
-        chars: [
-          contractionItem('his', 'lower-wordsign'),
-          contractionItem('was', 'lower-wordsign'),
-          contractionItem('were', 'lower-wordsign'),
-        ],
+        // The rule is in the intro once; each card keeps only its shape hint.
+        chars: LOWER_WORDSIGN_DRILL.map((w) => contractionItem(w, 'lower-wordsign', '')),
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'lower-wordsigns' },
@@ -1438,13 +1586,20 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Combine letters and contractions into full sentences.',
         intro: [
-          'Real braille mixes letters and contractions together. Refresh three of the most common contractions below, then read complete contracted sentences in the Sentence Decoder below, the way a braille reader does.',
+          'Real braille mixes letters and contractions in every sentence. Read the six sentences below: each is built only from signs you have learned, and you can check each one yourself.',
+          'Then write three of the most common contractions, “the,” “and,” and “of,” to open the Sentence Decoder and read more.',
         ],
         chars: [contractionItem('the'), contractionItem('and'), contractionItem('of')],
+        readingHeading: 'Read These Sentences',
+        readingItemName: 'sentence',
+        readingIntro:
+          'Read one word at a time: a space ends each word. Then open the sentence to check yourself and see the contractions it uses.',
+        readingWords: READING_SENTENCES.map((r) => r.sentence),
+        readingNotes: READING_SENTENCES.map((r) => `contractions: ${r.contractions.join(', ')}`),
         practiceGameId: 'sentence-decoder',
         practiceGameLabel: 'Sentence Decoder',
         practiceGameProps: { fixedLevel: 'advanced' },
-        tip: 'Reading fluency comes from meeting the same patterns again and again. Keep going!',
+        tip: 'A cell standing alone between spaces is often a whole word: “c” alone is “can,” and the cell for “the” alone is “the.” Fluency comes from meeting these patterns again and again.',
       },
       {
         slug: 'wrap-up',
@@ -1452,8 +1607,8 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Celebrate, and choose where to go next.',
         intro: [
-          'You’ve gone from a blank cell to reading capitals, numbers, punctuation and the most common contractions. That’s the whole foundation. From here, fluency is a matter of practice.',
-          'Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
+          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
+          'Mark this lesson complete below, then play a round of Braille Bingo. Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
         ],
         chars: [],
         practiceGameId: 'bingo',
@@ -1513,6 +1668,8 @@ export function brailleInventory(): InventoryItem[] {
   }
   // Words the lessons spell out in contracted braille.
   items.push({ where: 'lesson:strong-groupsigns', print: 'bath', table: 'g2', cells: BATH.cells });
+  for (const ex of Object.values(LOWER_WORDSIGN_EXAMPLES))
+    items.push({ where: 'lesson:lower-wordsigns', print: ex.word, table: 'g2', cells: ex.cells });
   for (const l of ['b', 'X'])
     items.push({ where: 'lesson:letters-on-their-own', print: l, table: 'g2', cells: letterOnItsOwn(l) });
   for (const lesson of ALL_LESSONS)

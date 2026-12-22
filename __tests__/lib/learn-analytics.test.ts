@@ -5,7 +5,8 @@
 import { isKnownTarget } from '@/lib/learn-analytics';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 import { GAME_NAMES } from '@/lib/game-recommendations';
-import { track } from '@/lib/analytics-track';
+import { PRACTICE_WORLDS } from '@/lib/games/path';
+import { track, trackCount } from '@/lib/analytics-track';
 import {
   clearProgress,
   getGameStats,
@@ -30,9 +31,26 @@ describe('isKnownTarget', () => {
     expect(isKnownTarget('lesson_start', id)).toBe(false);
   });
 
+  test.each(PRACTICE_WORLDS.flatMap((w) => w.stops.map((s) => s.id)))(
+    'practice stop %s is accepted for practice events only',
+    (id) => {
+      expect(isKnownTarget('practice_start', id)).toBe(true);
+      expect(isKnownTarget('practice_complete', id)).toBe(true);
+      expect(isKnownTarget('lesson_start', id)).toBe(false);
+      expect(isKnownTarget('game_play', id)).toBe(false);
+    },
+  );
+
+  test('lessons and games are not practice stops', () => {
+    expect(isKnownTarget('practice_start', ALL_LESSONS[0].slug)).toBe(false);
+    expect(isKnownTarget('practice_complete', Object.keys(GAME_NAMES)[0])).toBe(false);
+    expect(isKnownTarget('practice_start', 'w4-s1')).toBe(false);
+  });
+
   test.each(['', 'constructor', '__proto__', 'toString', 'letters-a-z', '<script>'])('rejects %p', (t) => {
     expect(isKnownTarget('game_play', t)).toBe(false);
     expect(isKnownTarget('lesson_start', t)).toBe(false);
+    expect(isKnownTarget('practice_start', t)).toBe(false);
   });
 });
 
@@ -94,6 +112,15 @@ describe('track() is opt-in', () => {
     invalidateCache();
     track('lesson_start', 'letters-a-j');
     expect(beacon).not.toHaveBeenCalled();
+    expect(localStorage.getItem(VISITOR_ID_KEY)).toBeNull();
+  });
+
+  test('a practice count is opt-in and sends no id, and never creates one', () => {
+    trackCount('practice_start', 'w1-s1');
+    expect(beacon).not.toHaveBeenCalled();
+    setTrackingConsent(true);
+    trackCount('practice_complete', 'w1-s1');
+    expect(beacon).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem(VISITOR_ID_KEY)).toBeNull();
   });
 });

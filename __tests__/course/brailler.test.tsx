@@ -83,7 +83,8 @@ describe('lesson writer accepts every drill item, cell by cell', () => {
     item.cells.forEach((cell, i) => {
       expect(solved).not.toHaveBeenCalled();
       typeCell(group, cell);
-      if (i < item.cells.length - 1) expect(screen.getByRole('status').textContent).toContain(`Cell ${i + 1} is right`);
+      if (i < item.cells.length - 1)
+        expect(screen.getByRole('status').textContent).toMatch(new RegExp(`^Cell ${i + 1}( of the .+)? is right`));
     });
     expect(solved).toHaveBeenCalledWith(true);
   });

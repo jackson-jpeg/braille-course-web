@@ -6,6 +6,8 @@ import {
   MAX_TARGET_LENGTH,
   MAX_META_LENGTH,
   isKnownTarget,
+  isCountEvent,
+  COUNT_ONLY_VISITOR_ID,
   type AnalyticsEventType,
 } from '@/lib/learn-analytics';
 
@@ -37,11 +39,13 @@ export async function POST(req: NextRequest) {
       meta?: unknown;
     };
 
-    if (typeof visitorId !== 'string' || !visitorId || visitorId.length > 64) {
-      return NextResponse.json({ error: 'Invalid visitorId' }, { status: 400 });
-    }
     if (typeof eventType !== 'string' || !ANALYTICS_EVENT_TYPES.includes(eventType as AnalyticsEventType)) {
       return NextResponse.json({ error: 'Invalid eventType' }, { status: 400 });
+    }
+    // Count-only events (practice) carry no id; any id sent with one is refused, never stored.
+    const countOnly = isCountEvent(eventType);
+    if (countOnly ? visitorId !== undefined : typeof visitorId !== 'string' || !visitorId || visitorId.length > 64) {
+      return NextResponse.json({ error: 'Invalid visitorId' }, { status: 400 });
     }
     if (
       typeof target !== 'string' ||
@@ -54,13 +58,13 @@ export async function POST(req: NextRequest) {
 
     // meta is optional; store as a bounded JSON string if present.
     let metaStr: string | null = null;
-    if (meta != null) {
+    if (meta != null && !countOnly) {
       const s = JSON.stringify(meta);
       if (s.length <= MAX_META_LENGTH) metaStr = s;
     }
 
     await prisma.analyticsEvent.create({
-      data: { visitorId, eventType, target, meta: metaStr },
+      data: { visitorId: countOnly ? COUNT_ONLY_VISITOR_ID : (visitorId as string), eventType, target, meta: metaStr },
     });
 
     return new NextResponse(null, { status: 204 });

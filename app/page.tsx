@@ -4,6 +4,11 @@ import Footer from '@/components/Footer';
 import { PRICING } from '@/lib/pricing';
 import { isWorldBrailleDaySeason } from '@/lib/world-braille-day';
 import Link from 'next/link';
+import StartCourseLink from '@/components/course/StartCourseLink';
+import { ALL_LESSONS } from '@/lib/course-curriculum';
+
+// Only slugs and titles cross to the client button (see StartCourseLink).
+const START_LESSONS = ALL_LESSONS.map(({ slug, title }) => ({ slug, title }));
 
 // Regenerated hourly so the World Braille Day link appears on December 1 and goes on February 1
 // without a deploy.
@@ -50,9 +55,7 @@ export default function HubPage() {
             <Link href="/appointments" className="cta-button">
               Request a session
             </Link>
-            <Link href="/learn" className="hub-hero-secondary">
-              Start the free course
-            </Link>
+            <StartCourseLink lessons={START_LESSONS} className="hub-hero-secondary" />
           </div>
         </div>
       </section>

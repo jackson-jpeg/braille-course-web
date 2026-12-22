@@ -89,6 +89,12 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
               {goal} <a href={`#${WRITER_ANCHOR}`}>Go to the writer</a>
             </p>
           )}
+          {lesson.slug === LESSON_SLUGS[0] && (
+            // The lead, 2026-12-20: one line on lesson 1 for brand-new learners, pointing to the practice path.
+            <p className="lesson-hero-goal">
+              New to the six dots? Warm up with <Link href="/practice">Meet the Six</Link>, a guided letter practice.
+            </p>
+          )}
         </div>
       </section>
 

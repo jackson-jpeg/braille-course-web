@@ -73,12 +73,14 @@ export default function PoliciesPage() {
 
             <h3>Free Course and Games</h3>
             <p>
-              Your lesson and game progress is saved in your own browser. Anonymous activity counting is off unless you
-              turn it on: only if you choose &ldquo;Get Started&rdquo; at the end of the welcome box on the games page
-              does the site also record anonymous activity (which lessons are started and finished, and which games are
-              played) under a random ID stored on your device. Choosing &ldquo;Skip tracking&rdquo;, closing the box or
-              pressing Escape leaves it off, and no ID is kept. The activity is never linked to your name or email, and
-              is used only to improve the course.
+              Your lesson, game and letter practice progress is saved in your own browser. Anonymous activity counting
+              is off unless you turn it on: only if you choose &ldquo;Get Started&rdquo; at the end of the welcome box
+              on the games page does the site also record anonymous activity (which lessons are started and finished,
+              and which games are played) under a random ID stored on your device. Letter practice is only counted: each
+              time a practice stop is started or finished, the site records which stop it was and when, with no ID, no
+              cookie and no IP address, so nothing links one count to another or to you. Choosing &ldquo;Skip
+              tracking&rdquo;, closing the box or pressing Escape leaves all of it off, and no ID is kept. The activity
+              is never linked to your name or email, and is used only to improve the course.
             </p>
 
             <h3 id="visitor-analytics">Visitor Analytics</h3>
@@ -96,9 +98,10 @@ export default function PoliciesPage() {
               from other companies&apos; servers until you start checkout. The site keeps these items in your
               browser&apos;s local storage, and they stay on your device: <code>brailleGames_progress</code> (your
               lesson and game progress and settings, including your answer about anonymous activity),{' '}
-              <code>brailleGames_hints</code> (which game hints you have seen) and, only if you turned anonymous
-              activity on, <code>brailleGames_visitorId</code> (the random ID described above, sent with the anonymous
-              activity to our own server). Clearing your browser&apos;s site data removes them.
+              <code>brailleGames_hints</code> (which game hints you have seen), <code>teachbraille_practice_path</code>{' '}
+              (which letter practice stops you have finished) and, only if you turned anonymous activity on,{' '}
+              <code>brailleGames_visitorId</code> (the random ID described above, sent with the anonymous activity to
+              our own server). Clearing your browser&apos;s site data removes them.
             </p>
             <p>
               When you enroll, checkout takes place on Stripe, which sets its own cookies there to process the payment

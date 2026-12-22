@@ -23,6 +23,7 @@ import { brailleInventory as heroInventory } from '../games/hero';
 import { brailleInventory as explorerInventory } from '../games/explorer';
 import { brailleInventory as contractionSprintInventory } from '../games/contraction-sprint';
 import { brailleInventory as sentenceDecoderInventory } from '../games/sentence-decoder';
+import { brailleInventory as practicePathInventory } from '../games/path';
 import { brailleInventory as worldBrailleDayInventory } from '../world-braille-day';
 import { DISCREPANCIES } from './discrepancies';
 import { VERIFICATION_SAMPLES } from './verification-samples';
@@ -101,6 +102,7 @@ const SOURCES: (() => InventoryItem[])[] = [
   explorerInventory,
   contractionSprintInventory,
   sentenceDecoderInventory,
+  practicePathInventory,
   worldBrailleDayInventory,
 ];
 

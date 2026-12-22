@@ -22,7 +22,7 @@ import type { Cell } from '@/lib/braille/ueb';
 import type { Emphasis } from '@/lib/braille/inventory';
 import BrailleText from '@/components/BrailleText';
 import ProseWithCells from '@/components/course/ProseWithCells';
-import { lessonCharColumns } from '@/lib/grid-columns';
+import { hasLongName, lessonCharColumns } from '@/lib/grid-columns';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
 import { APP_STORE_URL } from '@/lib/app-store';
@@ -38,8 +38,8 @@ function GameSkeleton() {
 }
 
 /** Column counts per width, so a lesson's letter cards never end on one card alone (UX pass item 8). */
-function charColumnsStyle(count: number): CSSProperties {
-  const c = lessonCharColumns(count);
+function charColumnsStyle(count: number, long: boolean): CSSProperties {
+  const c = lessonCharColumns(count, long);
   return { '--cols-wide': c.wide, '--cols-mid': c.mid, '--cols-narrow': c.narrow } as CSSProperties;
 }
 
@@ -118,6 +118,7 @@ function emphasized(print: string, emphasis: readonly Emphasis[] | undefined): R
 export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) {
   const itemName = lesson.readingItemName ?? 'word';
   const hasChars = lesson.chars.length > 0;
+  const longNames = hasLongName(lesson.chars.map((c) => c.print));
   const { complete, markOpened, isComplete } = useCourseProgress();
 
   const [solved, setSolved] = useState<boolean[]>(() => lesson.chars.map(() => false));
@@ -168,6 +169,8 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
   }, [complete, lesson.slug]);
 
   const lessonFinished = drillDone || manualDone || alreadyDone;
+  // Practice waits on the writing drill; a lesson with nothing to write (the wrap-up) has nothing to wait on.
+  const practiceOpen = lessonFinished || !hasChars;
 
   return (
     <>
@@ -184,7 +187,11 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
           ))}
 
           {hasChars && (
-            <ul className="lesson-chars" role="list" style={charColumnsStyle(lesson.chars.length)}>
+            <ul
+              className={`lesson-chars${longNames ? ' lesson-chars--long' : ''}`}
+              role="list"
+              style={charColumnsStyle(lesson.chars.length, longNames)}
+            >
               {lesson.chars.map((c, i) => (
                 <li key={i} className="lesson-char">
                   <span className="lesson-char-cells">
@@ -340,6 +347,17 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
         </section>
       )}
 
+      {/* ===== WRAP-UP LESSON (no chars): the finish button comes before practice, which has no drill to wait on ===== */}
+      {!hasChars && !manualDone && !alreadyDone && (
+        <section className="lesson-drill" aria-label="Complete lesson">
+          <div className="lesson-inner">
+            <button type="button" className="cta-button" onClick={finishWrapUp}>
+              Mark this lesson complete
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* ===== PRACTICE (embedded existing game) ===== */}
       {PracticeGame && (
         <section className="lesson-practice" aria-labelledby="lesson-practice-heading">
@@ -349,12 +367,12 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
               Keep Practicing{lesson.practiceGameLabel ? `: ${lesson.practiceGameLabel}` : ''}
             </h2>
             <p className="lesson-text">
-              {lessonFinished
+              {practiceOpen
                 ? 'Reinforce what you just learned with a full practice activity.'
                 : 'Finish writing the characters above, then this practice activity will help it stick.'}
             </p>
           </div>
-          {lessonFinished ? (
+          {practiceOpen ? (
             <div className="lesson-practice-game">
               <GameErrorBoundary gameName={lesson.practiceGameLabel ?? 'Practice'}>
                 <PracticeGame {...(lesson.practiceGameProps ?? {})} />
@@ -367,17 +385,6 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
               </div>
             </div>
           )}
-        </section>
-      )}
-
-      {/* ===== WRAP-UP LESSON (no chars) ===== */}
-      {!hasChars && !manualDone && !alreadyDone && (
-        <section className="lesson-drill" aria-label="Complete lesson">
-          <div className="lesson-inner">
-            <button type="button" className="cta-button" onClick={finishWrapUp}>
-              Mark this lesson complete
-            </button>
-          </div>
         </section>
       )}
 

@@ -22,6 +22,7 @@ const pages = [
   '/learn',
   '/games',
   ...games,
+  '/practice',
   '/summer',
   '/support',
   '/world-braille-day',
@@ -130,6 +131,12 @@ for (const width of [1280, 390]) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
   await analyze(page, width, '/games (after 3 rounds)');
+
+  // The practice path in play: Meet the Six, then the first lesson stop with its dot pad.
+  await page.goto(base + '/practice', { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Start with One' }).click();
+  await finishAnimations(page);
+  await analyze(page, width, '/practice (first stop in play)');
 
   // Lessons with reading words and a two-cell practice set (Final-Letter Groupsigns and
   // Initial-Letter Contractions, added 2026-11-28).

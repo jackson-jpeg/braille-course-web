@@ -8,6 +8,8 @@ import AchievementToast from '@/components/AchievementToast';
 import GameErrorBoundary from '@/components/GameErrorBoundary';
 import ActivityConsentNote from '@/components/ActivityConsentNote';
 import { GAMES, gameById } from '@/lib/games/catalog';
+import { GAME_ABOUT } from '@/lib/games/about';
+import { getLessonBySlug } from '@/lib/course-curriculum';
 
 function GameSkeleton() {
   return (
@@ -110,9 +112,29 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const i = GAMES.findIndex((g) => g.id === slug);
   const next = GAMES[(i + 1) % GAMES.length];
   const { Game } = view;
+  const about = GAME_ABOUT[game.id];
+  const lesson = getLessonBySlug(about.lesson);
+  const url = `https://teachbraille.org/games/${game.id}`;
+  const gameJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: game.name,
+    description: `${game.blurb} ${about.howToPlay}`,
+    url,
+    learningResourceType: 'Game',
+    teaches: game.skill,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    isPartOf: {
+      '@type': 'Course',
+      name: 'Learn Braille: Free Self-Paced Course',
+      url: 'https://teachbraille.org/learn',
+    },
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(gameJsonLd) }} />
       <AchievementToast />
       {/* The game draws its own visible title; this names the page for screen readers and search. */}
       <h1 className="sr-only">
@@ -131,6 +153,32 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
         <GameErrorBoundary gameName={game.name}>
           <Game />
         </GameErrorBoundary>
+      </section>
+      <section className="game-about" aria-labelledby="game-about-heading">
+        <h2 id="game-about-heading">How to play {game.name}</h2>
+        <p>{about.howToPlay}</p>
+        <p>{about.controls}</p>
+        {about.levels && (
+          <>
+            <h3>Levels</h3>
+            <p>Every level is open from your first visit: start wherever suits you.</p>
+            <dl className="game-about-levels">
+              <dt>Beginner</dt>
+              <dd>{about.levels.beginner}</dd>
+              <dt>Intermediate</dt>
+              <dd>{about.levels.intermediate}</dd>
+              <dt>Advanced</dt>
+              <dd>{about.levels.advanced}</dd>
+            </dl>
+          </>
+        )}
+        {lesson && (
+          <p>
+            New to this? The free lesson <Link href={`/learn/${lesson.slug}`}>{lesson.title}</Link> teaches it step by
+            step.
+          </p>
+        )}
+        <p>Free, with no account needed. Your progress stays on this device.</p>
       </section>
       <Footer />
     </>
