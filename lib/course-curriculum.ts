@@ -675,6 +675,79 @@ export const AFFIX_WORDS: readonly BridgeWord[] = [
   ),
 ];
 
+const abbr = (print: string, specs: string[], mistake: string[], note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule: '10.12.2',
+  note,
+});
+
+/**
+ * The reading examples for the Abbreviations lesson: every one printed under ICEB 10.12.2 in
+ * __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim against the rulebook PDF
+ * and checked against liblouis g2. Rule 10.12.1 (letters said one by one are not contracted, as in WHO) is taught
+ * in words only: liblouis cannot know how an acronym is said, so it contracts every rulebook example of it.
+ */
+export const ABBREVIATIONS: readonly BridgeWord[] = [
+  abbr(
+    'FORTRAN',
+    ['|capitalWord', '!for', '!=tran'],
+    ['|capitalWord', '!=fortran'],
+    'An acronym said as a word still uses contractions: “for” at the start is one cell.',
+  ),
+  abbr(
+    'START',
+    ['|capitalWord', '!st/strong-groupsign', '!ar', '!=t'],
+    ['|capitalWord', '!=start'],
+    'Said as a word, so “st” and “ar” are used, after the capitalised word indicator.',
+  ),
+  abbr(
+    'ASEAN',
+    ['|capitalWord', '!=as', '!ea', '!=n'],
+    ['|capitalWord', '!=asean'],
+    'Said as a word: “ea” is used inside it.',
+  ),
+  abbr('NOW', ['|capitalWord', '!=n', '!ow'], ['|capitalWord', '!=now'], '“ow” is used, as in the word now.'),
+  abbr(
+    'Inc.',
+    ['^in/lower-groupsign', '=c.'],
+    ['=Inc.'],
+    'Short for Incorporated: “in” is used, then c and the period.',
+  ),
+  abbr('cont.', ['con', '=t.'], ['=cont.'], 'Short for continued: “con” at the start is used, as in the full word.'),
+  abbr(
+    'Gov. Gen.',
+    ['=Gov. G', 'en', '=.'],
+    ['=Gov. Gen.'],
+    'Short for Governor General: “en” is used inside Gen., and each capital takes its own indicator.',
+  ),
+  abbr(
+    'Can',
+    ['^can'],
+    ['=Can'],
+    'Short for Canada. The letters spell the word “can,” so the wordsign is used: one cell.',
+  ),
+  abbr('It.', ['^it', '=.'], ['=It.'], 'Short for Italian. The letters spell “it,” so the wordsign is used.'),
+  abbr(
+    'CD',
+    ['|g1', '|capitalWord', '!=cd'],
+    ['|capitalWord', '!=cd'],
+    'The letters cd on their own are the shortform for “could,” so the grade 1 indicator comes first (rule 5.7.2).',
+  ),
+  abbr(
+    'ch. 7',
+    ['=ch. 7'],
+    ['ch/strong-groupsign', '=. 7'],
+    'Short for chapter. With a space after the period, ch stands alone, where its sign would mean “child,” so c and h are spelled out.',
+  ),
+  abbr(
+    'St.',
+    ['=St.'],
+    ['^st/strong-groupsign', '=.'],
+    'Short for Street or Saint. On its own the “st” sign means “still,” so s and t are spelled out.',
+  ),
+];
+
 /** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
 export function letterOnItsOwn(l: string): Cell[] {
   const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
@@ -1720,7 +1793,38 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'standalone' },
-        tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator.',
+        tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator. Next, abbreviations, where both rules meet.',
+      },
+      {
+        slug: 'abbreviations',
+        title: 'Abbreviations',
+        moduleId: 'grade2',
+        summary: 'Why “FORTRAN” starts with the “for” sign: contractions still count in abbreviations.',
+        intro: [
+          'Abbreviations and acronyms are written with the same contractions as any word (ICEB rule 10.12.2). “START” uses “st” and “ar,” “Inc.” uses “in” and “cont.” uses “con.”',
+          'There is one exception (rule 10.12.1). When the letters are said one by one, as in W-H-O for the World Health Organization, do not use a contraction for them. If you are not sure how it is said, use the contraction.',
+          'A short abbreviation can be a whole word in braille. “Can,” short for Canada, is written with the wordsign for “can”: same letters, same sign. But “St.” is written s, t: on its own, the “st” sign means “still.”',
+          P(
+            'The last lesson still applies. The letters cd on their own are the shortform for “could,” so “CD” starts with the {name:grade1Symbol}, then the {name:capitalWord}.',
+          ),
+          `Write four signs below, then read ${ABBREVIATIONS.length} abbreviations, every one printed in the rulebook under rule 10.12.2.`,
+        ],
+        chars: [
+          signItem(INDICATORS.capitalWord, 'Before a word in capitals: {dots:capitalWord}.'),
+          contractionItem('for', 'strong-contraction'),
+          contractionItem('st', 'strong-groupsign'),
+          contractionItem('con', 'lower-groupsign'),
+        ],
+        readingWords: ABBREVIATIONS.map((b) => b.word),
+        readingHeading: 'Read These Abbreviations',
+        readingItemName: 'abbreviation',
+        readingNotes: ABBREVIATIONS.map((b) => b.note),
+        readingIntro:
+          'Each abbreviation is in contracted braille, the way the rulebook prints it. Before you check, find every contraction and every indicator.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'abbreviations' },
+        tip: 'Ask how the abbreviation is said. Said as a word, or a plain shortening: contract it. Said letter by letter: spell those letters out.',
       },
       {
         slug: 'italic-bold-underline',
@@ -1868,7 +1972,7 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Celebrate, and choose where to go next.',
         intro: [
-          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, compound words and prefixes, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
+          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, compound words and prefixes, abbreviations, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
           'Mark this lesson complete below, then play a round of Braille Bingo. Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
         ],
         chars: [],

@@ -15959,6 +15959,10 @@ summary.faq-question::after {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+/* A whole word or abbreviation in print: its own capitals, since capitals change the braille ("It." is not "IT."). */
+.csprint-prompt-text.csprint-prompt-text-as-printed {
+  text-transform: none;
+}
 
 /* Braille cells */
 .csprint-cell {

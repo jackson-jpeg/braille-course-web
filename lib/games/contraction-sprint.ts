@@ -36,6 +36,7 @@ import {
   cellsKey,
 } from '@/lib/braille/ueb';
 import {
+  ABBREVIATIONS,
   AFFIX_WORDS,
   type BridgeWord,
   COMPOUND_WORDS,
@@ -421,7 +422,8 @@ export type SprintSet =
   | 'symbols'
   | 'accents'
   | 'compounds'
-  | 'affixes';
+  | 'affixes'
+  | 'abbreviations';
 export const SPRINT_SETS: readonly SprintSet[] = [
   ...SPRINT_FOCUSES,
   'review',
@@ -431,6 +433,7 @@ export const SPRINT_SETS: readonly SprintSet[] = [
   'accents',
   'compounds',
   'affixes',
+  'abbreviations',
 ];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
@@ -441,6 +444,7 @@ export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   accents: 'Accents',
   compounds: 'Compound words',
   affixes: 'Prefixes and suffixes',
+  abbreviations: 'Abbreviations',
 };
 
 /**
@@ -640,12 +644,16 @@ export function accentSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
 }
 let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
-/* ── Bridging (ICEB 10.11), for the Compound Words and Prefixes and Suffixes lessons ── */
+/* ── Bridging (ICEB 10.11) and abbreviations (10.12.2): a word, its braille and the tempting wrong spelling ── */
+
+/** The sets drilled word by word against a tempting wrong spelling. */
+export type BridgeSet = 'compounds' | 'affixes' | 'abbreviations';
 
 /** The rulebook words each bridging set drills. */
-export const BRIDGE_WORDS: Readonly<Record<'compounds' | 'affixes', readonly BridgeWord[]>> = {
+export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = {
   compounds: COMPOUND_WORDS,
   affixes: AFFIX_WORDS,
+  abbreviations: ABBREVIATIONS,
 };
 const printChoice = (w: ContractedWord): SprintChoice => ({ key: `word:${w.word}`, label: w.word });
 const spellingChoice = (w: ContractedWord): SprintChoice => ({
@@ -660,7 +668,7 @@ const spellingChoice = (w: ContractedWord): SprintChoice => ({
  * - recall: the word in print → its braille; the tempting wrong spelling (a sign across the join, or a sign left
  *   out where the rule uses one) is always a choice, and the other words' braille fill the rest.
  */
-export function bridgeSpecsByKind(set: 'compounds' | 'affixes'): Record<SprintQuestionKind, SprintSpec[]> {
+export function bridgeSpecsByKind(set: BridgeSet): Record<SprintQuestionKind, SprintSpec[]> {
   const words = BRIDGE_WORDS[set];
   const others = (b: BridgeWord) => words.filter((o) => o !== b);
   return {
@@ -684,7 +692,7 @@ export function bridgeSpecsByKind(set: 'compounds' | 'affixes'): Record<SprintQu
     application: [],
   };
 }
-const bridgeCache = new Map<'compounds' | 'affixes', Record<SprintQuestionKind, SprintSpec[]>>();
+const bridgeCache = new Map<BridgeSet, Record<SprintQuestionKind, SprintSpec[]>>();
 
 const TYPEFORM_WEIGHTS: readonly [SprintQuestionKind, number][] = [
   ['recognition', 0.5],
@@ -698,7 +706,7 @@ export function nextSetQuestion(
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
-  if (set === 'compounds' || set === 'affixes') {
+  if (set === 'compounds' || set === 'affixes' || set === 'abbreviations') {
     let byKind = bridgeCache.get(set);
     if (!byKind) {
       byKind = bridgeSpecsByKind(set);
@@ -740,6 +748,7 @@ export function brailleInventory(): InventoryItem[] {
     // Bridging: only the rulebook spellings; the wrong spellings are answers to reject, not braille to learn.
     ...COMPOUND_WORDS.map((b) => b.word),
     ...AFFIX_WORDS.map((b) => b.word),
+    ...ABBREVIATIONS.map((b) => b.word),
   ]
     .map((w) => ({
       where: 'game:contraction-sprint',
