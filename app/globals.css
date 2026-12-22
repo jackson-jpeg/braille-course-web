@@ -19772,9 +19772,10 @@ summary.faq-question::after {
   margin: -12px 0 12px;
   min-height: 1em;
 }
-.wbd-next-cta {
-  display: inline-block;
+.wbd-section a.wbd-next-cta {
   margin-top: 8px;
+  color: var(--navy);
+  text-decoration: none;
 }
 .wbd-card {
   border: 1.5px solid rgba(27, 42, 74, 0.18);
