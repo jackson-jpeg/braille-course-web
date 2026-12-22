@@ -249,6 +249,16 @@ describe('name box: the component', () => {
     for (const el of fits) expect(el.style.getPropertyValue('--wbd-cells')).toBe('11');
   });
 
+  test('a word followed by a space is sized with its space cell, which sits on the same line', () => {
+    const { container } = render(<NameInBraille />);
+    typeName('Braille Day'); // capital, b r a i l l e, then the space cell = 9; "Day" = 4
+    for (const el of container.querySelectorAll<HTMLElement>('.wbd-fit'))
+      expect(el.style.getPropertyValue('--wbd-cells')).toBe('9');
+    typeName('Hi, 12B!'); // capital, h, i, comma, space = 5; numeric, 1, 2, capital, b, ! = 6
+    for (const el of container.querySelectorAll<HTMLElement>('.wbd-fit'))
+      expect(el.style.getPropertyValue('--wbd-cells')).toBe('6');
+  });
+
   test('a row wider than its box says so and can be scrolled from the keyboard; a row that fits stays plain', () => {
     const proto = HTMLElement.prototype;
     const original = {

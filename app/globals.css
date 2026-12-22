@@ -19751,6 +19751,10 @@ summary.faq-question::after {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-bottom: 24px;
+}
+.wbd-card-actions .wbd-print-btn {
+  margin-bottom: 0;
 }
 .wbd-share-btn {
   background: white;
@@ -19765,7 +19769,7 @@ summary.faq-question::after {
   cursor: progress;
 }
 .wbd-card-actions + .wbd-name-hint {
-  margin: -12px 0 16px;
+  margin: -12px 0 12px;
   min-height: 1em;
 }
 .wbd-next-cta {
@@ -19803,7 +19807,7 @@ summary.faq-question::after {
 .wbd-fit {
   container-type: inline-size;
   --wbd-dot-max: 12px;
-  --wbd-dot-min: 7px;
+  --wbd-dot-min: 6px;
   --wbd-token-extra: 18px;
 }
 .wbd-card.wbd-fit {

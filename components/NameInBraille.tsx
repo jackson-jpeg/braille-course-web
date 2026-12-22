@@ -27,13 +27,21 @@ function DotList({ rows, className }: { rows: DotRow[]; className: string }) {
   );
 }
 
-/** Cells in the longest word: braille words never wrap, so the dots are sized to fit it (CSS). */
-function longestWordCells(tokens: { kind: string; cells: readonly unknown[] }[]): number {
+/**
+ * Cells in the widest unbreakable run: braille words never wrap, so the dots are sized to fit it (CSS).
+ * A word followed by a space carries the space cell on its line, so that cell counts too.
+ */
+export function longestWordCells(tokens: { kind: string; cells: readonly unknown[] }[]): number {
   let longest = 0;
   let current = 0;
   for (const t of tokens) {
-    current = t.kind === 'space' ? 0 : current + t.cells.length;
-    longest = Math.max(longest, current);
+    if (t.kind === 'space') {
+      longest = Math.max(longest, current + 1);
+      current = 0;
+    } else {
+      current += t.cells.length;
+      longest = Math.max(longest, current);
+    }
   }
   return Math.max(longest, 1);
 }
