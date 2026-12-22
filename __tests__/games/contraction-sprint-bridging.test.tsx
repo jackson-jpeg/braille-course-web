@@ -16,7 +16,7 @@ import { cellsKey } from '@/lib/braille/ueb';
 import { seededRandom } from '@/lib/games/quiz';
 import { checkAllCells } from '../helpers/cells';
 
-const SETS = ['compounds', 'affixes'] as const;
+const SETS = ['compounds', 'affixes', 'abbreviations'] as const;
 
 describe.each(SETS)('%s', (set) => {
   const words = BRIDGE_WORDS[set];
@@ -70,7 +70,7 @@ describe.each(SETS)('%s', (set) => {
 
 test('the game inventory holds the rulebook spellings only, never a wrong one', () => {
   const inv = brailleInventory();
-  for (const b of [...BRIDGE_WORDS.compounds, ...BRIDGE_WORDS.affixes]) {
+  for (const b of [...BRIDGE_WORDS.compounds, ...BRIDGE_WORDS.affixes, ...BRIDGE_WORDS.abbreviations]) {
     expect(inv.some((x) => x.print === b.word.word && cellsKey(x.cells) === cellsKey(b.word.cells))).toBe(true);
     expect(inv.some((x) => cellsKey(x.cells) === cellsKey(b.mistake.cells))).toBe(false);
   }
@@ -111,7 +111,35 @@ describe('component', () => {
     expect(notes).toBeGreaterThan(0);
   });
 
-  test.each(['Compound words', 'Prefixes and suffixes'])('on /games, "%s" is a set button', (name) => {
+  test('lesson mode (abbreviations): asks about abbreviations, and a note after a period has no second period', () => {
+    const { container, getByText } = render(<BrailleContractionSprint focus="abbreviations" />);
+    expect(getByText('Rapid-fire quiz: abbreviations')).toBeTruthy();
+    fireEvent.click(getByText('Start Sprint'));
+    const labels = new Set<string>();
+    let notes = 0;
+    for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
+      expect(checkAllCells(container)).toEqual([]);
+      labels.add(container.querySelector('.csprint-question-label')!.textContent!);
+      const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
+      fireEvent.click(choices[0]);
+      const reveal = container.querySelector('.csprint-answer-reveal');
+      if (reveal) {
+        const text = reveal.textContent!;
+        expect(text).not.toContain('..');
+        if (BRIDGE_WORDS.abbreviations.some((w) => text.includes(w.note))) notes++;
+      }
+      act(() => {
+        jest.advanceTimersByTime(2500);
+      });
+    }
+    expect([...labels].sort()).toEqual([
+      'Which abbreviation is this?',
+      'Which is the right braille for this abbreviation?',
+    ]);
+    expect(notes).toBeGreaterThan(0);
+  });
+
+  test.each(['Compound words', 'Prefixes and suffixes', 'Abbreviations'])('on /games, "%s" is a set button', (name) => {
     const { getByRole } = render(<BrailleContractionSprint />);
     const b = getByRole('button', { name });
     fireEvent.click(b);

@@ -29,7 +29,7 @@ beforeEach(() => clearProgress());
 test('it comes after Letters on Their Own and before Money, Percent and Other Symbols, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
-  expect(ALL_LESSONS[i - 1].slug).toBe('letters-on-their-own');
+  expect(ALL_LESSONS[i - 1].slug).toBe('abbreviations');
   expect(ALL_LESSONS[i + 1].slug).toBe('symbols');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'typeforms' });

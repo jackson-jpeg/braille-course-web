@@ -69,11 +69,19 @@ export { CONTRACTIONS };
  *    id (e.g. "|boldWord", ICEB section 9), or a punctuation mark by its id (e.g. "|question");
  *  - "^spec": a capital indicator, then the piece (e.g. "^wh" for the "Wh" of "What");
  *  - "=print": print written as uncontracted UEB by transcribe.ts (letters, capitals, digits,
- *    punctuation, spaces), for the parts of a phrase that use no contraction.
+ *    punctuation, spaces), for the parts of a phrase that use no contraction;
+ *  - "!spec": inside a capitalised word, after its indicator ("|capitalWord", ICEB 8.4): the piece printed in
+ *    capitals, its cells unchanged (e.g. "!for" for the "FOR" of "FORTRAN", "!=tran" for its plain letters).
  * The pieces must spell the print. Like every word, the whole phrase is checked against liblouis.
  */
 export function contractedPhrase(print: string, specs: string[]): ContractedWord {
-  const pieces = specs.map((s): ContractedPiece => {
+  const pieces = specs.map(function toPiece(s): ContractedPiece {
+    if (s.startsWith('!')) {
+      const inner = s.slice(1);
+      if (inner !== inner.toLowerCase()) throw new Error(`contracted: write "${s}" in lower case`);
+      const p = toPiece(inner);
+      return { ...p, print: p.print.toUpperCase() };
+    }
     if (s === '|g1') return { print: '', cells: [...INDICATORS.grade1Symbol.cells] };
     if (s.startsWith('|')) {
       const id = s.slice(1);

@@ -57,6 +57,7 @@ test('the wrap-up intro names lessons the course has, and no em dash', () => {
     shortforms: 'shortforms',
     'compound words': 'compound-words',
     prefixes: 'prefixes-and-suffixes',
+    abbreviations: 'abbreviations',
     'bold and italic': 'italic-bold-underline',
     symbols: 'symbols',
     'accented letters': 'accented-letters',

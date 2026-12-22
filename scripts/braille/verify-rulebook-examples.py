@@ -64,6 +64,17 @@ def main():
                     # Braille too long for one line continues on the indented lines below (section 9).
                     if continued(lines, i, cols[j + 1] if j + 1 < len(cols) else None) == b:
                         ok = True
+            # Section 10.12 prints wide gaps inside an example's braille ("ch. 7 ⠉⠓⠲     ⠼⠛") and glosses
+            # after it ("START ⠠⠠⠌⠜⠞ [Strategic Arms Reduction Treaty]"): with every gap read as one space,
+            # the exact print must start a column and be followed at once by the exact braille, then a space
+            # or the end of the line.
+            flat = " ".join(l.split())
+            k = flat.find(p + " " + b)
+            while k != -1 and not ok:
+                end = k + len(p) + 1 + len(b)
+                if (k == 0 or flat[k - 1] == " ") and (end == len(flat) or flat[end] == " "):
+                    ok = True
+                k = flat.find(p + " " + b, k + 1)
         print(("OK   " if ok else "MISS ") + e["rule"] + "  " + e["print"] + "  " + b)
         bad += not ok
     if bad:

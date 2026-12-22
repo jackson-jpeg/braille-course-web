@@ -10,6 +10,7 @@ import {
   type SprintSet,
   type SprintSpec,
   BRIDGE_WORDS,
+  type BridgeSet,
   SET_LABELS,
   FOCUS_TIME_LIMIT,
   SPRINT_SETS,
@@ -101,8 +102,15 @@ const BRIDGE_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Which is the right braille for this word?',
   application: '',
 };
-const isBridgeSet = (set: SprintSet | null): set is 'compounds' | 'affixes' => set === 'compounds' || set === 'affixes';
+const ABBREVIATION_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which abbreviation is this?',
+  recall: 'Which is the right braille for this abbreviation?',
+  application: '',
+};
+const isBridgeSet = (set: SprintSet | null): set is BridgeSet =>
+  set === 'compounds' || set === 'affixes' || set === 'abbreviations';
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
+  if (set === 'abbreviations') return ABBREVIATION_LABELS[spec.prompt.kind];
   if (isBridgeSet(set)) return BRIDGE_LABELS[spec.prompt.kind];
   if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];
   if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];
@@ -303,7 +311,8 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
       // Say why: the word's rulebook note (the join, and the sign it stops or lets through).
       const word = q.spec.prompt.word?.word ?? answer.label;
       const b = BRIDGE_WORDS[focus].find((x) => x.word.word === word);
-      if (b) return `${word}. ${b.note}`;
+      // An abbreviation may end in its own period (“Inc.”): no second one.
+      if (b) return `${word}${word.endsWith('.') ? '' : '.'} ${b.note}`;
     }
     if (q.spec.prompt.kind === 'recall') return `${q.spec.prompt.text} is ${answer.label}`;
     if (q.spec.prompt.kind === 'application') {
