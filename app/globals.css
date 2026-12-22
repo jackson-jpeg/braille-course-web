@@ -3368,6 +3368,55 @@ summary.faq-question::after {
   animation: fadeDown 1s ease-out 0.45s both;
 }
 
+.hub-hero-season {
+  font-size: 1.05rem;
+  margin: 0 0 24px;
+  animation: fadeDown 1s ease-out 0.55s both;
+}
+.hub-hero-season a {
+  color: var(--navy-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Home hero: the World Braille Day callout, January 4 only (lib/world-braille-day.ts). */
+.hub-hero-day {
+  max-width: 460px;
+  margin: 0 auto 28px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-md);
+  background: var(--gold-soft);
+  animation: fadeDown 1s ease-out 0.55s both;
+}
+.hub-hero-day-title {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  color: var(--navy);
+  margin: 0 0 6px;
+}
+.hub-hero-day-text {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin: 0 0 14px;
+}
+.hub-hero-day-link {
+  display: inline-block;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  background: var(--navy);
+  color: white;
+  text-decoration: none;
+}
+.hub-hero-day-link:hover {
+  background: var(--navy-light);
+}
+.hub-hero-day-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 /* Home hero: two actions under the name and title (UX pass 2026-11-30, item 3). */
 .hub-hero-actions {
   display: flex;
@@ -19560,6 +19609,384 @@ summary.faq-question::after {
   outline: 2px solid var(--gold-text);
   outline-offset: 2px;
   border-radius: 8px;
+}
+
+/* ============================================================
+   WORLD BRAILLE DAY PAGE (app/world-braille-day, components/NameInBraille.tsx)
+   Existing tokens only; no new colours or graphics.
+   ============================================================ */
+.wbd-section {
+  padding: 64px 24px;
+  background: white;
+}
+.wbd-section:nth-of-type(even) {
+  background: var(--section-bg);
+}
+.wbd-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.wbd-inner--wide {
+  max-width: 1040px;
+}
+.wbd-section h2 {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  color: var(--navy);
+  margin-bottom: 20px;
+}
+.wbd-text,
+.wbd-list li {
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.wbd-list {
+  padding-left: 1.2em;
+  margin-bottom: 16px;
+}
+.wbd-list strong {
+  color: var(--navy);
+  font-weight: 600;
+}
+.wbd-section a {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* -- Name box -- */
+.wbd-name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.wbd-name-label {
+  font-weight: 600;
+  color: var(--navy);
+}
+.wbd-name-input {
+  font: inherit;
+  font-size: 1.25rem;
+  padding: 12px 14px;
+  border: 1.5px solid rgba(27, 42, 74, 0.25);
+  border-radius: var(--radius-sm);
+  background: white;
+  color: var(--navy);
+  width: 100%;
+  max-width: 420px;
+}
+.wbd-name-input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-color: var(--gold);
+}
+.wbd-name-hint {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.wbd-name-status {
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+.wbd-name-status--problem {
+  color: var(--game-wrong);
+}
+.wbd-name-marked {
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.wbd-name-unwritable {
+  background: var(--game-wrong-bg);
+  color: var(--game-wrong);
+  outline: 2px solid var(--game-wrong);
+  border-radius: 3px;
+  padding: 0 2px;
+  text-decoration: underline wavy;
+}
+.wbd-name-output {
+  margin-top: 8px;
+}
+.wbd-name-braille {
+  margin-bottom: 24px;
+}
+.wbd-dot-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.wbd-dot-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 16px;
+}
+.wbd-dot-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(27, 42, 74, 0.08);
+  font-size: 0.92rem;
+}
+.wbd-dot-name {
+  color: var(--text-secondary);
+}
+.wbd-dot-dots {
+  color: var(--navy);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* -- Name card (screen preview; the print rules are below) -- */
+.wbd-print-btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 22px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--navy);
+  color: white;
+  cursor: pointer;
+  margin-bottom: 24px;
+}
+.wbd-print-btn:hover {
+  background: var(--navy-light);
+}
+.wbd-print-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.wbd-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.wbd-card-actions .wbd-print-btn {
+  margin-bottom: 0;
+}
+.wbd-share-btn {
+  background: white;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+}
+.wbd-share-btn:hover {
+  background: var(--cream);
+}
+.wbd-share-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.wbd-card-actions + .wbd-name-hint {
+  margin: -12px 0 12px;
+  min-height: 1em;
+}
+.wbd-section a.wbd-next-cta {
+  margin-top: 8px;
+  color: var(--navy);
+  text-decoration: none;
+}
+.wbd-card {
+  border: 1.5px solid rgba(27, 42, 74, 0.18);
+  border-radius: var(--radius-md);
+  padding: 32px 24px;
+  background: white;
+  text-align: center;
+}
+.wbd-card-kicker {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.wbd-card-print {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  color: var(--navy);
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.wbd-card-braille {
+  justify-content: center;
+  margin-bottom: 24px;
+}
+/* Dot size fitted to the longest word (--wbd-cells, set by the component): braille words never
+   wrap, so the dots shrink to fit the width, down to a floor; past it the row scrolls in its box. */
+.wbd-fit {
+  container-type: inline-size;
+  --wbd-dot-max: 12px;
+  --wbd-dot-min: 6px;
+  --wbd-token-extra: 18px;
+}
+.wbd-card.wbd-fit {
+  --wbd-dot-max: 18px;
+}
+.wbd-fit > *,
+.wbd-card > * {
+  --wbd-dot: clamp(
+    var(--wbd-dot-min),
+    calc((100cqi - var(--wbd-cells) * var(--wbd-token-extra)) / (var(--wbd-cells) * 2.4)),
+    var(--wbd-dot-max)
+  );
+}
+.wbd-braille-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.wbd-braille-scroll:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.wbd-scroll-hint {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 8px 0 20px;
+}
+.wbd-name-braille .braille-text-cell {
+  grid-template-columns: repeat(2, var(--wbd-dot));
+  grid-auto-rows: var(--wbd-dot);
+  gap: calc(var(--wbd-dot) / 3);
+}
+.wbd-name-braille .braille-text-dot {
+  width: var(--wbd-dot);
+  height: var(--wbd-dot);
+}
+.wbd-card-cell {
+  display: grid;
+  grid-template-columns: repeat(2, var(--wbd-dot));
+  grid-auto-rows: var(--wbd-dot);
+  gap: calc(var(--wbd-dot) / 3);
+}
+.wbd-card-dot {
+  width: var(--wbd-dot);
+  height: var(--wbd-dot);
+  border-radius: 50%;
+}
+.wbd-card-dot.filled {
+  background: var(--navy);
+}
+.wbd-card-dot.empty {
+  border: 1.5px solid rgba(27, 42, 74, 0.2);
+}
+.wbd-card-dots {
+  text-align: left;
+}
+.wbd-card-note {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-top: 16px;
+}
+
+/* -- Classroom paths -- */
+.wbd-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.wbd-path {
+  background: white;
+  border: 1px solid rgba(212, 168, 83, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+.wbd-path h3 {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.35rem;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.wbd-path p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.wbd-path-steps {
+  padding-left: 1.3em;
+  line-height: 1.7;
+}
+.wbd-path-steps li {
+  margin-bottom: 6px;
+}
+.wbd-path-when {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+@media (max-width: 480px) {
+  .wbd-section {
+    padding: 48px 16px;
+  }
+  .wbd-card {
+    padding: 24px 12px;
+  }
+}
+
+/* -- Print: only the name card, on one sheet -- */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+  .wbd-page > :not(.wbd-card-section),
+  .wbd-noprint {
+    display: none !important;
+  }
+  .wbd-card-section {
+    padding: 0;
+    background: white !important;
+  }
+  .wbd-card {
+    border: 1px solid #000;
+    padding: 12mm 8mm;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .wbd-inner {
+    max-width: none;
+  }
+  .wbd-card.wbd-fit {
+    --wbd-dot-max: 7mm;
+    --wbd-dot-min: 3mm;
+    --wbd-token-extra: 5mm;
+  }
+  .wbd-braille-scroll {
+    overflow: visible;
+  }
+  .wbd-card-dot.filled {
+    background: #000;
+  }
+  .wbd-card-dot.empty {
+    border: 0.4mm solid #999;
+  }
+  .wbd-card-braille .braille-text-caption {
+    font-size: 9pt;
+    color: #000;
+    max-width: none;
+  }
+  .wbd-card-braille .braille-text-token--indicator {
+    background: none;
+    outline: 0.3mm dashed #999;
+  }
+  .wbd-card-print,
+  .wbd-dot-dots,
+  .wbd-card-kicker {
+    color: #000;
+  }
 }
 
 /* ── Admin on phones (2026-11-30): nothing wider than the screen, a tidy tab grid, no ⌘K on touch ── */

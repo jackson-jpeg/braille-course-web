@@ -2,12 +2,17 @@ import type { Metadata } from 'next';
 import BrailleHero from '@/components/BrailleHero';
 import Footer from '@/components/Footer';
 import { PRICING } from '@/lib/pricing';
+import { isWorldBrailleDay, isWorldBrailleDaySeason } from '@/lib/world-braille-day';
 import Link from 'next/link';
 import StartCourseLink from '@/components/course/StartCourseLink';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
 
 // Only slugs and titles cross to the client button (see StartCourseLink).
 const START_LESSONS = ALL_LESSONS.map(({ slug, title }) => ({ slug, title }));
+
+// Regenerated hourly so the World Braille Day link appears on December 1 and goes on February 1,
+// and the banner shows on January 4, without a deploy.
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: {
@@ -24,6 +29,8 @@ export const metadata: Metadata = {
 };
 
 export default function HubPage() {
+  const now = new Date();
+  const brailleDay = isWorldBrailleDay(now);
   return (
     <>
       {/* ========== HUB HERO ========== */}
@@ -41,6 +48,22 @@ export default function HubPage() {
 
           <p className="hub-hero-subtitle">Braille Instruction &amp; TVI Services</p>
 
+          {brailleDay && (
+            <aside className="hub-hero-day" aria-label="World Braille Day">
+              <p className="hub-hero-day-title">Today is World Braille Day</p>
+              <p className="hub-hero-day-text">
+                January 4 is Louis Braille&apos;s birthday. Write your name in braille and share the card.
+              </p>
+              <Link href="/world-braille-day" className="hub-hero-day-link">
+                Write your name in braille
+              </Link>
+            </aside>
+          )}
+          {!brailleDay && isWorldBrailleDaySeason(now) && (
+            <p className="hub-hero-season">
+              <Link href="/world-braille-day">World Braille Day is January 4. Write your name in braille.</Link>
+            </p>
+          )}
           <div className="hub-hero-actions">
             <Link href="/appointments" className="cta-button">
               Request a session
