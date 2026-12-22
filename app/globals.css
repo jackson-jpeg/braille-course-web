@@ -20738,3 +20738,21 @@ a.practice-btn {
   text-align: center;
   margin: 12px 0 0;
 }
+
+/* A long reading word (7 cells or more: grasshopper, théâtre) on a phone: smaller dots so a word of up to ten
+   cells stays on one line at 375px instead of breaking into what reads as two words. The space between cells
+   stays about three times the space between dots (8px to 3px), so each cell still reads as a cell. */
+@media (max-width: 480px) {
+  .lesson-reading .lesson-reading-cells.lesson-reading-cells-long {
+    gap: 8px;
+  }
+  .lesson-reading .lesson-reading-cells-long .lesson-char-cell {
+    grid-template-columns: repeat(2, 9px);
+    grid-auto-rows: 9px;
+    gap: 3px;
+  }
+  .lesson-reading .lesson-reading-cells-long .lesson-char-dot {
+    width: 9px;
+    height: 9px;
+  }
+}

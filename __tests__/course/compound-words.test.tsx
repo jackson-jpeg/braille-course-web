@@ -134,3 +134,16 @@ test('no em dash in the lesson copy', () => {
   ])
     expect(t).not.toContain('—');
 });
+
+test('a reading word of seven cells or more is marked long (smaller dots on a phone), a shorter one is not', () => {
+  const { prev, next } = getAdjacentLessons(lesson.slug);
+  const { container } = render(<LessonRunner lesson={lesson} prev={prev} next={next} />);
+  const cells = container.querySelectorAll('.lesson-reading-cells');
+  COMPOUND_WORDS.forEach((b, i) =>
+    expect([b.word.word, cells[i].classList.contains('lesson-reading-cells-long')]).toEqual([
+      b.word.word,
+      b.word.cells.length >= 7,
+    ]),
+  );
+  expect(COMPOUND_WORDS.some((b) => b.word.cells.length < 7)).toBe(true);
+});
