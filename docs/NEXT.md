@@ -11,7 +11,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] WAITING on Jackson (Inbox 47c02d00, filed 2026-12-22): branch `two-lessons` (worktree /root/scratch/bcw-2l, head 41bca7a, all checks green). On Approve: merge to master, heavy build, push, read back live at 375/390/430 (never complete lessons on live), tick here, remove worktree and branch. Ships lessons 22 Compound Words and 23 Prefixes and Suffixes, two Sprint sets, the long-word phone fix (4 live lessons too) and the Mixed review reveal fix.
+- [x] LIVE 2026-12-22 19:44Z (Jackson approved Inbox 47c02d00, merge ac41d22, build 2780 tests): lessons 22 Compound Words and 23 Prefixes and Suffixes, two Sprint sets, long-word phone fix, Mixed review reveal fix. Read back live at 375/390/430 in WebKit and Chromium: right titles, Lesson 22/23 of 29, no cell past the screen edge.
 - [ ] Later candidate: Spelling It Out (ICEB 5.3 to 5.5). liblouis disagrees with every rulebook example (repeats ⠰ for grade 1 word and passage indicators), so it needs discrepancies.ts entries with citations first.
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
