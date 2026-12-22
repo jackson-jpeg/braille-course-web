@@ -469,6 +469,212 @@ export const PREFERENCE_WORDS: readonly PreferenceWord[] = [
   pref('sting', ['st', 'ing'], '10.10.5', 'ing', 'in'),
   pref('toner', ['t', 'o', 'n', 'er'], '10.10.7', 'er', 'one'),
 ];
+/**
+ * A word from ICEB 10.11 (Bridging): how the rulebook writes it, and the tempting wrong spelling. In a compound
+ * word a groupsign must not reach across the join (10.11.1); after a prefix or before a suffix it usually may
+ * (10.11.5, 10.11.7), with the exceptions the rule lists. `mistake` is never shown as right: it is the wrong
+ * answer the practice set always offers, so it is not in the oracle-checked inventory.
+ */
+export interface BridgeWord {
+  word: ContractedWord;
+  /** The same print, spelled the tempting wrong way. */
+  mistake: ContractedWord;
+  /** The ICEB rule the rulebook prints it under. */
+  rule: string;
+  note: string;
+}
+
+const bridge = (word: string, specs: string[], mistake: string[], rule: string, note: string): BridgeWord => ({
+  word: contractedWord(word, specs),
+  mistake: contractedWord(word, mistake),
+  rule,
+  note,
+});
+
+/**
+ * The reading words for the Compound Words lesson: every one printed as an example under ICEB 10.11.1, 10.11.2
+ * or 10.11.8 in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim against
+ * the rulebook PDF and checked against liblouis g2.
+ */
+export const COMPOUND_WORDS: readonly BridgeWord[] = [
+  bridge(
+    'carthorse',
+    ['c', 'ar', 't', 'h', 'o', 'r', 's', 'e'],
+    ['c', 'ar', 'th/strong-groupsign', 'o', 'r', 's', 'e'],
+    '10.11.1',
+    'cart + horse: t and h are in different words, so no “th.” “ar” is inside cart, so it stays.',
+  ),
+  bridge(
+    'fathead',
+    ['f', 'a', 't', 'h', 'ea', 'd'],
+    ['f', 'a', 'th/strong-groupsign', 'ea', 'd'],
+    '10.11.1',
+    'fat + head: no “th” across the join. “ea” is inside head, so it stays.',
+  ),
+  bridge(
+    'sweetheart',
+    ['s', 'w', 'e', 'e', 't', 'h', 'e', 'ar', 't'],
+    ['s', 'w', 'e', 'e', 'the', 'ar', 't'],
+    '10.11.1',
+    'sweet + heart: the letters t, h, e cross the join, so neither “the” nor “th.”',
+  ),
+  bridge(
+    'pineapple',
+    ['p', 'in/lower-groupsign', 'e', 'a', 'p', 'p', 'l', 'e'],
+    ['p', 'in/lower-groupsign', 'ea', 'p', 'p', 'l', 'e'],
+    '10.11.1',
+    'pine + apple: e and a are in different words, so no “ea.” “in” is inside pine, so it stays.',
+  ),
+  bridge(
+    'toenail',
+    ['t', 'o', 'e', 'n', 'a', 'i', 'l'],
+    ['t', 'o', 'en/lower-groupsign', 'a', 'i', 'l'],
+    '10.11.1',
+    'toe + nail: no “en” across the join, so every letter is spelled out.',
+  ),
+  bridge(
+    'grasshopper',
+    ['g', 'r', 'a', 's', 's', 'h', 'o', 'p', 'p', 'er'],
+    ['g', 'r', 'a', 's', 'sh', 'o', 'p', 'p', 'er'],
+    '10.11.1',
+    'grass + hopper: no “sh” across the join. “er” is inside hopper.',
+  ),
+  bridge(
+    'dumbbell',
+    ['d', 'u', 'm', 'b', 'b', 'e', 'l', 'l'],
+    ['d', 'u', 'm', 'bb', 'e', 'l', 'l'],
+    '10.11.1',
+    'dumb + bell: the two b’s are in different words, so no “bb.”',
+  ),
+  bridge(
+    'tearoom',
+    ['t', 'ea', 'r', 'o', 'o', 'm'],
+    ['t', 'e', 'ar', 'o', 'o', 'm'],
+    '10.11.1',
+    'tea + room: “ar” would cross the join, so it is “ea” inside tea, then r.',
+  ),
+  bridge(
+    'northeast',
+    ['n', 'o', 'r', 'th/strong-groupsign', 'ea', 'st/strong-groupsign'],
+    ['n', 'o', 'r', 'the', 'a', 'st/strong-groupsign'],
+    '10.11.1',
+    'north + east: “the” would cross the join, so it is “th,” then “ea” and “st” inside east.',
+  ),
+  bridge(
+    'egghead',
+    ['e', 'gg', 'h', 'ea', 'd'],
+    ['e', 'g', 'g', 'h', 'ea', 'd'],
+    '10.11.1',
+    'egg + head: “gg” ends the first word, so it stays (rule 10.11.8). Only a sign across the join is dropped.',
+  ),
+  bridge(
+    'seashore',
+    ['s', 'ea', 'sh', 'o', 'r', 'e'],
+    ['s', 'e', 'a', 'sh', 'o', 'r', 'e'],
+    '10.11.8',
+    'sea + shore: “ea” at the end of the first word is used (rule 10.11.8), and “sh” is inside shore.',
+  ),
+  bridge(
+    'knighthood',
+    ['k', 'n', 'i', 'gh', 't', 'h', 'o', 'o', 'd'],
+    ['k', 'n', 'i', 'gh', 'th/strong-groupsign', 'o', 'o', 'd'],
+    '10.11.2',
+    'knight + hood: you hear the h, so no “th” (rule 10.11.2). “gh” is silent and inside knight, so it stays.',
+  ),
+];
+
+/**
+ * The reading words for the Prefixes and Suffixes lesson: every one printed as an example under ICEB 10.11.2
+ * to 10.11.8 in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim against
+ * the rulebook PDF and checked against liblouis g2.
+ */
+export const AFFIX_WORDS: readonly BridgeWord[] = [
+  bridge(
+    'mistake',
+    ['m', 'i', 'st/strong-groupsign', 'a', 'k', 'e'],
+    ['m', 'i', 's', 't', 'a', 'k', 'e'],
+    '10.11.5',
+    'mis + take: a groupsign may join a prefix to the rest of the word, so “st” is used.',
+  ),
+  bridge(
+    'reread',
+    ['r', 'er', 'ea', 'd'],
+    ['r', 'e', 'r', 'ea', 'd'],
+    '10.11.5',
+    're + read: “er” joins the prefix to read. Rule 10.11.5 names er, ed, en, of and st.',
+  ),
+  bridge(
+    'derail',
+    ['d', 'er', 'a', 'i', 'l'],
+    ['d', 'e', 'r', 'a', 'i', 'l'],
+    '10.11.5',
+    'de + rail: “er” across the prefix again.',
+  ),
+  bridge(
+    'readjust',
+    ['r', 'e', 'a', 'd', 'j', 'u', 'st/strong-groupsign'],
+    ['r', 'ea', 'd', 'j', 'u', 'st/strong-groupsign'],
+    '10.11.4',
+    're + adjust: the exception. “ea” never joins a prefix to the rest of the word.',
+  ),
+  bridge(
+    'berate',
+    ['be/lower-groupsign', 'r', 'a', 't', 'e'],
+    ['b', 'er', 'a', 't', 'e'],
+    '10.11.3',
+    '“be” is the first syllable, so its sign wins (rule 10.11.3), not “er.”',
+  ),
+  bridge(
+    'dishonest',
+    ['dis/lower-groupsign', 'h', 'one/initial-letter', 'st/strong-groupsign'],
+    ['d', 'i', 'sh', 'one/initial-letter', 'st/strong-groupsign'],
+    '10.11.3',
+    '“dis” is the first syllable, so its sign wins, not “sh.” Then h, the two-cell word “one,” and “st.”',
+  ),
+  bridge(
+    'disease',
+    ['dis/lower-groupsign', 'ea', 's', 'e'],
+    ['dis/lower-groupsign', 'e', 'a', 's', 'e'],
+    '10.11.6',
+    'dis + ease: adding a prefix can make room for a sign the plain word lacks, here “ea” (rule 10.11.6).',
+  ),
+  bridge(
+    'mishap',
+    ['m', 'i', 's', 'h', 'a', 'p'],
+    ['m', 'i', 'sh', 'a', 'p'],
+    '10.11.2',
+    'mis + hap: you hear the h, so no “sh” (rule 10.11.2).',
+  ),
+  bridge(
+    'freedom',
+    ['f', 'r', 'e', 'ed', 'o', 'm'],
+    ['f', 'r', 'e', 'e', 'd', 'o', 'm'],
+    '10.11.7',
+    'free + dom: a groupsign may join a word to its suffix, so “ed” is used.',
+  ),
+  bridge(
+    'likeable',
+    ['l', 'i', 'k', 'ea', 'b', 'l', 'e'],
+    ['l', 'i', 'k', 'e', 'a', 'b', 'l', 'e'],
+    '10.11.7',
+    'like + able: “ea” joins the word to its suffix.',
+  ),
+  bridge(
+    'fruity',
+    ['f', 'r', 'u', 'i', 't', 'y'],
+    ['f', 'r', 'u', 'ity/final-groupsign'],
+    '10.11.7',
+    'fruit + y: the rulebook’s exception. The ending “ity” would hide the word fruit, so it is spelled out.',
+  ),
+  bridge(
+    'stiffly',
+    ['st/strong-groupsign', 'i', 'ff', 'l', 'y'],
+    ['st/strong-groupsign', 'i', 'f', 'f', 'l', 'y'],
+    '10.11.8',
+    'stiff + ly: “ff” at the end of a word stays when a suffix is added (rule 10.11.8).',
+  ),
+];
+
 /** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
 export function letterOnItsOwn(l: string): Cell[] {
   const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
@@ -1415,7 +1621,62 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'review' },
-        tip: 'When two signs could fit, count the cells: the shorter spelling wins. Next, how to write a letter on its own, now that most letters are also words.',
+        tip: 'When two signs could fit, count the cells: the shorter spelling wins. Next, what happens where two words are joined into one.',
+      },
+      {
+        slug: 'compound-words',
+        title: 'Compound Words',
+        moduleId: 'grade2',
+        summary: 'Why “carthorse” has no “th”: signs stop at the join between two words.',
+        intro: [
+          'Many English words are two words joined: cart and horse make “carthorse.” Spell the join with a contraction and the reader sees the wrong word: with “th,” carthorse starts to read as “car-thorse.”',
+          'ICEB rule 10.11.1 settles it: in a compound word, never use a groupsign whose letters sit on both sides of the join. Use any sign that fits inside either part.',
+          'So “fathead” has no “th,” “pineapple” no “ea,” “toenail” no “en” and “dumbbell” no “bb.” But “tearoom” keeps the “ea” of tea, and “northeast” keeps the “th” of north and the “ea” and “st” of east.',
+          'Two more rules finish the picture. A sign that ends the first word stays, so “egghead” keeps its “gg” and “seashore” its “ea” (rule 10.11.8). And when you hear the h, as in “knighthood,” t and h are spelled out (rule 10.11.2).',
+          `Write four signs that a join can split below, then read ${COMPOUND_WORDS.length} words, every one printed as an example under rule 10.11.`,
+        ],
+        chars: [
+          contractionItem('th', 'strong-groupsign'),
+          contractionItem('sh', 'strong-groupsign'),
+          contractionItem('ea', 'lower-groupsign'),
+          contractionItem('gg', 'lower-groupsign'),
+        ],
+        readingWords: COMPOUND_WORDS.map((b) => b.word),
+        readingNotes: COMPOUND_WORDS.map((b) => b.note),
+        readingIntro:
+          'Each word is in contracted braille, the way the rulebook prints it. Before you check, find the join and say which sign it stopped.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'compounds' },
+        tip: 'Find the join first. A sign may sit inside either word, never across the join. Next, prefixes and suffixes, where the rule is different.',
+      },
+      {
+        slug: 'prefixes-and-suffixes',
+        title: 'Prefixes and Suffixes',
+        moduleId: 'grade2',
+        summary: 'When a sign may reach across a prefix or suffix, and the exceptions.',
+        intro: [
+          'A prefix (re, mis, dis) or a suffix (dom, able, ly) is not a word of its own, so the join is weaker than in a compound word. ICEB rule 10.11 lets a groupsign reach across it, with a few exceptions.',
+          'Across a prefix, use the sign (rule 10.11.5): “mistake” uses “st,” and “reread” and “derail” use “er.” The rule names er, ed, en, of and st in particular. A prefix can even make room for a sign the plain word lacks: “disease” uses “ea” (rule 10.11.6).',
+          'The exceptions: “ea” never joins a prefix to the rest of the word, so “readjust” spells out e and a (rule 10.11.4). And when “be,” “con” or “dis” is the first syllable, its own sign wins: “berate” and “dishonest” (rule 10.11.3). Where you hear the h, as in “mishap,” s and h are spelled out (rule 10.11.2).',
+          'Across a suffix, use the sign too (rule 10.11.7): “freedom” uses “ed” and “likeable” uses “ea.” “stiffly” keeps the “ff” that ends stiff (rule 10.11.8). Only when a sign would hide the word is it dropped: “fruity” is fruit and y, not the ending “ity.”',
+          `Write five signs below, then read ${AFFIX_WORDS.length} words, every one printed as an example under rule 10.11.`,
+        ],
+        chars: [
+          contractionItem('be', 'lower-groupsign'),
+          contractionItem('dis', 'lower-groupsign'),
+          contractionItem('er'),
+          contractionItem('ed'),
+          contractionItem('st', 'strong-groupsign'),
+        ],
+        readingWords: AFFIX_WORDS.map((b) => b.word),
+        readingNotes: AFFIX_WORDS.map((b) => b.note),
+        readingIntro:
+          'Each word is in contracted braille, the way the rulebook prints it. Before you check, find the prefix or suffix and say whether a sign crosses it.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'affixes' },
+        tip: 'Across a prefix or suffix, use the sign, except “ea” after a prefix, “be,” “con” or “dis” as the first syllable, and a sign that would hide the word. Next, how to write a letter on its own.',
       },
       {
         slug: 'letters-on-their-own',
@@ -1607,7 +1868,7 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Celebrate, and choose where to go next.',
         intro: [
-          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
+          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, compound words and prefixes, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
           'Mark this lesson complete below, then play a round of Braille Bingo. Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
         ],
         chars: [],

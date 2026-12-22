@@ -55,6 +55,8 @@ test('the wrap-up intro names lessons the course has, and no em dash', () => {
   const slugs = ALL_LESSONS.map((l) => l.slug);
   const named: Record<string, string> = {
     shortforms: 'shortforms',
+    'compound words': 'compound-words',
+    prefixes: 'prefixes-and-suffixes',
     'bold and italic': 'italic-bold-underline',
     symbols: 'symbols',
     'accented letters': 'accented-letters',

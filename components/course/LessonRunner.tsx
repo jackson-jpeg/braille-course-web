@@ -115,6 +115,13 @@ function emphasized(print: string, emphasis: readonly Emphasis[] | undefined): R
   return parts;
 }
 
+/**
+ * A single reading word of 7 to 10 cells gets smaller dots on a phone, so it stays on one line (up to 9 at 375 and 390px,
+ * 10 at 430px). A longer word wraps anyway, so it keeps the usual size.
+ */
+const LONG_READING_WORD = [7, 10] as const;
+const isLongReadingWord = (n: number) => n >= LONG_READING_WORD[0] && n <= LONG_READING_WORD[1];
+
 export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) {
   const itemName = lesson.readingItemName ?? 'word';
   const hasChars = lesson.chars.length > 0;
@@ -243,7 +250,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 {lesson.readingWords.map((w, i) => (
                   <li key={w.word} className="lesson-example lesson-reading-word">
                     <span
-                      className="lesson-char-cells lesson-example-braille lesson-reading-cells"
+                      className={`lesson-char-cells lesson-example-braille lesson-reading-cells${!w.word.includes(' ') && isLongReadingWord(w.cells.length) ? ' lesson-reading-cells-long' : ''}`}
                       role="img"
                       aria-label={`${capitalize(itemName)} ${i + 1} in braille: ${describeCells(w.cells)}`}
                     >

@@ -290,7 +290,7 @@
       "braille": "⠮ ⠄⠼⠊⠚⠎"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx and accented-letters.test.tsx check that each lesson word has exactly this braille.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx and prefixes-and-suffixes.test.tsx check that each lesson word has exactly this braille.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -591,6 +591,126 @@
       "rule": "4.2.4",
       "print": "Général de Gaulle",
       "braille": "⠠⠛⠘⠌⠑⠝⠘⠌⠑⠗⠁⠇ ⠙⠑ ⠠⠛⠁⠥⠇⠇⠑"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "carthorse",
+      "braille": "⠉⠜⠞⠓⠕⠗⠎⠑"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "fathead",
+      "braille": "⠋⠁⠞⠓⠂⠙"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "sweetheart",
+      "braille": "⠎⠺⠑⠑⠞⠓⠑⠜⠞"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "pineapple",
+      "braille": "⠏⠔⠑⠁⠏⠏⠇⠑"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "toenail",
+      "braille": "⠞⠕⠑⠝⠁⠊⠇"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "grasshopper",
+      "braille": "⠛⠗⠁⠎⠎⠓⠕⠏⠏⠻"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "dumbbell",
+      "braille": "⠙⠥⠍⠃⠃⠑⠇⠇"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "tearoom",
+      "braille": "⠞⠂⠗⠕⠕⠍"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "northeast",
+      "braille": "⠝⠕⠗⠹⠂⠌"
+    },
+    {
+      "rule": "10.11.1",
+      "print": "egghead",
+      "braille": "⠑⠶⠓⠂⠙"
+    },
+    {
+      "rule": "10.11.8",
+      "print": "seashore",
+      "braille": "⠎⠂⠩⠕⠗⠑"
+    },
+    {
+      "rule": "10.11.2",
+      "print": "knighthood",
+      "braille": "⠅⠝⠊⠣⠞⠓⠕⠕⠙"
+    },
+    {
+      "rule": "10.11.5",
+      "print": "mistake",
+      "braille": "⠍⠊⠌⠁⠅⠑"
+    },
+    {
+      "rule": "10.11.5",
+      "print": "reread",
+      "braille": "⠗⠻⠂⠙"
+    },
+    {
+      "rule": "10.11.5",
+      "print": "derail",
+      "braille": "⠙⠻⠁⠊⠇"
+    },
+    {
+      "rule": "10.11.4",
+      "print": "readjust",
+      "braille": "⠗⠑⠁⠙⠚⠥⠌"
+    },
+    {
+      "rule": "10.11.3",
+      "print": "berate",
+      "braille": "⠆⠗⠁⠞⠑"
+    },
+    {
+      "rule": "10.11.3",
+      "print": "dishonest",
+      "braille": "⠲⠓⠐⠕⠌"
+    },
+    {
+      "rule": "10.11.6",
+      "print": "disease",
+      "braille": "⠲⠂⠎⠑"
+    },
+    {
+      "rule": "10.11.2",
+      "print": "mishap",
+      "braille": "⠍⠊⠎⠓⠁⠏"
+    },
+    {
+      "rule": "10.11.7",
+      "print": "freedom",
+      "braille": "⠋⠗⠑⠫⠕⠍"
+    },
+    {
+      "rule": "10.11.7",
+      "print": "likeable",
+      "braille": "⠇⠊⠅⠂⠃⠇⠑"
+    },
+    {
+      "rule": "10.11.7",
+      "print": "fruity",
+      "braille": "⠋⠗⠥⠊⠞⠽"
+    },
+    {
+      "rule": "10.11.8",
+      "print": "stiffly",
+      "braille": "⠌⠊⠖⠇⠽"
     }
   ]
 }

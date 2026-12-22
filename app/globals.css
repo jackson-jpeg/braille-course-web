@@ -16012,6 +16012,30 @@ summary.faq-question::after {
   height: 60px;
   gap: 5px;
 }
+/* Whole words (compound words, prefixes and suffixes) run to ten cells: smaller cells, one answer per row, and
+   the space between cells about half a cell wide so each cell still reads as a cell. */
+.csprint-prompt .csprint-cells-word {
+  gap: 14px;
+}
+.csprint-cells-word .csprint-cell-large {
+  width: 30px;
+  height: 42px;
+  gap: 4px;
+}
+.csprint-choices.csprint-choices-word {
+  grid-template-columns: 1fr;
+}
+.csprint-choices-word .csprint-cells {
+  gap: 10px;
+}
+/* Room for the choice number in the corner: ten 24px cells and their gaps (330px) between 32px sides. */
+.csprint-choices-word .csprint-choice {
+  padding-left: 32px;
+  padding-right: 32px;
+}
+.csprint-choices-word .csprint-cell-small {
+  width: 24px;
+}
 @media (max-width: 560px) {
   .csprint-choices.csprint-choices-long {
     grid-template-columns: 1fr;
@@ -16023,6 +16047,27 @@ summary.faq-question::after {
     width: 36px;
     height: 50px;
     gap: 4px;
+  }
+  .csprint-prompt .csprint-cells-word,
+  .csprint-choices-word .csprint-cells {
+    gap: 8px;
+  }
+  .csprint-cells-word .csprint-cell-large {
+    width: 18px;
+    height: 26px;
+    gap: 2px;
+  }
+  /* Two 7px dots and the 3px between them fill the 17px cell exactly, so the 8px between cells stays visible. */
+  .csprint-choices-word .csprint-choice {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .csprint-choices-word .csprint-cell-small {
+    width: 17px;
+  }
+  .csprint-choices-word .csprint-dot {
+    width: 7px;
+    height: 7px;
   }
 }
 .csprint-focus {
@@ -16125,6 +16170,22 @@ summary.faq-question::after {
 }
 
 /* Wrong-answer reveal */
+/* The right word's braille under "Correct:" (Mixed review, compound words, prefixes and suffixes): one row of
+   small cells that wraps, never one cell per line. */
+.csprint-reveal-word {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.csprint-reveal-word .csprint-cell-small {
+  width: 17px;
+}
+.csprint-reveal-word .csprint-dot {
+  width: 7px;
+  height: 7px;
+}
 .csprint-answer-reveal {
   text-align: center;
   font-size: 0.82rem;
@@ -20717,4 +20778,23 @@ a.practice-btn {
 .practice-score {
   text-align: center;
   margin: 12px 0 0;
+}
+
+/* A long reading word (7 to 10 cells: grasshopper, théâtre) on a phone: smaller dots so it stays on one line
+   instead of breaking into what reads as two words (up to 9 cells at 375 and 390px, 10 at 430px). The usual
+   proportions scaled down: cells about twice as wide as the space between them (23px to 10px), dots 3px apart,
+   so each cell still reads as a cell. A longer word wraps anyway and keeps the usual size. */
+@media (max-width: 480px) {
+  .lesson-reading .lesson-reading-cells.lesson-reading-cells-long {
+    gap: 10px;
+  }
+  .lesson-reading .lesson-reading-cells-long .lesson-char-cell {
+    grid-template-columns: repeat(2, 10px);
+    grid-auto-rows: 10px;
+    gap: 3px;
+  }
+  .lesson-reading .lesson-reading-cells-long .lesson-char-dot {
+    width: 10px;
+    height: 10px;
+  }
 }
