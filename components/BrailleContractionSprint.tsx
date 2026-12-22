@@ -101,8 +101,7 @@ const BRIDGE_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Which is the right braille for this word?',
   application: '',
 };
-const isBridgeSet = (set: SprintSet | null): set is 'compounds' | 'affixes' =>
-  set === 'compounds' || set === 'affixes';
+const isBridgeSet = (set: SprintSet | null): set is 'compounds' | 'affixes' => set === 'compounds' || set === 'affixes';
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
   if (isBridgeSet(set)) return BRIDGE_LABELS[spec.prompt.kind];
   if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];

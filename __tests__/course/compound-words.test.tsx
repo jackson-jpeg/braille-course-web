@@ -77,8 +77,32 @@ test('the signs to write are the ones the words turn on', () => {
 
 test('the intro names its example words and every rule it cites is one the words are printed under', () => {
   const intro = lesson.intro.join(' ');
-  for (const w of ['carthorse', 'fathead', 'pineapple', 'toenail', 'dumbbell', 'tearoom', 'northeast', 'egghead', 'seashore', 'knighthood']) expect(intro).toContain(`“${w}`);
-  for (const w of ['carthorse', 'fathead', 'pineapple', 'toenail', 'dumbbell', 'tearoom', 'northeast', 'egghead', 'seashore', 'knighthood']) expect(COMPOUND_WORDS.some((b) => b.word.word === w)).toBe(true);
+  for (const w of [
+    'carthorse',
+    'fathead',
+    'pineapple',
+    'toenail',
+    'dumbbell',
+    'tearoom',
+    'northeast',
+    'egghead',
+    'seashore',
+    'knighthood',
+  ])
+    expect(intro).toContain(`“${w}`);
+  for (const w of [
+    'carthorse',
+    'fathead',
+    'pineapple',
+    'toenail',
+    'dumbbell',
+    'tearoom',
+    'northeast',
+    'egghead',
+    'seashore',
+    'knighthood',
+  ])
+    expect(COMPOUND_WORDS.some((b) => b.word.word === w)).toBe(true);
 });
 
 test('the lesson shows each word in braille with the print hidden until asked for, then the note', () => {
