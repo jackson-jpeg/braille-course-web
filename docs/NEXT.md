@@ -12,7 +12,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 ## Queue
 
 - [x] LIVE 2026-12-22 19:44Z (Jackson approved Inbox 47c02d00, merge ac41d22, build 2780 tests): lessons 22 Compound Words and 23 Prefixes and Suffixes, two Sprint sets, long-word phone fix, Mixed review reveal fix. Read back live at 375/390/430 in WebKit and Chromium: right titles, Lesson 22/23 of 29, no cell past the screen edge.
-- [ ] WAITING on Jackson (Inbox 96cb68cc, filed 2026-12-22, the lead 20:56Z): branch `abbreviations` (worktree /root/scratch/bcw-abbr, head 2312f37, all checks green, 2810 tests). On Approve: merge, heavy build, push, read back live at 375/390/430 (never complete lessons on live), tick, remove worktree and branch. Ships lesson 25 of 30 Abbreviations (ICEB 10.12.2, 12 rulebook examples), its Sprint set, and word prompts keeping their own capitals.
+- [x] LIVE 2026-12-22: Abbreviations, lesson 25 of 30 (ICEB 10.12.2), its Sprint set and prompt capitals fix (5332041, Jackson approved Inbox 96cb68cc). Read back at 375/390/430 in WebKit and Chromium, no overflow.
 - [ ] Later candidate: Spelling It Out (ICEB 5.3 to 5.5). liblouis disagrees with every rulebook example (repeats ⠰ for grade 1 word and passage indicators), so it needs discrepancies.ts entries with citations first.
 - [ ] Later: rule 10.12.1 (WHO, US, POW: letters said one by one) is taught in words only; liblouis contracts every rulebook example, so drawing one needs discrepancies.ts entries with citations.
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
