@@ -28,10 +28,7 @@ jest.mock('next/dynamic', () => () => {
 
 const lesson = ALL_LESSONS.find((l) => l.slug === 'letters-on-their-own')!;
 const louis = oracle.translations as Record<string, string>;
-const book = (
-  rulebook as { lesson_examples: { rule: string; print: string; braille: string }[] }
-)// Rule 5 examples of spelled words belong to the Spelling It Out lesson.
-.lesson_examples
+const book = (rulebook as { lesson_examples: { rule: string; print: string; braille: string }[] }).lesson_examples // Rule 5 examples of spelled words belong to the Spelling It Out lesson.
   .filter((e) => e.rule.startsWith('5.') && !SPELLED_WORDS.some((b) => b.word.word === e.print));
 const G1 = INDICATORS.grade1Symbol.cells[0];
 const wordsign = (l: string) => ALPHABETIC_WORDSIGNS.find(([, x]) => x === l)![0];
