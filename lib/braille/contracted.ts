@@ -67,6 +67,8 @@ export { CONTRACTIONS };
  * Specs are the same pieces as contractedWord, plus:
  *  - "|g1": the grade 1 symbol indicator (ICEB 5.2), which covers no print; "|<id>" any indicator by its
  *    id (e.g. "|boldWord", ICEB section 9), or a punctuation mark by its id (e.g. "|question");
+ *    "|<id>:<print>" the same sign shown for other print: a straight mark ("|openSingleQuote:'", ICEB 7.6 note:
+ *    the form of a print quote has no significance), or the sign a mistake puts there;
  *  - "^spec": a capital indicator, then the piece (e.g. "^wh" for the "Wh" of "What");
  *  - "=print": print written as uncontracted UEB by transcribe.ts (letters, capitals, digits,
  *    punctuation, spaces), for the parts of a phrase that use no contraction;
@@ -83,6 +85,11 @@ export function contractedPhrase(print: string, specs: string[]): ContractedWord
       return { ...p, print: p.print.toUpperCase() };
     }
     if (s === '|g1') return { print: '', cells: [...INDICATORS.grade1Symbol.cells] };
+    if (s.startsWith('|') && s.indexOf(':') > 1) {
+      const colon = s.indexOf(':');
+      const p = toPiece(s.slice(0, colon));
+      return { ...p, print: s.slice(colon + 1) };
+    }
     if (s.startsWith('|')) {
       const id = s.slice(1);
       if (id in INDICATORS) return { print: '', cells: [...INDICATORS[id as IndicatorId].cells] };

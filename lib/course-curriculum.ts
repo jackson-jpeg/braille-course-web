@@ -875,6 +875,182 @@ export const SPELLED_WORDS: readonly BridgeWord[] = [
   ),
 ];
 
+const quoteExample = (print: string, specs: string[], mistake: string[], rule: string, note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule,
+  note,
+});
+
+/**
+ * The reading examples for the Quotes and Apostrophes lesson (ICEB 7.6.1 to 7.6.3, 7.6.5 and 7.6.6): every one
+ * printed in the rulebook, in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim
+ * against the rulebook PDF. liblouis writes an apostrophe for the straight single quotes of 'Hamlet' and a closing
+ * single quote for the apostrophes of ’n’ and ’Tis, so those three are documented discrepancies in
+ * lib/braille/discrepancies.ts and the site follows the rulebook. Each mistake is the other mark: single for double
+ * quotes, the opening mark again where a quote closes, an apostrophe for a closing single quote and back, or (for
+ * those three) what liblouis writes. No mistake is another example's right braille.
+ */
+export const QUOTE_EXAMPLES: readonly BridgeWord[] = [
+  quoteExample(
+    '“Why is that?” he asked.',
+    ['|openQuote', '^wh', '=y is ', 'that', '|question', '|closeQuote', '= he ask', 'ed', '=.'],
+    ['|openQuote', '^wh', '=y is ', 'that', '|question', '|openQuote:”', '= he ask', 'ed', '=.'],
+    '7.6.1',
+    'Double quotes are one cell each. The question mark just before the closing quote is the same cell as the opening quote.',
+  ),
+  quoteExample(
+    '“yes”es and “no”s',
+    ['|openQuote', '=yes', '|closeQuote', '=es ', 'and', '= ', '|openQuote', '=no', '|closeQuote', '=s'],
+    [
+      '|openSingleQuote:“',
+      '=yes',
+      '|closeSingleQuote:”',
+      '=es ',
+      'and',
+      '= ',
+      '|openSingleQuote:“',
+      '=no',
+      '|closeSingleQuote:”',
+      '=s',
+    ],
+    '7.6.1',
+    'A closing quote can sit inside a word: here “es” and “s” come straight after it.',
+  ),
+  quoteExample(
+    '‘Why is that?’ he asked.',
+    ['|openSingleQuote', '^wh', '=y is ', 'that', '|question', '|closeSingleQuote', '= he ask', 'ed', '=.'],
+    ['|openSingleQuote', '^wh', '=y is ', 'that', '|question', '|apostrophe', '= he ask', 'ed', '=.'],
+    '7.6.2',
+    'The same sentence in single quotes. Each single quote is two cells: one cell first, then the double quote’s cell.',
+  ),
+  quoteExample(
+    "the play 'Hamlet'",
+    ['the', '= play ', "|openSingleQuote:'", '=Hamlet', "|closeSingleQuote:'"],
+    ['the', '= play ', "|apostrophe:'", '=Hamlet', "|apostrophe:'"],
+    '7.6.2',
+    'Straight marks around a title are single quotes, not apostrophes: they open and close the title.',
+  ),
+  quoteExample(
+    'mother-‘in-law’',
+    ['mother/initial-letter', '=-', '|openSingleQuote', 'in/lower-groupsign', '=-law', '|closeSingleQuote'],
+    ['mother/initial-letter', '=-', '|openSingleQuote', 'in/lower-groupsign', '=-law', '|apostrophe'],
+    '7.6.2',
+    'The quote opens after the hyphen. The mark at the end closes it, so it is a single quote, not an apostrophe.',
+  ),
+  quoteExample(
+    'She said, “Read ‘Peter Rabbit’ again.”',
+    [
+      '^sh',
+      '=e ',
+      'said/shortform',
+      '=, ',
+      '|openQuote',
+      '=R',
+      'ea/lower-groupsign',
+      '=d ',
+      '|openSingleQuote',
+      '=Pet',
+      'er',
+      '= ',
+      '=Ra',
+      'bb/lower-groupsign',
+      '=it',
+      '|closeSingleQuote',
+      '= ',
+      'again/shortform',
+      '=.',
+      '|closeQuote',
+    ],
+    [
+      '^sh',
+      '=e ',
+      'said/shortform',
+      '=, ',
+      '|openSingleQuote:“',
+      '=R',
+      'ea/lower-groupsign',
+      '=d ',
+      '|openQuote:‘',
+      '=Pet',
+      'er',
+      '= ',
+      '=Ra',
+      'bb/lower-groupsign',
+      '=it',
+      '|closeQuote:’',
+      '= ',
+      'again/shortform',
+      '=.',
+      '|closeSingleQuote:”',
+    ],
+    '7.6.3',
+    'A quote inside a quote: follow print. Double quotes outside, single quotes for the title inside.',
+  ),
+  quoteExample(
+    '"Bah," said Scrooge. "Humbug!"',
+    [
+      '|openQuote:"',
+      '=Bah,',
+      '|closeQuote:"',
+      '= ',
+      'said/shortform',
+      '= Scrooge. ',
+      '|openQuote:"',
+      '=Humbug!',
+      '|closeQuote:"',
+    ],
+    [
+      '|openQuote:"',
+      '=Bah,',
+      '|openQuote:"',
+      '= ',
+      'said/shortform',
+      '= Scrooge. ',
+      '|openQuote:"',
+      '=Humbug!',
+      '|openQuote:"',
+    ],
+    '7.6.5',
+    'Straight quotes look the same at both ends in print. In braille they still open and close with different cells.',
+  ),
+  quoteExample(
+    'Jones’',
+    ['=J', 'one/initial-letter', '=s', '|apostrophe'],
+    ['=J', 'one/initial-letter', '=s', '|closeSingleQuote'],
+    '7.6.6',
+    'An apostrophe that shows belonging is one cell, even at the end of a word, where a closing single quote would be two.',
+  ),
+  quoteExample(
+    "the '90s",
+    ['the', '= ', "|apostrophe:'", '=90s'],
+    ['the', '= ', "|closeSingleQuote:'", '=90s'],
+    '7.6.6',
+    'The apostrophe stands for the missing 19, so it comes before the numeric indicator.',
+  ),
+  quoteExample(
+    'rock ’n’ roll',
+    ['=rock ', '|apostrophe', '|g1', '=n', '|apostrophe', '= roll'],
+    ['=rock ', '|closeSingleQuote', '=n', '|closeSingleQuote', '= roll'],
+    '7.6.6',
+    'Both marks are apostrophes: letters are left out on each side of n. The lone n takes a grade 1 indicator.',
+  ),
+  quoteExample(
+    '“’Tis late.”',
+    ['|openQuote', '|apostrophe', '=Tis late.', '|closeQuote'],
+    ['|openQuote', '|closeSingleQuote', '=Tis late.', '|closeQuote'],
+    '7.6.6',
+    '’Tis is short for “it is.” The mark after the opening quote stands for the missing i, so it is an apostrophe.',
+  ),
+  quoteExample(
+    "It's done.",
+    ['^it', "|apostrophe:'", '=s ', '=d', 'one/initial-letter', '=.'],
+    ['^it', "|closeSingleQuote:'", '=s ', '=d', 'one/initial-letter', '=.'],
+    '7.6.6',
+    '“It” is its one-cell wordsign, then the apostrophe and s. “Done” uses the sign for “one.”',
+  ),
+];
+
 /** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
 export function letterOnItsOwn(l: string): Cell[] {
   const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
@@ -2029,6 +2205,39 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'typeforms' },
         tip: 'Read the second cell first: it tells you how far the emphasis reaches. The first cell tells you which kind.',
+      },
+      {
+        slug: 'quotes-and-apostrophes',
+        title: 'Quotes and Apostrophes',
+        moduleId: 'grade2',
+        summary: 'Single quotes, quotes inside quotes, and telling an apostrophe from a closing quote.',
+        intro: [
+          P(
+            'Double quotation marks are one cell each: the {name:openQuote} ({dots:openQuote}) and the {name:closeQuote} ({dots:closeQuote}), ICEB rule 7.6.1. Straight quotes in print are written the same way.',
+          ),
+          P(
+            'Single quotation marks are two cells: {dots:openSingleQuote} to open and {dots:closeSingleQuote} to close (rule 7.6.2). When there is a quote inside a quote, follow print for which marks are double and which are single (rule 7.6.3).',
+          ),
+          P(
+            'The {name:apostrophe} is one cell, {dots:apostrophe} (rule 7.6.6). In print, an apostrophe and a closing single quote are often the very same mark. Ask what it does: if it closes a quote, it is a quotation mark; if it stands for missing letters or shows belonging, as in “’Tis” or “Jones’,” it is an apostrophe.',
+          ),
+          `Write the three signs below, then read ${QUOTE_EXAMPLES.length} examples, every one printed in the rulebook.`,
+        ],
+        chars: [
+          signItem(PUNCTUATION.openSingleQuote, 'Opens a single quote: {dots:openSingleQuote}.'),
+          signItem(PUNCTUATION.closeSingleQuote, 'Closes a single quote: {dots:closeSingleQuote}.'),
+          signItem(PUNCTUATION.apostrophe, 'Missing letters or belonging: {dots:apostrophe}.'),
+        ],
+        readingWords: QUOTE_EXAMPLES.map((b) => b.word),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: QUOTE_EXAMPLES.map((b) => b.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find every quotation mark and every apostrophe, and say which is which.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'quotes' },
+        tip: 'At the end of a word, ask what the mark does. If it closes a quote, it is two cells. If it stands for missing letters or shows belonging, it is the one-cell apostrophe. Next, money, percent and other symbols.',
       },
       {
         slug: 'symbols',
