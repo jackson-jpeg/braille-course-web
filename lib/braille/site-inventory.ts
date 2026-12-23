@@ -40,6 +40,9 @@ export function signContext(print: string): string {
   if (print === '&') return 'salt & pepper';
   if (print === '@') return 'me@home';
   if (print === '%') return '50%';
+  if (print === '°') return '21°C';
+  if (print === '′') return '6′';
+  if (print === '″') return '9″';
   if (print === '’') return 'it’s';
   if (print === ')') return '(word)';
   if (print === '”') return '“word”';

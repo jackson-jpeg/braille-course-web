@@ -154,6 +154,7 @@ for (const width of [1280, 390]) {
     'compound-words',
     'prefixes-and-suffixes',
     'spelling-it-out',
+    'degrees-feet-and-inches',
     'abbreviations',
     'words-split-across-lines',
   ]) {

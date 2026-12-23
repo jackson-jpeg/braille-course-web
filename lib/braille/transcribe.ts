@@ -143,6 +143,9 @@ const SIMPLE: Readonly<Record<string, Sign>> = {
   '−': SYMBOLS.minus,
   '×': SYMBOLS.times,
   '÷': SYMBOLS.divide,
+  '°': SYMBOLS.degree,
+  '′': SYMBOLS.prime,
+  '″': SYMBOLS.doublePrime,
   '=': SYMBOLS.equals,
 };
 

@@ -16,7 +16,7 @@ import { cellsKey } from '@/lib/braille/ueb';
 import { seededRandom } from '@/lib/games/quiz';
 import { checkAllCells } from '../helpers/cells';
 
-const SETS = ['compounds', 'affixes', 'spelling', 'abbreviations', 'greek'] as const;
+const SETS = ['compounds', 'affixes', 'spelling', 'abbreviations', 'greek', 'measures'] as const;
 
 describe.each(SETS)('%s', (set) => {
   const words = BRIDGE_WORDS[set];
@@ -76,6 +76,7 @@ test('the game inventory holds the rulebook spellings only, never a wrong one', 
     ...BRIDGE_WORDS.spelling,
     ...BRIDGE_WORDS.abbreviations,
     ...BRIDGE_WORDS.greek,
+    ...BRIDGE_WORDS.measures,
   ]) {
     expect(inv.some((x) => x.print === b.word.word && cellsKey(x.cells) === cellsKey(b.word.cells))).toBe(true);
     expect(inv.some((x) => cellsKey(x.cells) === cellsKey(b.mistake.cells))).toBe(false);
@@ -201,13 +202,43 @@ describe('component', () => {
     expect(notes).toBeGreaterThan(0);
   });
 
-  test.each(['Compound words', 'Prefixes and suffixes', 'Spelling it out', 'Abbreviations', 'Greek letters'])(
-    'on /games, "%s" is a set button',
-    (name) => {
-      const { getByRole } = render(<BrailleContractionSprint />);
-      const b = getByRole('button', { name });
-      fireEvent.click(b);
-      expect(b.getAttribute('aria-pressed')).toBe('true');
-    },
-  );
+  test('lesson mode (measures): asks about examples, and the print keeps its own degree signs and primes', () => {
+    const { container, getByText } = render(<BrailleContractionSprint focus="measures" />);
+    expect(getByText('Rapid-fire quiz: degrees, feet and inches')).toBeTruthy();
+    fireEvent.click(getByText('Start Sprint'));
+    const labels = new Set<string>();
+    let notes = 0;
+    for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
+      expect(checkAllCells(container)).toEqual([]);
+      labels.add(container.querySelector('.csprint-question-label')!.textContent!);
+      const printed = container.querySelector('.csprint-prompt-text');
+      if (printed) {
+        expect(printed.classList.contains('csprint-prompt-text-as-printed')).toBe(true);
+        expect(BRIDGE_WORDS.measures.map((w) => w.word.word)).toContain(printed.textContent);
+      }
+      const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
+      fireEvent.click(choices[0]);
+      const reveal = container.querySelector('.csprint-answer-reveal');
+      if (reveal && BRIDGE_WORDS.measures.some((w) => reveal.textContent!.includes(w.note))) notes++;
+      act(() => {
+        jest.advanceTimersByTime(2500);
+      });
+    }
+    expect([...labels].sort()).toEqual(['Which example is this?', 'Which is the right braille for this example?']);
+    expect(notes).toBeGreaterThan(0);
+  });
+
+  test.each([
+    'Compound words',
+    'Prefixes and suffixes',
+    'Spelling it out',
+    'Abbreviations',
+    'Greek letters',
+    'Degrees, feet and inches',
+  ])('on /games, "%s" is a set button', (name) => {
+    const { getByRole } = render(<BrailleContractionSprint />);
+    const b = getByRole('button', { name });
+    fireEvent.click(b);
+    expect(b.getAttribute('aria-pressed')).toBe('true');
+  });
 });

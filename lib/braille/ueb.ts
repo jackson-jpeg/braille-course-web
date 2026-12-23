@@ -453,6 +453,39 @@ export type PunctuationId = keyof typeof PUNCTUATION;
 /* ── General symbols (ICEB section 3) ─────────────────────────────────────── */
 
 export const SYMBOLS = {
+  degree: {
+    id: 'degree',
+    kind: 'symbol',
+    name: 'degree sign',
+    print: '°',
+    cells: [
+      [4, 5],
+      [2, 4, 5],
+    ],
+    rule: '3.11',
+    usage: 'For degrees of temperature or of an angle. Follow print: “21°C” puts it straight after the number.',
+  },
+  prime: {
+    id: 'prime',
+    kind: 'symbol',
+    name: 'prime',
+    print: '′',
+    cells: [[2, 3, 5, 6]],
+    rule: '3.15',
+    usage: 'A single prime: feet, as in 6′, or minutes of an angle.',
+  },
+  doublePrime: {
+    id: 'doublePrime',
+    kind: 'symbol',
+    name: 'double prime',
+    print: '″',
+    cells: [
+      [2, 3, 5, 6],
+      [2, 3, 5, 6],
+    ],
+    rule: '3.15',
+    usage: 'A double prime: inches, as in 9″, or seconds of an angle.',
+  },
   ampersand: {
     id: 'ampersand',
     kind: 'symbol',

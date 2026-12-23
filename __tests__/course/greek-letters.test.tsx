@@ -39,11 +39,11 @@ const rulebookCells = (print: string) => book.find((x) => x.print === print)?.br
 
 beforeEach(() => clearProgress());
 
-test('it comes after Accented Letters, last in the grade 2 module, with its Sprint set', () => {
+test('it comes after Accented Letters and before Degrees, Feet and Inches, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
   expect(ALL_LESSONS[i - 1].slug).toBe('accented-letters');
-  expect(ALL_LESSONS[i + 1].slug).toBe('reading-sentences');
+  expect(ALL_LESSONS[i + 1].slug).toBe('degrees-feet-and-inches');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'greek' });
 });
