@@ -27,10 +27,10 @@ const ex = (p: string) => ACCENT_EXAMPLES.find((e) => e.phrase.word === p)!;
 
 beforeEach(() => clearProgress());
 
-test('it comes after Money, Percent and Other Symbols and before Reading Contracted Sentences, with its Sprint set', () => {
+test('it comes after Dates, Times and Fractions and before Reading Contracted Sentences, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
-  expect(ALL_LESSONS[i - 1].slug).toBe('symbols');
+  expect(ALL_LESSONS[i - 1].slug).toBe('dates-times-and-fractions');
   expect(ALL_LESSONS[i + 1].slug).toBe('reading-sentences');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'accents' });

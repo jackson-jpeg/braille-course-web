@@ -190,4 +190,50 @@ export const DISCREPANCIES: readonly Discrepancy[] = [
     explanation:
       'Rule 5.4: three spelled words in a row take the grade 1 passage indicator ⠰⠰⠰, closed by the grade 1 terminator ⠰⠄ (rule 5.4.2). liblouis writes ⠰ before lone letters in each word instead.',
   },
+  // Numbers with spaces inside them (ICEB 6.6.1), the Dates, Times and Fractions lesson: liblouis starts a new number
+  // after each space where the rulebook writes one number with the numeric space.
+  {
+    table: 'g2',
+    print: 'population: 3 245 000',
+    liblouis: '⠏⠕⠏⠥⠇⠁⠰⠝⠒⠀⠼⠉⠀⠼⠃⠙⠑⠀⠼⠚⠚⠚',
+    site: '⠏⠕⠏⠥⠇⠁⠰⠝⠒⠀⠼⠉⠐⠃⠙⠑⠐⠚⠚⠚',
+    rule: '6.6.1',
+    rulebookExample: { print: 'population: 3 245 000', braille: '⠏⠕⠏⠥⠇⠁⠰⠝⠒ ⠼⠉⠐⠃⠙⠑⠐⠚⠚⠚', page: 70 },
+    essential: '⠼⠉⠐⠃⠙⠑',
+    explanation:
+      'Rule 6.6.1: when spaces separate the parts of a single number, the numeric space (dot 5) takes the place of each space and its following digit, and numeric mode continues, as in the rulebook example 3 245 000. liblouis treats each part as a new number with its own numeric indicator.',
+  },
+  {
+    table: 'g2',
+    print: 'phone: (61) 3 1234 5678',
+    liblouis: '⠏⠓⠐⠕⠒⠀⠐⠣⠼⠋⠁⠐⠜⠀⠼⠉⠀⠼⠁⠃⠉⠙⠀⠼⠑⠋⠛⠓',
+    site: '⠏⠓⠐⠕⠒⠀⠐⠣⠼⠋⠁⠐⠜⠀⠼⠉⠐⠁⠃⠉⠙⠐⠑⠋⠛⠓',
+    rule: '6.6.1',
+    rulebookExample: { print: 'phone: (61) 3 1234 5678', braille: '⠏⠓⠐⠕⠒ ⠐⠣⠼⠋⠁⠐⠜ ⠼⠉⠐⠁⠃⠉⠙⠐⠑⠋⠛⠓', page: 70 },
+    essential: '⠼⠉⠐⠁⠃⠉⠙',
+    explanation:
+      'Rule 6.6.1: when spaces separate the parts of a single number, the numeric space (dot 5) takes the place of each space and its following digit, and numeric mode continues, as in the rulebook example 3 1234 5678. liblouis treats each part as a new number with its own numeric indicator.',
+  },
+  {
+    table: 'g2',
+    print: 'date: 1947 08 31',
+    liblouis: '⠙⠁⠞⠑⠒⠀⠼⠁⠊⠙⠛⠀⠼⠚⠓⠀⠼⠉⠁',
+    site: '⠙⠁⠞⠑⠒⠀⠼⠁⠊⠙⠛⠐⠚⠓⠐⠉⠁',
+    rule: '6.6.1',
+    rulebookExample: { print: 'date: 1947 08 31', braille: '⠙⠁⠞⠑⠒ ⠼⠁⠊⠙⠛⠐⠚⠓⠐⠉⠁', page: 70 },
+    essential: '⠙⠛⠐⠚⠓',
+    explanation:
+      'Rule 6.6.1: when spaces separate the parts of a single number, the numeric space (dot 5) takes the place of each space and its following digit, and numeric mode continues, as in the rulebook example 1947 08 31. liblouis treats each part as a new number with its own numeric indicator.',
+  },
+  {
+    table: 'g2',
+    print: 'time: 16 00',
+    liblouis: '⠐⠞⠒⠀⠼⠁⠋⠀⠼⠚⠚',
+    site: '⠐⠞⠒⠀⠼⠁⠋⠐⠚⠚',
+    rule: '6.6.1',
+    rulebookExample: { print: 'time: 16 00', braille: '⠐⠞⠒ ⠼⠁⠋⠐⠚⠚', page: 70 },
+    essential: '⠋⠐⠚⠚',
+    explanation:
+      'Rule 6.6.1: when spaces separate the parts of a single number, the numeric space (dot 5) takes the place of each space and its following digit, and numeric mode continues, as in the rulebook example 16 00. liblouis treats each part as a new number with its own numeric indicator.',
+  },
 ];

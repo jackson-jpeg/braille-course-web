@@ -191,6 +191,7 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
     ['grade1Word', /^grade 1 word indicator$/],
     ['grade1Passage', /^grade 1 passage indicator$/],
     ['grade1Terminator', /^grade 1 terminator$/],
+    ['fractionLine', /^simple numeric fraction line$/],
     ['italicSymbol', /^italic symbol indicator$/],
     ['italicWord', /^italic word indicator$/],
     ['boldSymbol', /^boldface symbol indicator$/],
@@ -247,7 +248,7 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
   const signById = new Map(ALL_SIGNS.map((s) => [s.id, s]));
 
   test('every indicator, punctuation mark and symbol on the site is covered by this test', () => {
-    const covered = new Set([...expected.map(([id]) => id), 'capitalLetter', 'numeric']);
+    const covered = new Set([...expected.map(([id]) => id), 'capitalLetter', 'numeric', 'numericSpace']);
     const all = [
       ...Object.keys(INDICATORS),
       ...Object.keys(PUNCTUATION),
@@ -273,6 +274,12 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
   test('numeric indicator: section 6 heading lists ⠼ followed by a–j as the digits', () => {
     const h = headings.find((x) => x.section === '6.1')!;
     expect(h.braille[0]).toBe(cellsToUnicode([...INDICATORS.numeric.cells, LETTER_CELLS.a]));
+  });
+
+  test('numeric space: the section 6 table lists dot 5 plus a digit, ⠐⠁ to ⠐⠚', () => {
+    const first = cellsToUnicode([...INDICATORS.numericSpace.cells, LETTER_CELLS.a]);
+    const last = cellsToUnicode([...INDICATORS.numericSpace.cells, LETTER_CELLS.j]);
+    expect(rulebookHas(`${first} to ${last}`, INDICATORS.numericSpace.rule, /^numeric space plus digit/)).toBeDefined();
   });
 
   test('capital letter indicator: 8.3.1 table entries are dot 6 + letter', () => {

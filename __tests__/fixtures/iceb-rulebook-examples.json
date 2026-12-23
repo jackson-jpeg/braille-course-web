@@ -272,7 +272,7 @@
       "braille": "⠠⠠⠧⠊⠊⠠⠄⠃"
     }
   ],
-  "citations_about": "Contracted rulebook examples cited by lib/braille/discrepancies.ts. They are checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py but are not reproduced by the uncontracted transcriber. The spelled-word citations (ICEB 5.3 to 5.9.1 and 10.12.15) are also reading examples in the Spelling It Out lesson.",
+  "citations_about": "Contracted rulebook examples cited by lib/braille/discrepancies.ts. They are checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py but are not reproduced by the uncontracted transcriber. The spelled-word citations (ICEB 5.3 to 5.9.1 and 10.12.15) are also reading examples in the Spelling It Out lesson. The 6.6.1 citations are also reading examples in the Dates, Times and Fractions lesson.",
   "citations": [
     {
       "rule": "8.6.2",
@@ -343,9 +343,29 @@
       "rule": "5.4.2",
       "print": "He spelt H-o C-h-i M-i-n-h City.",
       "braille": "⠠⠓⠑ ⠎⠏⠑⠇⠞ ⠰⠰⠰⠠⠓⠤⠕ ⠠⠉⠤⠓⠤⠊ ⠠⠍⠤⠊⠤⠝⠤⠓⠰⠄ ⠠⠉⠰⠽⠲"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "population: 3 245 000",
+      "braille": "⠏⠕⠏⠥⠇⠁⠰⠝⠒ ⠼⠉⠐⠃⠙⠑⠐⠚⠚⠚"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "phone: (61) 3 1234 5678",
+      "braille": "⠏⠓⠐⠕⠒ ⠐⠣⠼⠋⠁⠐⠜ ⠼⠉⠐⠁⠃⠉⠙⠐⠑⠋⠛⠓"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "date: 1947 08 31",
+      "braille": "⠙⠁⠞⠑⠒ ⠼⠁⠊⠙⠛⠐⠚⠓⠐⠉⠁"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "time: 16 00",
+      "braille": "⠐⠞⠒ ⠼⠁⠋⠐⠚⠚"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx and abbreviations.test.tsx check that each lesson word has exactly this braille.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Dates, Times and Fractions, ICEB 6.6.1, 6.7.1 and 11.3; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx and abbreviations.test.tsx check that each lesson word has exactly this braille.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -886,6 +906,66 @@
       "rule": "5.4.2",
       "print": "He spelt H-o C-h-i M-i-n-h City.",
       "braille": "⠠⠓⠑ ⠎⠏⠑⠇⠞ ⠰⠰⠰⠠⠓⠤⠕ ⠠⠉⠤⠓⠤⠊ ⠠⠍⠤⠊⠤⠝⠤⠓⠰⠄ ⠠⠉⠰⠽⠲"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "population: 3 245 000",
+      "braille": "⠏⠕⠏⠥⠇⠁⠰⠝⠒ ⠼⠉⠐⠃⠙⠑⠐⠚⠚⠚"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "phone: (61) 3 1234 5678",
+      "braille": "⠏⠓⠐⠕⠒ ⠐⠣⠼⠋⠁⠐⠜ ⠼⠉⠐⠁⠃⠉⠙⠐⠑⠋⠛⠓"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "date: 1947 08 31",
+      "braille": "⠙⠁⠞⠑⠒ ⠼⠁⠊⠙⠛⠐⠚⠓⠐⠉⠁"
+    },
+    {
+      "rule": "6.6.1",
+      "print": "time: 16 00",
+      "braille": "⠐⠞⠒ ⠼⠁⠋⠐⠚⠚"
+    },
+    {
+      "rule": "6.7.1",
+      "print": "10:30 a.m.",
+      "braille": "⠼⠁⠚⠒⠼⠉⠚ ⠁⠲⠍⠲"
+    },
+    {
+      "rule": "6.7.1",
+      "print": "10.30 am",
+      "braille": "⠼⠁⠚⠲⠉⠚ ⠁⠍"
+    },
+    {
+      "rule": "6.7.1",
+      "print": "1960's",
+      "braille": "⠼⠁⠊⠋⠚⠄⠎"
+    },
+    {
+      "rule": "6.7.1",
+      "print": "'70s and '80s",
+      "braille": "⠄⠼⠛⠚⠎ ⠯ ⠄⠼⠓⠚⠎"
+    },
+    {
+      "rule": "6.7.1",
+      "print": "2d",
+      "braille": "⠼⠃⠰⠙"
+    },
+    {
+      "rule": "6.7.1",
+      "print": "(416) 486-2500",
+      "braille": "⠐⠣⠼⠙⠁⠋⠐⠜ ⠼⠙⠓⠋⠤⠼⠃⠑⠚⠚"
+    },
+    {
+      "rule": "11.3.2",
+      "print": "2½ cups of sugar",
+      "braille": "⠼⠃⠼⠁⠌⠃ ⠉⠥⠏⠎ ⠷ ⠎⠥⠛⠜"
+    },
+    {
+      "rule": "11.3.3",
+      "print": "3/8 of the class are girls.",
+      "braille": "⠼⠉⠸⠌⠼⠓ ⠷ ⠮ ⠉⠇⠁⠎⠎ ⠜⠑ ⠛⠊⠗⠇⠎⠲"
     }
   ]
 }

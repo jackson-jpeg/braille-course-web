@@ -163,6 +163,23 @@ export const INDICATORS = {
     rule: '6.1',
     usage: 'Placed before a number. Letters a to j that follow it are read as the digits 1 to 9 and 0.',
   },
+  numericSpace: {
+    id: 'numericSpace',
+    kind: 'indicator',
+    name: 'numeric space',
+    cells: [[5]],
+    rule: '6.6',
+    usage: 'Stands for a space inside one number, as in 3 245 000. The next digit follows with no numeric indicator.',
+  },
+  fractionLine: {
+    id: 'fractionLine',
+    kind: 'indicator',
+    name: 'simple numeric fraction line',
+    cells: [[3, 4]],
+    rule: '11.3.1',
+    usage:
+      'Between the top and bottom numbers of a fraction such as ½. The number goes on: no second numeric indicator.',
+  },
   grade1Symbol: {
     id: 'grade1Symbol',
     kind: 'indicator',
