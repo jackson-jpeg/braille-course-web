@@ -36,7 +36,7 @@ import {
   cellsKey,
 } from '@/lib/braille/ueb';
 import {
-  ABBREVIATIONS,
+  ABBREVIATION_EXAMPLES,
   SPELLED_WORDS,
   AFFIX_WORDS,
   type BridgeWord,
@@ -658,7 +658,7 @@ export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = 
   compounds: COMPOUND_WORDS,
   affixes: AFFIX_WORDS,
   spelling: SPELLED_WORDS,
-  abbreviations: ABBREVIATIONS,
+  abbreviations: ABBREVIATION_EXAMPLES,
 };
 const printChoice = (w: ContractedWord): SprintChoice => ({ key: `word:${w.word}`, label: w.word });
 const spellingChoice = (w: ContractedWord): SprintChoice => ({
@@ -754,7 +754,7 @@ export function brailleInventory(): InventoryItem[] {
     ...COMPOUND_WORDS.map((b) => b.word),
     ...AFFIX_WORDS.map((b) => b.word),
     ...SPELLED_WORDS.map((b) => b.word),
-    ...ABBREVIATIONS.map((b) => b.word),
+    ...ABBREVIATION_EXAMPLES.map((b) => b.word),
   ]
     .map((w) => ({
       where: 'game:contraction-sprint',
