@@ -19057,6 +19057,16 @@ summary.faq-question::after {
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
+.lesson-reading .lesson-reading-cells:has(.lesson-reading-line) {
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 12px;
+}
+/* One braille line of a word divided between lines (Words Split Across Lines): kept on one row. */
+.lesson-reading-line {
+  display: inline-flex;
+  gap: 10px;
+}
 .lesson-reading-run {
   display: inline-flex;
   gap: 10px;

@@ -247,18 +247,48 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                   'Each word is in contracted braille and ends with one of these signs. Read it, then check yourself.'}
               </p>
               <ol className="lesson-example-list" role="list">
-                {lesson.readingWords.map((w, i) => (
-                  <li key={w.word} className="lesson-example lesson-reading-word">
-                    <span
-                      className={`lesson-char-cells lesson-example-braille lesson-reading-cells${!w.word.includes(' ') && isLongReadingWord(w.cells.length) ? ' lesson-reading-cells-long' : ''}`}
-                      role="img"
-                      aria-label={`${capitalize(itemName)} ${i + 1} in braille: ${describeCells(w.cells)}`}
-                    >
-                      {w.word.includes(' ')
-                        ? // A phrase wraps between its words, never inside one.
-                          wordRuns(w.cells).map((run, k) => (
-                            <span key={k} className="lesson-reading-run">
-                              {run.map((cell, j) => (
+                {lesson.readingWords.map((w, i) => {
+                  const lines = lesson.readingLines?.[i];
+                  return (
+                    <li key={w.word} className="lesson-example lesson-reading-word">
+                      <span
+                        className={`lesson-char-cells lesson-example-braille lesson-reading-cells${!lines && !w.word.includes(' ') && isLongReadingWord(w.cells.length) ? ' lesson-reading-cells-long' : ''}`}
+                        role="img"
+                        aria-label={
+                          lines
+                            ? `${capitalize(itemName)} ${i + 1} in braille, on ${lines.length} lines: ${lines.map((l, k) => `line ${k + 1}, ${describeCells(l.cells)}`).join('; ')}`
+                            : `${capitalize(itemName)} ${i + 1} in braille: ${describeCells(w.cells)}`
+                        }
+                      >
+                        {lines
+                          ? // A word divided between braille lines (ICEB 10.13): one row per line.
+                            lines.map((line, k) => (
+                              <span key={k} className="lesson-reading-line">
+                                {line.cells.map((cell, j) => (
+                                  <BrailleCell
+                                    key={j}
+                                    cell={cell}
+                                    className="lesson-char-cell"
+                                    dotClassName="lesson-char-dot"
+                                  />
+                                ))}
+                              </span>
+                            ))
+                          : w.word.includes(' ')
+                            ? // A phrase wraps between its words, never inside one.
+                              wordRuns(w.cells).map((run, k) => (
+                                <span key={k} className="lesson-reading-run">
+                                  {run.map((cell, j) => (
+                                    <BrailleCell
+                                      key={j}
+                                      cell={cell}
+                                      className="lesson-char-cell"
+                                      dotClassName="lesson-char-dot"
+                                    />
+                                  ))}
+                                </span>
+                              ))
+                            : w.cells.map((cell, j) => (
                                 <BrailleCell
                                   key={j}
                                   cell={cell}
@@ -266,30 +296,23 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                                   dotClassName="lesson-char-dot"
                                 />
                               ))}
-                            </span>
-                          ))
-                        : w.cells.map((cell, j) => (
-                            <BrailleCell
-                              key={j}
-                              cell={cell}
-                              className="lesson-char-cell"
-                              dotClassName="lesson-char-dot"
-                            />
-                          ))}
-                    </span>
-                    <details className="lesson-reading-check">
-                      <summary>
-                        Show {itemName} {i + 1}
-                      </summary>
-                      <span className="lesson-reading-answer">
-                        <span className="lesson-example-print">{emphasized(w.word, lesson.readingEmphasis?.[i])}</span>{' '}
-                        <span className="lesson-example-note">
-                          ({lesson.readingNotes?.[i] ?? w.pieces.map((p) => p.print).join(' + ')})
-                        </span>
                       </span>
-                    </details>
-                  </li>
-                ))}
+                      <details className="lesson-reading-check">
+                        <summary>
+                          Show {itemName} {i + 1}
+                        </summary>
+                        <span className="lesson-reading-answer">
+                          <span className="lesson-example-print">
+                            {emphasized(w.word, lesson.readingEmphasis?.[i])}
+                          </span>{' '}
+                          <span className="lesson-example-note">
+                            ({lesson.readingNotes?.[i] ?? w.pieces.map((p) => p.print).join(' + ')})
+                          </span>
+                        </span>
+                      </details>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
           )}

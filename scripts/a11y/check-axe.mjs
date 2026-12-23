@@ -154,6 +154,7 @@ for (const width of [1280, 390]) {
     'prefixes-and-suffixes',
     'spelling-it-out',
     'abbreviations',
+    'words-split-across-lines',
   ]) {
     const reading = `/learn/${slug}`;
     // The reading words in Final-Letter Groupsigns (added 2026-11-28) hide each answer in <details>:
