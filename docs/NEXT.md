@@ -20,7 +20,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
   - BLOCKED: waits on Jackson 3cb79e95
 - [ ] WAITING on Jackson (Inbox 7da445c2): Dates, Times and Fractions (ICEB 6.6, 6.7, 11.3), 12 rulebook examples, 4 cited g2 discrepancies (numeric space), new signs numericSpace and fractionLine. Branch `dates-times-fractions` at 5799935 (worktree /root/scratch/bcw-dates), all checks green, shots looked at. Merging after the quotes branch: expect a small conflict in contracted.ts and the symbols lesson test.
   - BLOCKED: waits on Jackson 7da445c2
-- [ ] IN PROGRESS: Degrees, Feet and Inches (ICEB 3.11.1, 3.15.1; 6.9 dropped, the rulebook prints no example), branch `degrees-feet-inches` (worktree /root/scratch/bcw-measure): 10 rulebook examples, liblouis agrees on all; adds degree, prime, double prime signs.
+- [ ] IN PROGRESS: Degrees, Feet and Inches (ICEB 3.11.1, 3.15.1), branch `degrees-feet-inches` (worktree /root/scratch/bcw-measure, uncommitted): tests, commit, full check, shots, one Jackson item. State and merge notes for all lesson branches: docs/sessions/2026-12-23.md.
 - [ ] Next (proposed to the lead 05:15Z, 2026-12-23; one branch each, rulebook first): 4 Words Split Across Lines (10.13); 5 Greek Letters (4.5).
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
