@@ -37,6 +37,7 @@ import {
 } from '@/lib/braille/ueb';
 import {
   ABBREVIATIONS,
+  SPELLED_WORDS,
   AFFIX_WORDS,
   type BridgeWord,
   COMPOUND_WORDS,
@@ -423,6 +424,7 @@ export type SprintSet =
   | 'accents'
   | 'compounds'
   | 'affixes'
+  | 'spelling'
   | 'abbreviations';
 export const SPRINT_SETS: readonly SprintSet[] = [
   ...SPRINT_FOCUSES,
@@ -433,6 +435,7 @@ export const SPRINT_SETS: readonly SprintSet[] = [
   'accents',
   'compounds',
   'affixes',
+  'spelling',
   'abbreviations',
 ];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
@@ -444,6 +447,7 @@ export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   accents: 'Accents',
   compounds: 'Compound words',
   affixes: 'Prefixes and suffixes',
+  spelling: 'Spelling it out',
   abbreviations: 'Abbreviations',
 };
 
@@ -644,15 +648,16 @@ export function accentSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
 }
 let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 
-/* ── Bridging (ICEB 10.11) and abbreviations (10.12.2): a word, its braille and the tempting wrong spelling ── */
+/* ── Bridging (ICEB 10.11), spelled words (section 5) and abbreviations (10.12.2): a word, its braille and the tempting wrong spelling ── */
 
 /** The sets drilled word by word against a tempting wrong spelling. */
-export type BridgeSet = 'compounds' | 'affixes' | 'abbreviations';
+export type BridgeSet = 'compounds' | 'affixes' | 'spelling' | 'abbreviations';
 
 /** The rulebook words each bridging set drills. */
 export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = {
   compounds: COMPOUND_WORDS,
   affixes: AFFIX_WORDS,
+  spelling: SPELLED_WORDS,
   abbreviations: ABBREVIATIONS,
 };
 const printChoice = (w: ContractedWord): SprintChoice => ({ key: `word:${w.word}`, label: w.word });
@@ -706,7 +711,7 @@ export function nextSetQuestion(
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
-  if (set === 'compounds' || set === 'affixes' || set === 'abbreviations') {
+  if (set === 'compounds' || set === 'affixes' || set === 'spelling' || set === 'abbreviations') {
     let byKind = bridgeCache.get(set);
     if (!byKind) {
       byKind = bridgeSpecsByKind(set);
@@ -748,6 +753,7 @@ export function brailleInventory(): InventoryItem[] {
     // Bridging: only the rulebook spellings; the wrong spellings are answers to reject, not braille to learn.
     ...COMPOUND_WORDS.map((b) => b.word),
     ...AFFIX_WORDS.map((b) => b.word),
+    ...SPELLED_WORDS.map((b) => b.word),
     ...ABBREVIATIONS.map((b) => b.word),
   ]
     .map((w) => ({

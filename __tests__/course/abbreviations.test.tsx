@@ -24,10 +24,10 @@ const book = (rulebook as { lesson_examples: { rule: string; print: string; brai
 
 beforeEach(() => clearProgress());
 
-test('it comes after Letters on Their Own and before Italic, Bold and Underline, with its Sprint set', () => {
+test('it comes after Spelling It Out and before Italic, Bold and Underline, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
-  expect(ALL_LESSONS[i - 1].slug).toBe('letters-on-their-own');
+  expect(ALL_LESSONS[i - 1].slug).toBe('spelling-it-out');
   expect(ALL_LESSONS[i + 1].slug).toBe('italic-bold-underline');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'abbreviations' });

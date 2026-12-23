@@ -69,7 +69,16 @@ describe('documented discrepancies', () => {
     });
     // liblouis still says what we recorded, and the site still says what the rulebook requires.
     expect(translations[`${d.table}\t${d.print}`]).toBe(d.liblouis);
-    expect(transcribeToUnicode(d.print)).toBe(d.site);
+    // g1: the uncontracted transcriber; g2: the site's own contracted braille for this print (a lesson or game).
+    const site =
+      d.table === 'g1'
+        ? transcribeToUnicode(d.print)
+        : inventory.filter((i) => inventoryKey(i) === `g2\t${d.print}`).map((i) => cellsToUnicode(i.cells));
+    if (d.table === 'g1') expect(site).toBe(d.site);
+    else {
+      expect(site.length).toBeGreaterThan(0);
+      expect(new Set(site)).toEqual(new Set([d.site]));
+    }
     expect(d.site).not.toBe(d.liblouis);
     // The deciding braille is in the rulebook example and the site output, and not in liblouis's.
     expect(d.rulebookExample.braille).toContain(d.essential);

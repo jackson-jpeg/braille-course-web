@@ -272,7 +272,7 @@
       "braille": "⠠⠠⠧⠊⠊⠠⠄⠃"
     }
   ],
-  "citations_about": "Contracted rulebook examples cited by lib/braille/discrepancies.ts. They are checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py but are not reproduced by the uncontracted transcriber.",
+  "citations_about": "Contracted rulebook examples cited by lib/braille/discrepancies.ts. They are checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py but are not reproduced by the uncontracted transcriber. The spelled-word citations (ICEB 5.3 to 5.9.1 and 10.12.15) are also reading examples in the Spelling It Out lesson.",
   "citations": [
     {
       "rule": "8.6.2",
@@ -288,9 +288,64 @@
       "rule": "7.6.6",
       "print": "the '90s",
       "braille": "⠮ ⠄⠼⠊⠚⠎"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "s-p-e-l-l-i-n-g",
+      "braille": "⠰⠰⠎⠤⠏⠤⠑⠤⠇⠤⠇⠤⠊⠤⠝⠤⠛"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "c-h-e-e-s-e",
+      "braille": "⠰⠰⠉⠤⠓⠤⠑⠤⠑⠤⠎⠤⠑"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "w-i-n-d-o-w",
+      "braille": "⠰⠰⠺⠤⠊⠤⠝⠤⠙⠤⠕⠤⠺"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "Take the dog for a w-a-l-k.",
+      "braille": "⠠⠞⠁⠅⠑ ⠮ ⠙⠕⠛ ⠿ ⠁ ⠰⠰⠺⠤⠁⠤⠇⠤⠅⠲"
+    },
+    {
+      "rule": "5.3.2",
+      "print": "I spell it u-n-t-i-d-y.",
+      "braille": "⠠⠊ ⠎⠏⠑⠇⠇ ⠭ ⠰⠰⠥⠤⠝⠤⠞⠤⠊⠤⠙⠤⠽⠲"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "M-a-c-L-e-a-n",
+      "braille": "⠰⠰⠠⠍⠤⠁⠤⠉⠤⠠⠇⠤⠑⠤⠁⠤⠝"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "U-N-I-T-E-D",
+      "braille": "⠰⠰⠠⠥⠤⠠⠝⠤⠠⠊⠤⠠⠞⠤⠠⠑⠤⠠⠙"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "d-d-d-don’t",
+      "braille": "⠰⠰⠙⠤⠙⠤⠙⠤⠙⠕⠝⠄⠞"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "about-f-f-f-face",
+      "braille": "⠁⠃⠤⠰⠰⠋⠤⠋⠤⠋⠤⠋⠁⠉⠑"
+    },
+    {
+      "rule": "5.5.2",
+      "print": "p-p-p-p-p-p-p-perishing",
+      "braille": "⠰⠰⠏⠤⠏⠤⠏⠤⠏⠤⠏⠤⠏⠤⠏⠤⠰⠄⠏⠻⠊⠩⠬"
+    },
+    {
+      "rule": "5.4.2",
+      "print": "He spelt H-o C-h-i M-i-n-h City.",
+      "braille": "⠠⠓⠑ ⠎⠏⠑⠇⠞ ⠰⠰⠰⠠⠓⠤⠕ ⠠⠉⠤⠓⠤⠊ ⠠⠍⠤⠊⠤⠝⠤⠓⠰⠄ ⠠⠉⠰⠽⠲"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx and abbreviations.test.tsx check that each lesson word has exactly this braille.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx and abbreviations.test.tsx check that each lesson word has exactly this braille.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -771,6 +826,66 @@
       "rule": "10.12.2",
       "print": "St.",
       "braille": "⠠⠎⠞⠲"
+    },
+    {
+      "rule": "5.7.1",
+      "print": "s-p-e-l-l-i-n-g",
+      "braille": "⠰⠰⠎⠤⠏⠤⠑⠤⠇⠤⠇⠤⠊⠤⠝⠤⠛"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "c-h-e-e-s-e",
+      "braille": "⠰⠰⠉⠤⠓⠤⠑⠤⠑⠤⠎⠤⠑"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "w-i-n-d-o-w",
+      "braille": "⠰⠰⠺⠤⠊⠤⠝⠤⠙⠤⠕⠤⠺"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "Take the dog for a w-a-l-k.",
+      "braille": "⠠⠞⠁⠅⠑ ⠮ ⠙⠕⠛ ⠿ ⠁ ⠰⠰⠺⠤⠁⠤⠇⠤⠅⠲"
+    },
+    {
+      "rule": "5.3.2",
+      "print": "I spell it u-n-t-i-d-y.",
+      "braille": "⠠⠊ ⠎⠏⠑⠇⠇ ⠭ ⠰⠰⠥⠤⠝⠤⠞⠤⠊⠤⠙⠤⠽⠲"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "M-a-c-L-e-a-n",
+      "braille": "⠰⠰⠠⠍⠤⠁⠤⠉⠤⠠⠇⠤⠑⠤⠁⠤⠝"
+    },
+    {
+      "rule": "10.12.15",
+      "print": "U-N-I-T-E-D",
+      "braille": "⠰⠰⠠⠥⠤⠠⠝⠤⠠⠊⠤⠠⠞⠤⠠⠑⠤⠠⠙"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "d-d-d-don’t",
+      "braille": "⠰⠰⠙⠤⠙⠤⠙⠤⠙⠕⠝⠄⠞"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "about-f-f-f-face",
+      "braille": "⠁⠃⠤⠰⠰⠋⠤⠋⠤⠋⠤⠋⠁⠉⠑"
+    },
+    {
+      "rule": "5.9.1",
+      "print": "p-p-please",
+      "braille": "⠰⠏⠤⠰⠏⠤⠏⠇⠂⠎⠑"
+    },
+    {
+      "rule": "5.5.2",
+      "print": "p-p-p-p-p-p-p-perishing",
+      "braille": "⠰⠰⠏⠤⠏⠤⠏⠤⠏⠤⠏⠤⠏⠤⠏⠤⠰⠄⠏⠻⠊⠩⠬"
+    },
+    {
+      "rule": "5.4.2",
+      "print": "He spelt H-o C-h-i M-i-n-h City.",
+      "braille": "⠠⠓⠑ ⠎⠏⠑⠇⠞ ⠰⠰⠰⠠⠓⠤⠕ ⠠⠉⠤⠓⠤⠊ ⠠⠍⠤⠊⠤⠝⠤⠓⠰⠄ ⠠⠉⠰⠽⠲"
     }
   ]
 }

@@ -748,6 +748,133 @@ export const ABBREVIATIONS: readonly BridgeWord[] = [
   ),
 ];
 
+const spelled = (print: string, specs: string[], mistake: string[], rule: string, note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule,
+  note,
+});
+
+/**
+ * Spelled letters written the long way, a grade 1 symbol indicator before each lone letter (not a, i or o):
+ * the tempting wrong answer for a spelled word, and what liblouis writes. Rule 5.9.1 asks for the fewest
+ * indicators and cells, so the rulebook uses one grade 1 word indicator instead. "s-p-e-l-l" gives
+ * ["|g1", "=s-", "|g1", "=p-", ...]; a part longer than one letter is written as it is.
+ */
+function eachLetter(text: string): string[] {
+  const parts = text.split('-');
+  return parts.flatMap((part, i) => {
+    const written = `=${part}${i < parts.length - 1 ? '-' : ''}`;
+    const letter = part.replace(/[.!?]$/, '');
+    const lone = /^[a-z]$/i.test(letter) && !'aio'.includes(letter.toLowerCase());
+    return lone ? ['|g1', written] : [written];
+  });
+}
+
+/**
+ * The reading examples for the Spelling It Out lesson (ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15): every one
+ * printed in the rulebook, in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim
+ * against the rulebook PDF. liblouis puts a grade 1 symbol indicator before each spelled letter instead of the
+ * rulebook's word and passage indicators, so every example but "p-p-please" is a documented discrepancy in
+ * lib/braille/discrepancies.ts, and the site follows the rulebook.
+ */
+export const SPELLED_WORDS: readonly BridgeWord[] = [
+  spelled(
+    's-p-e-l-l-i-n-g',
+    ['|grade1Word', '=s-p-e-l-l-i-n-g'],
+    eachLetter('s-p-e-l-l-i-n-g'),
+    '5.7.1',
+    'One grade 1 word indicator at the start covers every letter, up to the space.',
+  ),
+  spelled(
+    'c-h-e-e-s-e',
+    ['|grade1Word', '=c-h-e-e-s-e'],
+    eachLetter('c-h-e-e-s-e'),
+    '5.9.1',
+    'On its own, c would read as “can” and h as “have.” One word indicator does the work of six symbol indicators.',
+  ),
+  spelled(
+    'w-i-n-d-o-w',
+    ['|grade1Word', '=w-i-n-d-o-w'],
+    eachLetter('w-i-n-d-o-w'),
+    '10.12.15',
+    'A spelled word follows print: every hyphen stays, and the word indicator goes once, at the start.',
+  ),
+  spelled(
+    'Take the dog for a w-a-l-k.',
+    ['=Take ', 'the', '= dog ', 'for', '= a ', '|grade1Word', '=w-a-l-k.'],
+    ['=Take ', 'the', '= dog ', 'for', '= a ', ...eachLetter('w-a-l-k.')],
+    '10.12.15',
+    'The sentence keeps its contractions, “the” and “for.” Grade 1 starts only where the spelling starts.',
+  ),
+  spelled(
+    'I spell it u-n-t-i-d-y.',
+    ['=I spell ', 'it', '= ', '|grade1Word', '=u-n-t-i-d-y.'],
+    ['=I spell ', 'it', '= ', ...eachLetter('u-n-t-i-d-y.')],
+    '5.3.2',
+    '“it” is still its one-cell wordsign. The word indicator comes just before the spelled letters.',
+  ),
+  spelled(
+    'M-a-c-L-e-a-n',
+    ['|grade1Word', '=M-a-c-L-e-a-n'],
+    eachLetter('M-a-c-L-e-a-n'),
+    '10.12.15',
+    'Capitals follow print. The grade 1 word indicator comes first, before the first capital (rule 5.8.1).',
+  ),
+  spelled(
+    'U-N-I-T-E-D',
+    ['|grade1Word', '=U-N-I-T-E-D'],
+    eachLetter('U-N-I-T-E-D'),
+    '10.12.15',
+    'Each capital letter has its own capital indicator, and the word indicator still goes once, at the start.',
+  ),
+  spelled(
+    'd-d-d-don’t',
+    ['|grade1Word', '=d-d-d-don’t'],
+    eachLetter('d-d-d-don’t'),
+    '5.9.1',
+    'A stammer: three lone d’s. One word indicator before the first covers them all.',
+  ),
+  spelled(
+    'about-f-f-f-face',
+    ['about/shortform', '=-', '|grade1Word', '=f-f-f-face'],
+    ['about/shortform', '=-', ...eachLetter('f-f-f-face')],
+    '5.9.1',
+    '“about” keeps its shortform. The word indicator goes where the spelled letters start, partway through the word.',
+  ),
+  spelled(
+    'p-p-please',
+    ['|g1', '=p-', '|g1', '=p-p', 'l', 'ea', '=se'],
+    ['|grade1Word', '=p-p-please'],
+    '5.9.1',
+    'Only two lone letters: two symbol indicators take fewer cells than a word indicator, and “please” keeps its “ea” sign.',
+  ),
+  spelled(
+    'p-p-p-p-p-p-p-perishing',
+    ['|grade1Word', '=p-p-p-p-p-p-p-', '|grade1Terminator', '=p', 'er', '=i', 'sh', 'ing'],
+    [...eachLetter('p-p-p-p-p-p-p'), '=-p', 'er', '=i', 'sh', 'ing'],
+    '5.5.2',
+    'The grade 1 terminator ends grade 1 partway through the word, so “perishing” gets its contractions back: er, sh, ing.',
+  ),
+  spelled(
+    'He spelt H-o C-h-i M-i-n-h City.',
+    ['=He spelt ', '|grade1Passage', '=H-o C-h-i M-i-n-h', '|grade1Terminator', '= C', 'ity/final-groupsign', '=.'],
+    [
+      '=He spelt ',
+      ...eachLetter('H-o'),
+      '= ',
+      ...eachLetter('C-h-i'),
+      '= ',
+      ...eachLetter('M-i-n-h'),
+      '= C',
+      'ity/final-groupsign',
+      '=.',
+    ],
+    '5.4.2',
+    'Three spelled words in a row: the passage indicator opens grade 1 and the terminator closes it. “City” is contracted again.',
+  ),
+];
+
 /** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
 export function letterOnItsOwn(l: string): Cell[] {
   const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
@@ -1793,7 +1920,45 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'standalone' },
-        tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator. Next, abbreviations, where both rules meet.',
+        tip: 'Ask: could this letter be read as a word? If it stands alone and is not a, i or o, it needs the grade 1 indicator. Next, whole words spelled out letter by letter.',
+      },
+      {
+        slug: 'spelling-it-out',
+        title: 'Spelling It Out',
+        moduleId: 'grade2',
+        summary: 'How to write “s-p-e-l-l-i-n-g” with one indicator, not eight.',
+        intro: [
+          'Sometimes print spells a word out, letter by letter: “s-p-e-l-l-i-n-g.” In contracted braille, each of those lone letters could be read as a word (s is “so,” p is “people”). The last lesson put a grade 1 indicator before a lone letter. For a whole spelled word there is a shorter way.',
+          P(
+            'The {name:grade1Word} ({dots:grade1Word}) sets grade 1 for the rest of the word (ICEB rule 5.3). Put it once, before the first spelled letter. A space ends it.',
+          ),
+          P(
+            'To end grade 1 partway through a word, use the {name:grade1Terminator} ({dots:grade1Terminator}), rule 5.5. In a stammer like “p-p-p-p-p-p-p-perishing,” it comes just before “perishing,” so that word gets its contractions back.',
+          ),
+          P(
+            'For several spelled words in a row, the {name:grade1Passage} ({dots:grade1Passage}) opens grade 1 and the grade 1 terminator closes it (rule 5.4).',
+          ),
+          'Choose whatever takes the fewest cells (rule 5.9.1). With only one or two lone letters, as in “p-p-please,” a grade 1 indicator before each letter is shorter.',
+          `Write the three signs below, then read ${SPELLED_WORDS.length} examples, every one printed in the rulebook.`,
+        ],
+        chars: [
+          signItem(INDICATORS.grade1Word, 'Before a spelled word: {dots:grade1Word}.'),
+          signItem(
+            INDICATORS.grade1Terminator,
+            'Ends grade 1 partway through a word, or after a passage: {dots:grade1Terminator}.',
+          ),
+          signItem(INDICATORS.grade1Passage, 'Before several spelled words in a row: {dots:grade1Passage}.'),
+        ],
+        readingWords: SPELLED_WORDS.map((b) => b.word),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: SPELLED_WORDS.map((b) => b.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find where grade 1 starts and where it ends.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'spelling' },
+        tip: 'Count the lone letters. One or two: a grade 1 indicator before each. More: one word indicator at the start, and a terminator if the word goes on in contracted braille. Next, abbreviations.',
       },
       {
         slug: 'abbreviations',
@@ -1805,7 +1970,7 @@ export const COURSE_MODULES: CourseModule[] = [
           'There is one exception (rule 10.12.1). When the letters are said one by one, as in W-H-O for the World Health Organization, do not use a contraction for them. If you are not sure how it is said, use the contraction.',
           'A short abbreviation can be a whole word in braille. “Can,” short for Canada, is written with the wordsign for “can”: same letters, same sign. But “St.” is written s, t: on its own, the “st” sign means “still.”',
           P(
-            'The last lesson still applies. The letters cd on their own are the shortform for “could,” so “CD” starts with the {name:grade1Symbol}, then the {name:capitalWord}.',
+            'The grade 1 rules still apply. The letters cd on their own are the shortform for “could,” so “CD” starts with the {name:grade1Symbol}, then the {name:capitalWord}.',
           ),
           `Write four signs below, then read ${ABBREVIATIONS.length} abbreviations, every one printed in the rulebook under rule 10.12.2.`,
         ],
@@ -1972,7 +2137,7 @@ export const COURSE_MODULES: CourseModule[] = [
         moduleId: 'bring-it-together',
         summary: 'Celebrate, and choose where to go next.',
         intro: [
-          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, compound words and prefixes, abbreviations, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
+          'You’ve gone from a blank cell to the whole of contracted braille: capitals, numbers, punctuation, every family of contractions, compound words and prefixes, spelled words, abbreviations, shortforms, bold and italic, symbols and accented letters. From here, fluency is a matter of practice.',
           'Mark this lesson complete below, then play a round of Braille Bingo. Keep the practice games in rotation, and when you’re ready for personalized instruction, the summer course and 1-on-1 sessions are here for you.',
         ],
         chars: [],
