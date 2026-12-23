@@ -16027,10 +16027,22 @@ summary.faq-question::after {
   gap: 4px;
 }
 .csprint-choices.csprint-choices-word {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 .csprint-choices-word .csprint-cells {
   gap: 10px;
+}
+/* Spelled words and sentences run past ten cells: the cells wrap onto more rows inside the prompt or the answer,
+   never past its edge. Up to ten cells still fit on one row. */
+.csprint-prompt .csprint-cells-word,
+.csprint-choices-word .csprint-cells {
+  flex-wrap: wrap;
+  row-gap: 10px;
+  max-width: 100%;
+  min-width: 0;
+}
+.csprint-choices-word .csprint-choice {
+  min-width: 0;
 }
 /* Room for the choice number in the corner: ten 24px cells and their gaps (330px) between 32px sides. */
 .csprint-choices-word .csprint-choice {
