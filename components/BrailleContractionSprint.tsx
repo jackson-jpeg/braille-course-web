@@ -119,6 +119,12 @@ const SPELLING_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Which is the right braille for this spelling?',
   application: '',
 };
+/** Quotes and Apostrophes: rulebook examples from ICEB 7.6, each a quote or an apostrophe to tell apart. */
+const QUOTE_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which example is this?',
+  recall: 'Which is the right braille for this example?',
+  application: '',
+};
 /** Dates, Times and Fractions: rulebook examples from ICEB 6.6, 6.7 and 11.3. */
 const NUMBER_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recognition: 'Which example is this?',
@@ -140,13 +146,15 @@ const isBridgeSet = (set: SprintSet | null): set is BridgeSet =>
   set === 'abbreviations' ||
   set === 'greek' ||
   set === 'measures' ||
-  set === 'numbers';
+  set === 'numbers' ||
+  set === 'quotes';
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
   if (set === 'abbreviations') return ABBREVIATION_LABELS[spec.prompt.kind];
   if (set === 'spelling') return SPELLING_LABELS[spec.prompt.kind];
   if (set === 'greek') return GREEK_LABELS[spec.prompt.kind];
   if (set === 'measures') return MEASURE_LABELS[spec.prompt.kind];
   if (set === 'numbers') return NUMBER_LABELS[spec.prompt.kind];
+  if (set === 'quotes') return QUOTE_LABELS[spec.prompt.kind];
   if (isBridgeSet(set)) return BRIDGE_LABELS[spec.prompt.kind];
   if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];
   if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];

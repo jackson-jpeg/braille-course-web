@@ -63,6 +63,17 @@ export const DISCREPANCIES: readonly Discrepancy[] = [
     explanation:
       'Rule 7.6.6: the apostrophe marking the omitted digits in ’90s is ⠄, as in the rulebook example. liblouis writes a closing single quotation mark (⠠⠴).',
   },
+  {
+    table: 'g1',
+    print: '“’Tis late.”',
+    liblouis: '⠦⠠⠴⠠⠞⠊⠎⠀⠇⠁⠞⠑⠲⠴',
+    site: '⠦⠄⠠⠞⠊⠎⠀⠇⠁⠞⠑⠲⠴',
+    rule: '7.6.6',
+    rulebookExample: { print: '“’Tis late.”', braille: '⠦⠄⠠⠞⠊⠎ ⠇⠁⠞⠑⠲⠴', page: 84 },
+    essential: '⠦⠄⠠⠞',
+    explanation:
+      'Rule 7.6.6: the mark in ’Tis stands for the missing i of “it,” so it is the apostrophe ⠄, as in the rulebook example (no word in it is contracted, so it is the same in uncontracted braille). liblouis writes a closing single quotation mark (⠠⠴).',
+  },
   // Spelled words (ICEB 5.3 to 5.5, 5.9.1, 10.12.15), the Spelling It Out lesson: liblouis puts a grade 1 symbol
   // indicator before each lone letter where the rulebook uses one word or passage indicator.
   {
@@ -282,5 +293,40 @@ export const DISCREPANCIES: readonly Discrepancy[] = [
     essential: '⠋⠐⠚⠚',
     explanation:
       'Rule 6.6.1: when spaces separate the parts of a single number, the numeric space (dot 5) takes the place of each space and its following digit, and numeric mode continues, as in the rulebook example 16 00. liblouis treats each part as a new number with its own numeric indicator.',
+  },
+  // Quotes and apostrophes (ICEB 7.6.2 and 7.6.6), the Quotes and Apostrophes lesson: liblouis guesses between an
+  // apostrophe and a single quotation mark from the print mark alone, and the rulebook decides by what the mark does.
+  {
+    table: 'g2',
+    print: "the play 'Hamlet'",
+    liblouis: '⠮⠀⠏⠇⠁⠽⠀⠄⠠⠓⠁⠍⠇⠑⠞⠄',
+    site: '⠮⠀⠏⠇⠁⠽⠀⠠⠦⠠⠓⠁⠍⠇⠑⠞⠠⠴',
+    rule: '7.6.2',
+    rulebookExample: { print: "the play 'Hamlet'", braille: '⠮ ⠏⠇⠁⠽ ⠠⠦⠠⠓⠁⠍⠇⠑⠞⠠⠴', page: 82 },
+    essential: '⠠⠦⠠⠓',
+    explanation:
+      "Rule 7.6.2: single quotation marks in print are the two-cell single quotes ⠠⠦ and ⠠⠴ in braille, and the rule's example puts straight single marks around the title. liblouis writes both straight marks as apostrophes (⠄).",
+  },
+  {
+    table: 'g2',
+    print: 'rock ’n’ roll',
+    liblouis: '⠗⠕⠉⠅⠀⠠⠴⠝⠠⠴⠀⠗⠕⠇⠇',
+    site: '⠗⠕⠉⠅⠀⠄⠰⠝⠄⠀⠗⠕⠇⠇',
+    rule: '7.6.6',
+    rulebookExample: { print: 'rock ’n’ roll', braille: '⠗⠕⠉⠅ ⠄⠰⠝⠄ ⠗⠕⠇⠇', page: 84 },
+    essential: '⠄⠰⠝⠄',
+    explanation:
+      'Rule 7.6.6: use ⠄ for the apostrophe; both marks in ’n’ stand for left-out letters, and the lone n takes the grade 1 symbol indicator ⠰ in contracted braille. liblouis writes each mark as a closing single quotation mark (⠠⠴) and gives the n no indicator.',
+  },
+  {
+    table: 'g2',
+    print: '“’Tis late.”',
+    liblouis: '⠦⠠⠴⠠⠞⠊⠎⠀⠇⠁⠞⠑⠲⠴',
+    site: '⠦⠄⠠⠞⠊⠎⠀⠇⠁⠞⠑⠲⠴',
+    rule: '7.6.6',
+    rulebookExample: { print: '“’Tis late.”', braille: '⠦⠄⠠⠞⠊⠎ ⠇⠁⠞⠑⠲⠴', page: 84 },
+    essential: '⠦⠄⠠⠞',
+    explanation:
+      'Rule 7.6.6: the mark in ’Tis stands for the missing i of “it,” so it is the apostrophe ⠄, as in the rulebook example. liblouis writes a closing single quotation mark (⠠⠴) straight after the opening double quote.',
   },
 ];
