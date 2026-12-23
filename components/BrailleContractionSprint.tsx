@@ -171,6 +171,8 @@ function questionLabel(set: SprintSet, spec: SprintSpec): string {
 const LONG_SIGN = 4;
 /** Whole words this many cells long (bridging words run to ten) get smaller cells still, to fit a phone. */
 const WORD_CELLS = 7;
+/** Two answers of this many cells do not fit side by side on a desktop card: one answer per row. */
+const WIDE_CHOICE = 6;
 
 const cellsOf = (x: { cell?: Cell; cells?: readonly Cell[] }): readonly Cell[] | null =>
   x.cells ?? (x.cell ? [x.cell] : null);
@@ -490,7 +492,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
 
             {/* 2×2 choices */}
             <div
-              className={`csprint-choices${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= LONG_SIGN) ? ' csprint-choices-long' : ''}${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= WORD_CELLS) ? ' csprint-choices-word' : ''}`}
+              className={`csprint-choices${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= LONG_SIGN) ? ' csprint-choices-long' : ''}${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= WIDE_CHOICE) ? ' csprint-choices-wide' : ''}${question.choices.some((c) => (cellsOf(c)?.length ?? 0) >= WORD_CELLS) ? ' csprint-choices-word' : ''}`}
               role="group"
               aria-label="Answer choices"
             >

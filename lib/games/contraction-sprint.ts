@@ -36,7 +36,7 @@ import {
   cellsKey,
 } from '@/lib/braille/ueb';
 import {
-  ABBREVIATIONS,
+  ABBREVIATION_EXAMPLES,
   GREEK_EXAMPLES,
   SPELLED_WORDS,
   MEASURE_EXAMPLES,
@@ -687,7 +687,7 @@ export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = 
   compounds: COMPOUND_WORDS,
   affixes: AFFIX_WORDS,
   spelling: SPELLED_WORDS,
-  abbreviations: ABBREVIATIONS,
+  abbreviations: ABBREVIATION_EXAMPLES,
   greek: GREEK_EXAMPLES,
   measures: MEASURE_EXAMPLES,
   numbers: NUMBER_EXAMPLES,
@@ -796,7 +796,7 @@ export function brailleInventory(): InventoryItem[] {
     ...COMPOUND_WORDS.map((b) => b.word),
     ...AFFIX_WORDS.map((b) => b.word),
     ...SPELLED_WORDS.map((b) => b.word),
-    ...ABBREVIATIONS.map((b) => b.word),
+    ...ABBREVIATION_EXAMPLES.map((b) => b.word),
     ...GREEK_EXAMPLES.map((b) => b.word),
     ...MEASURE_EXAMPLES.map((b) => b.word),
     ...NUMBER_EXAMPLES.map((b) => b.word),

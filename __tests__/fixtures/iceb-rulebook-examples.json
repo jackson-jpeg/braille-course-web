@@ -272,7 +272,7 @@
       "braille": "⠠⠠⠧⠊⠊⠠⠄⠃"
     }
   ],
-  "citations_about": "Contracted rulebook examples cited by lib/braille/discrepancies.ts. They are checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py but are not reproduced by the uncontracted transcriber. The spelled-word citations (ICEB 5.3 to 5.9.1 and 10.12.15) are also reading examples in the Spelling It Out lesson.",
+  "citations_about": "Contracted rulebook examples cited by lib/braille/discrepancies.ts. They are checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py but are not reproduced by the uncontracted transcriber. The spelled-word citations (ICEB 5.3 to 5.9.1 and 10.12.15) are also reading examples in the Spelling It Out lesson, and the rule 10.12.1 citations in the Abbreviations lesson. The 6.6.1 citations are also reading examples in the Dates, Times and Fractions lesson, the 7.6 citations in the Quotes and Apostrophes lesson, and the 10.13 citations in the Words Split Across Lines lesson.",
   "citations": [
     {
       "rule": "8.6.2",
@@ -393,9 +393,39 @@
       "rule": "7.6.6",
       "print": "“’Tis late.”",
       "braille": "⠦⠄⠠⠞⠊⠎ ⠇⠁⠞⠑⠲⠴"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "WHO",
+      "braille": "⠠⠠⠺⠓⠕"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "US",
+      "braille": "⠠⠠⠥⠎"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "OED",
+      "braille": "⠠⠠⠕⠑⠙"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "POW",
+      "braille": "⠠⠠⠏⠕⠺"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "EST",
+      "braille": "⠠⠠⠑⠎⠞"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "DAR",
+      "braille": "⠠⠠⠙⠁⠗"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2; Greek Letters, ICEB 4.5.1; Words Split Across Lines, ICEB 10.13). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx, abbreviations.test.tsx, greek-letters.test.tsx and words-split-across-lines.test.tsx check that each lesson word has exactly this braille. For a word divided between braille lines (ICEB 10.13), the one space in its braille is the line break; the PDF prints it as a wide gap.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Abbreviations, ICEB 10.12.1 and 10.12.2; Words Split Across Lines, ICEB 10.13; Italic, Bold and Underline, ICEB 9.2 to 9.4; Quotes and Apostrophes, ICEB 7.6.1 to 7.6.6; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Dates, Times and Fractions, ICEB 6.6.1, 6.7.1 and 11.3; Accented Letters, ICEB 4.2.1 to 4.2.4; Greek Letters, ICEB 4.5.1; Degrees, Feet and Inches, ICEB 3.11.1 and 3.15.1; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; the lesson tests in __tests__/course/ (choosing-contractions, letters-on-their-own, spelling-it-out, abbreviations, words-split-across-lines, italic-bold-underline, quotes-and-apostrophes, symbols, dates-times-and-fractions, accented-letters, greek-letters, degrees-feet-and-inches, compound-words and prefixes-and-suffixes) check that each lesson word has exactly this braille. For a word divided between braille lines (ICEB 10.13), the one space in its braille is the line break; the PDF prints it as a wide gap.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -1196,6 +1226,36 @@
       "rule": "7.6.6",
       "print": "It's done.",
       "braille": "⠠⠭⠄⠎ ⠙⠐⠕⠲"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "WHO",
+      "braille": "⠠⠠⠺⠓⠕"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "US",
+      "braille": "⠠⠠⠥⠎"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "OED",
+      "braille": "⠠⠠⠕⠑⠙"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "POW",
+      "braille": "⠠⠠⠏⠕⠺"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "EST",
+      "braille": "⠠⠠⠑⠎⠞"
+    },
+    {
+      "rule": "10.12.1",
+      "print": "DAR",
+      "braille": "⠠⠠⠙⠁⠗"
     }
   ]
 }

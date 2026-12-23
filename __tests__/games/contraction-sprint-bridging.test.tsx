@@ -126,6 +126,7 @@ describe('component', () => {
     fireEvent.click(getByText('Start Sprint'));
     const labels = new Set<string>();
     let notes = 0;
+    let wide = 0;
     for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
       expect(checkAllCells(container)).toEqual([]);
       labels.add(container.querySelector('.csprint-question-label')!.textContent!);
@@ -133,6 +134,11 @@ describe('component', () => {
       const printed = container.querySelector('.csprint-prompt-text');
       if (printed) expect(printed.classList.contains('csprint-prompt-text-as-printed')).toBe(true);
       const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
+      // Two answers of six cells or more do not fit side by side on a desktop card: one answer per row.
+      const most = Math.max(...choices.map((c) => c.querySelectorAll('[data-braille-cell]').length));
+      if (most >= 6) expect(container.querySelector('.csprint-choices')!.classList).toContain('csprint-choices-wide');
+      else expect(container.querySelector('.csprint-choices')!.classList).not.toContain('csprint-choices-wide');
+      wide += most >= 6 ? 1 : 0;
       fireEvent.click(choices[0]);
       const reveal = container.querySelector('.csprint-answer-reveal');
       if (reveal) {
@@ -149,6 +155,7 @@ describe('component', () => {
       'Which is the right braille for this abbreviation?',
     ]);
     expect(notes).toBeGreaterThan(0);
+    expect(wide).toBeGreaterThan(0);
   });
 
   test('lesson mode (spelling): asks about spellings, and the print keeps its own capitals and hyphens', () => {

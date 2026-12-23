@@ -329,4 +329,71 @@ export const DISCREPANCIES: readonly Discrepancy[] = [
     explanation:
       'Rule 7.6.6: the mark in ’Tis stands for the missing i of “it,” so it is the apostrophe ⠄, as in the rulebook example. liblouis writes a closing single quotation mark (⠠⠴) straight after the opening double quote.',
   },
+  // Abbreviations said letter by letter (ICEB 10.12.1), the Abbreviations lesson: liblouis contracts them.
+  {
+    table: 'g2',
+    print: 'WHO',
+    liblouis: '⠠⠠⠱⠕',
+    site: '⠠⠠⠺⠓⠕',
+    rule: '10.12.1',
+    rulebookExample: { print: 'WHO', braille: '⠠⠠⠺⠓⠕', page: 164 },
+    essential: '⠠⠠⠺⠓',
+    explanation:
+      'Rule 10.12.1: when the letters of an abbreviation are said one by one, do not use a contraction for them. The rulebook writes WHO letter by letter; liblouis, which cannot know how an abbreviation is said, uses the wh groupsign ⠱.',
+  },
+  {
+    table: 'g2',
+    print: 'US',
+    liblouis: '⠠⠠⠥',
+    site: '⠠⠠⠥⠎',
+    rule: '10.12.1',
+    rulebookExample: { print: 'US', braille: '⠠⠠⠥⠎', page: 164 },
+    essential: '⠠⠠⠥⠎',
+    explanation:
+      'Rule 10.12.1: when the letters of an abbreviation are said one by one, do not use a contraction for them. The rulebook writes US letter by letter; liblouis, which cannot know how an abbreviation is said, uses the wordsign for us, ⠥.',
+  },
+  {
+    table: 'g2',
+    print: 'OED',
+    liblouis: '⠠⠠⠕⠫',
+    site: '⠠⠠⠕⠑⠙',
+    rule: '10.12.1',
+    rulebookExample: { print: 'OED', braille: '⠠⠠⠕⠑⠙', page: 164 },
+    essential: '⠑⠙',
+    explanation:
+      'Rule 10.12.1: when the letters of an abbreviation are said one by one, do not use a contraction for them. The rulebook writes OED letter by letter; liblouis, which cannot know how an abbreviation is said, uses the ed groupsign ⠫.',
+  },
+  {
+    table: 'g2',
+    print: 'POW',
+    liblouis: '⠠⠠⠏⠪',
+    site: '⠠⠠⠏⠕⠺',
+    rule: '10.12.1',
+    rulebookExample: { print: 'POW', braille: '⠠⠠⠏⠕⠺', page: 164 },
+    essential: '⠕⠺',
+    explanation:
+      'Rule 10.12.1: when the letters of an abbreviation are said one by one, do not use a contraction for them. The rulebook writes POW letter by letter; liblouis, which cannot know how an abbreviation is said, uses the ow groupsign ⠪.',
+  },
+  {
+    table: 'g2',
+    print: 'EST',
+    liblouis: '⠠⠠⠑⠌',
+    site: '⠠⠠⠑⠎⠞',
+    rule: '10.12.1',
+    rulebookExample: { print: 'EST', braille: '⠠⠠⠑⠎⠞', page: 164 },
+    essential: '⠎⠞',
+    explanation:
+      'Rule 10.12.1: when the letters of an abbreviation are said one by one, do not use a contraction for them. The rulebook writes EST letter by letter; liblouis, which cannot know how an abbreviation is said, uses the st groupsign ⠌.',
+  },
+  {
+    table: 'g2',
+    print: 'DAR',
+    liblouis: '⠠⠠⠙⠜',
+    site: '⠠⠠⠙⠁⠗',
+    rule: '10.12.1',
+    rulebookExample: { print: 'DAR', braille: '⠠⠠⠙⠁⠗', page: 164 },
+    essential: '⠁⠗',
+    explanation:
+      'Rule 10.12.1: when the letters of an abbreviation are said one by one, do not use a contraction for them. The rulebook writes DAR letter by letter; liblouis, which cannot know how an abbreviation is said, uses the ar groupsign ⠜.',
+  },
 ];

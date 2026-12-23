@@ -691,8 +691,8 @@ const abbr = (print: string, specs: string[], mistake: string[], note: string): 
 /**
  * The reading examples for the Abbreviations lesson: every one printed under ICEB 10.12.2 in
  * __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim against the rulebook PDF
- * and checked against liblouis g2. Rule 10.12.1 (letters said one by one are not contracted, as in WHO) is taught
- * in words only: liblouis cannot know how an acronym is said, so it contracts every rulebook example of it.
+ * and checked against liblouis g2. Rule 10.12.1 (letters said one by one are not contracted, as in WHO) has its own
+ * examples, SAID_AS_LETTERS, below.
  */
 export const ABBREVIATIONS: readonly BridgeWord[] = [
   abbr(
@@ -753,6 +753,62 @@ export const ABBREVIATIONS: readonly BridgeWord[] = [
     'Short for Street or Saint. On its own the “st” sign means “still,” so s and t are spelled out.',
   ),
 ];
+
+const saidAsLetters = (print: string, specs: string[], mistake: string[], note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule: '10.12.1',
+  note,
+});
+
+/**
+ * The rule 10.12.1 reading examples for the Abbreviations lesson: letters said one by one take no contraction. Every
+ * one is printed under 10.12.1 in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified
+ * verbatim against the rulebook PDF. liblouis cannot know how an acronym is said, so it contracts each of them; the
+ * site follows the rulebook, and each is a documented discrepancy in lib/braille/discrepancies.ts. The tempting wrong
+ * answer is the contracted form, which is exactly what liblouis writes.
+ */
+export const SAID_AS_LETTERS: readonly BridgeWord[] = [
+  saidAsLetters(
+    'WHO',
+    ['|capitalWord', '!=who'],
+    ['|capitalWord', '!wh', '!=o'],
+    'Said W-H-O, letter by letter (the World Health Organization): no “wh” sign.',
+  ),
+  saidAsLetters(
+    'US',
+    ['|capitalWord', '!=us'],
+    ['|capitalWord', '!us'],
+    'Said U-S (the United States). Written u, s: the one-cell wordsign would say the word “us.”',
+  ),
+  saidAsLetters(
+    'OED',
+    ['|capitalWord', '!=oed'],
+    ['|capitalWord', '!=o', '!ed'],
+    'Said O-E-D (the Oxford English Dictionary): no “ed” sign for the E and D.',
+  ),
+  saidAsLetters(
+    'POW',
+    ['|capitalWord', '!=pow'],
+    ['|capitalWord', '!=p', '!ow'],
+    'Said P-O-W (prisoner of war): no “ow” sign.',
+  ),
+  saidAsLetters(
+    'EST',
+    ['|capitalWord', '!=est'],
+    ['|capitalWord', '!=e', '!st/strong-groupsign'],
+    'Said E-S-T (Eastern Standard Time): no “st” sign.',
+  ),
+  saidAsLetters(
+    'DAR',
+    ['|capitalWord', '!=dar'],
+    ['|capitalWord', '!=d', '!ar'],
+    'Said D-A-R (the Daughters of the American Revolution): no “ar” sign.',
+  ),
+];
+
+/** Everything the Abbreviations lesson reads and its Sprint set drills: rule 10.12.2, then rule 10.12.1. */
+export const ABBREVIATION_EXAMPLES: readonly BridgeWord[] = [...ABBREVIATIONS, ...SAID_AS_LETTERS];
 
 const spelled = (print: string, specs: string[], mistake: string[], rule: string, note: string): BridgeWord => ({
   word: contractedPhrase(print, specs),
@@ -2560,7 +2616,7 @@ export const COURSE_MODULES: CourseModule[] = [
           P(
             'The grade 1 rules still apply. The letters cd on their own are the shortform for “could,” so “CD” starts with the {name:grade1Symbol}, then the {name:capitalWord}.',
           ),
-          `Write four signs below, then read ${ABBREVIATIONS.length} abbreviations, every one printed in the rulebook under rule 10.12.2.`,
+          `Write four signs below, then read ${ABBREVIATION_EXAMPLES.length} abbreviations, every one printed in the rulebook: ${ABBREVIATIONS.length} under rule 10.12.2, then ${SAID_AS_LETTERS.length} said letter by letter, under rule 10.12.1.`,
         ],
         chars: [
           signItem(INDICATORS.capitalWord, 'Before a word in capitals: {dots:capitalWord}.'),
@@ -2568,10 +2624,10 @@ export const COURSE_MODULES: CourseModule[] = [
           contractionItem('st', 'strong-groupsign'),
           contractionItem('con', 'lower-groupsign'),
         ],
-        readingWords: ABBREVIATIONS.map((b) => b.word),
+        readingWords: ABBREVIATION_EXAMPLES.map((b) => b.word),
         readingHeading: 'Read These Abbreviations',
         readingItemName: 'abbreviation',
-        readingNotes: ABBREVIATIONS.map((b) => b.note),
+        readingNotes: ABBREVIATION_EXAMPLES.map((b) => b.note),
         readingIntro:
           'Each abbreviation is in contracted braille, the way the rulebook prints it. Before you check, find every contraction and every indicator.',
         practiceGameId: 'contraction-sprint',
