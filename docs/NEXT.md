@@ -20,8 +20,9 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
   - BLOCKED: waits on Jackson 3cb79e95
 - [ ] WAITING on Jackson (Inbox 7da445c2): Dates, Times and Fractions (ICEB 6.6, 6.7, 11.3), 12 rulebook examples, 4 cited g2 discrepancies (numeric space), new signs numericSpace and fractionLine. Branch `dates-times-fractions` at 5799935 (worktree /root/scratch/bcw-dates), all checks green, shots looked at. Merging after the quotes branch: expect a small conflict in contracted.ts and the symbols lesson test.
   - BLOCKED: waits on Jackson 7da445c2
-- [ ] IN PROGRESS: Degrees, Feet and Inches (ICEB 3.11.1, 3.15.1), branch `degrees-feet-inches` at its latest commit (worktree /root/scratch/bcw-measure): committed, full check green (2886 tests, geometry 0, axe 0); next shots, push, one Jackson item. Paused for the npm audit fix (below). State: docs/sessions/2026-12-23.md.
-- [ ] IN PROGRESS: npm audit 4 high, 1 moderate (triage 699b46fd): branch `audit-domutils` (worktree /root/scratch/bcw-audit) overrides domutils ^4.1.2 (mailparser chain) and sharp's semver ^7.8.6; audit 0, HTML mail parse OK; production build running, then push to master and read back.
+- [ ] WAITING: Degrees, Feet and Inches (ICEB 3.11.1, 3.15.1), branch `degrees-feet-inches` @ 6a8e1af (worktree /root/scratch/bcw-measure), pushed; full check green, shots viewed (0 problems, LESSON 30 OF 32). Merge on Approve per docs/sessions/2026-12-23.md.
+  - BLOCKED: waits on Jackson b33bd457
+- [x] DONE 2026-12-23: npm audit 4 high, 1 moderate to 0 (triage 699b46fd): domutils ^4.1.2 override (mailparser chain) and sharp's semver ^7.8.6; jest.config transforms the ESM-only domutils. Live a8a588f, Vercel READY, pages read back 200.
 - [ ] Next (proposed to the lead 05:15Z, 2026-12-23; one branch each, rulebook first): 4 Words Split Across Lines (10.13); 5 Greek Letters (4.5).
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
