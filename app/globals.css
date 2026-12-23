@@ -3300,6 +3300,8 @@ summary.faq-question::after {
 /* ============================================================
    HUB HOMEPAGE
    ============================================================ */
+/* The hero words (name, title, subtitle, World Braille Day line) show at first paint: no entrance
+   animation on them (lead, 2026-12-23; held by __tests__/ui/home-hero-first-paint.test.ts). */
 .hub-hero {
   position: relative;
   min-height: 80vh;
@@ -3347,7 +3349,6 @@ summary.faq-question::after {
   line-height: 1.15;
   color: var(--navy);
   margin-bottom: 12px;
-  animation: fadeDown 1s ease-out 0.3s both;
 }
 .hub-hero h1 em {
   font-style: italic;
@@ -3365,13 +3366,11 @@ summary.faq-question::after {
   color: var(--sage-text);
   font-weight: 500;
   margin-bottom: 24px;
-  animation: fadeDown 1s ease-out 0.45s both;
 }
 
 .hub-hero-season {
   font-size: 1.05rem;
   margin: 0 0 24px;
-  animation: fadeDown 1s ease-out 0.55s both;
 }
 .hub-hero-season a {
   color: var(--navy-light);
@@ -3387,7 +3386,6 @@ summary.faq-question::after {
   border: 1.5px solid var(--gold);
   border-radius: var(--radius-md);
   background: var(--gold-soft);
-  animation: fadeDown 1s ease-out 0.55s both;
 }
 .hub-hero-day-title {
   font-family: var(--font-heading), 'DM Serif Display', serif;
