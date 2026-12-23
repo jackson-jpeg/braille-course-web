@@ -152,6 +152,7 @@ for (const width of [1280, 390]) {
     'accented-letters',
     'compound-words',
     'prefixes-and-suffixes',
+    'spelling-it-out',
     'abbreviations',
   ]) {
     const reading = `/learn/${slug}`;

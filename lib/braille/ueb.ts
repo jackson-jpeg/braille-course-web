@@ -178,6 +178,24 @@ export const INDICATORS = {
     name: 'grade 1 word indicator',
     cells: [G1, G1],
     rule: '5.3',
+    usage:
+      'Sets grade 1 for the rest of the word, as in a word spelled out letter by letter. Ended by a space or the grade 1 terminator.',
+  },
+  grade1Passage: {
+    id: 'grade1Passage',
+    kind: 'indicator',
+    name: 'grade 1 passage indicator',
+    cells: [G1, G1, G1],
+    rule: '5.4',
+    usage: 'Sets grade 1 for a passage of several words. Ended by the grade 1 terminator.',
+  },
+  grade1Terminator: {
+    id: 'grade1Terminator',
+    kind: 'indicator',
+    name: 'grade 1 terminator',
+    cells: [G1, [3]],
+    rule: '5.5',
+    usage: 'Ends a grade 1 passage, or ends grade 1 partway through a word.',
   },
   italicSymbol: {
     id: 'italicSymbol',

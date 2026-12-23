@@ -107,10 +107,17 @@ const ABBREVIATION_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Which is the right braille for this abbreviation?',
   application: '',
 };
+/** Spelling It Out: words and sentences from ICEB section 5 with a word spelled letter by letter. */
+const SPELLING_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which spelling is this?',
+  recall: 'Which is the right braille for this spelling?',
+  application: '',
+};
 const isBridgeSet = (set: SprintSet | null): set is BridgeSet =>
-  set === 'compounds' || set === 'affixes' || set === 'abbreviations';
+  set === 'compounds' || set === 'affixes' || set === 'spelling' || set === 'abbreviations';
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
   if (set === 'abbreviations') return ABBREVIATION_LABELS[spec.prompt.kind];
+  if (set === 'spelling') return SPELLING_LABELS[spec.prompt.kind];
   if (isBridgeSet(set)) return BRIDGE_LABELS[spec.prompt.kind];
   if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];
   if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];

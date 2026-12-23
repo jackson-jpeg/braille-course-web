@@ -189,6 +189,8 @@ describe('ICEB Rules of Unified English Braille (2024): symbol tables', () => {
     ['capitalsTerminator', /capitals terminator/],
     ['grade1Symbol', /^grade 1 symbol indicator$/],
     ['grade1Word', /^grade 1 word indicator$/],
+    ['grade1Passage', /^grade 1 passage indicator$/],
+    ['grade1Terminator', /^grade 1 terminator$/],
     ['italicSymbol', /^italic symbol indicator$/],
     ['italicWord', /^italic word indicator$/],
     ['boldSymbol', /^boldface symbol indicator$/],
