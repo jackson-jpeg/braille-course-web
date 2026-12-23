@@ -16026,6 +16026,8 @@ summary.faq-question::after {
   height: 42px;
   gap: 4px;
 }
+/* Six cells or more: two answers side by side would grow past the card on a desktop, so one answer per row. */
+.csprint-choices.csprint-choices-wide,
 .csprint-choices.csprint-choices-word {
   grid-template-columns: minmax(0, 1fr);
 }
