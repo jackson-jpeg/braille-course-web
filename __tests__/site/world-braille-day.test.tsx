@@ -387,6 +387,27 @@ describe('the page', () => {
     expect(checkAllCells(container)).toEqual([]);
     expect(container.textContent).not.toContain('—');
   });
+
+  test('the name box comes first, then lesson 1, then the day and the classroom paths (lead, 2026-12-23)', () => {
+    const { container } = render(<WorldBrailleDayPage />);
+    const order = [...container.querySelectorAll('section[id]')].map((el) => el.id);
+    expect(order.slice(0, 5)).toEqual(['top', 'write-your-name', 'name-card', 'learn-to-read-it', 'what-the-day-is']);
+    expect(container.querySelector('#learn-to-read-it a')?.getAttribute('href')).toBe('/learn/the-braille-cell');
+  });
+
+  test('the page and the card are credited to Delaney, with no studio branding', () => {
+    const { container } = render(<WorldBrailleDayPage />);
+    expect(container.querySelector('#top .wbd-byline')?.textContent).toBe(
+      'From Delaney Costello, Teacher of the Visually Impaired',
+    );
+    expect(container.querySelector('.wbd-card-note')?.textContent).toContain('From Delaney Costello at teachbraille.org.');
+    expect(container.textContent).not.toMatch(/unpossible/i);
+  });
+
+  test('the hero words have no fade: they show at first paint', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'app/globals.css'), 'utf8');
+    expect(css).toMatch(/\.wbd-hero h1,\s*\.wbd-hero \.intro-hero-sub,\s*\.wbd-hero \.section-label \{\s*animation: none;/);
+  });
 });
 
 describe('going live: sitemap and the home page link', () => {

@@ -93,7 +93,7 @@ function cellCount(n: number): string {
 
 const CARD_KICKER = 'World Braille Day, January 4';
 const CARD_NOTE =
-  'Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From teachbraille.org.';
+  'Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From Delaney Costello at teachbraille.org.';
 
 export default function NameInBraille() {
   const [value, setValue] = useState(EXAMPLE_NAME);

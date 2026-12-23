@@ -19684,6 +19684,19 @@ summary.faq-question::after {
    WORLD BRAILLE DAY PAGE (app/world-braille-day, components/NameInBraille.tsx)
    Existing tokens only; no new colours or graphics.
    ============================================================ */
+/* The hero words show at first paint (lead, 2026-12-23): no fade on them. */
+.wbd-hero h1,
+.wbd-hero .intro-hero-sub,
+.wbd-hero .section-label {
+  animation: none;
+}
+.wbd-byline {
+  font-family: var(--font-accent), 'Caveat', cursive;
+  font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+  font-weight: 500;
+  color: var(--sage-text);
+  margin: 14px 0 0;
+}
 .wbd-section {
   padding: 64px 24px;
   background: white;

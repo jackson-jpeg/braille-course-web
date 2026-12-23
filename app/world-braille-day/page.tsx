@@ -9,6 +9,8 @@ import { APP_STORE_URL, CLASSROOM_PATHS, resolveStep } from '@/lib/world-braille
  * In app/sitemap.ts; the home page links here from December 1 to January 31 and shows a banner on January 4.
  * "What the day is": facts from UN A/RES/73/161 (first observed 2019) and Britannica (born 1809, blind at three, code
  * at fifteen). Jackson 2026-12-07 (Inbox bb43e176): go ahead without Delaney's reply.
+ * The lead's brief (2026-12-23): one page a teacher shares with a class, the name box first, credited to Delaney,
+ * the hero words shown at first paint (no fade), printable on one sheet, no name stored or sent.
  */
 
 export const metadata: Metadata = {
@@ -35,11 +37,15 @@ export default function WorldBrailleDayPage() {
             World Braille <em>Day</em>
           </h1>
           <p className="intro-hero-sub">
-            Classroom and family activities for January: write a name in braille, print it on a card, and follow a ten
-            minute, thirty minute or one week path through the free lessons and games.
+            Type your name and see it in braille, dot by dot. Print it on a card, share it with your class, then try the
+            first free lesson.
           </p>
+          <p className="wbd-byline">From Delaney Costello, Teacher of the Visually Impaired</p>
         </div>
       </section>
+
+      {/* ========== NAME BOX, PRINTABLE CARD, LESSON 1 ========== */}
+      <NameInBraille />
 
       {/* ========== WHAT THE DAY IS ========== */}
       <section className="wbd-section" id="what-the-day-is" aria-labelledby="wbd-day-heading">
@@ -55,9 +61,6 @@ export default function WorldBrailleDayPage() {
           </p>
         </div>
       </section>
-
-      {/* ========== NAME BOX AND PRINTABLE CARD ========== */}
-      <NameInBraille />
 
       {/* ========== CLASSROOM PATHS ========== */}
       <section className="wbd-section" id="classroom-paths" aria-labelledby="wbd-paths-heading">
