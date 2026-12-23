@@ -190,4 +190,51 @@ export const DISCREPANCIES: readonly Discrepancy[] = [
     explanation:
       'Rule 5.4: three spelled words in a row take the grade 1 passage indicator ⠰⠰⠰, closed by the grade 1 terminator ⠰⠄ (rule 5.4.2). liblouis writes ⠰ before lone letters in each word instead.',
   },
+  // Words Split Across Lines (ICEB 10.13): the oracle checks each braille line of a divided word as the print that
+  // line shows ("which-", "ever"). liblouis reads a lone first line as a whole word and gives it the word's wordsign
+  // or shortform; the rule forbids that for part of a word.
+  {
+    table: 'g2',
+    print: 'which-',
+    liblouis: '⠱⠤',
+    site: '⠱⠊⠡⠤',
+    rule: '10.13.3',
+    rulebookExample: { print: 'whichever', braille: '⠱⠊⠡⠤ ⠐⠑', page: 176 },
+    essential: '⠱⠊⠡',
+    explanation:
+      'Rule 10.13.3: do not use a strong wordsign as part of a word divided between braille lines, even when the part looks like a word standing alone. The example divides whichever as ⠱⠊⠡⠤ then ⠐⠑. liblouis writes the line "which-" as the wordsign ⠱ and a hyphen.',
+  },
+  {
+    table: 'g2',
+    print: 'out-',
+    liblouis: '⠳⠤',
+    site: '⠳⠞⠤',
+    rule: '10.13.3',
+    rulebookExample: { print: 'outcome', braille: '⠳⠞⠤ ⠉⠕⠍⠑', page: 176 },
+    essential: '⠳⠞',
+    explanation:
+      'Rule 10.13.3: do not use a strong wordsign as part of a divided word. The example divides outcome as ⠳⠞⠤ then ⠉⠕⠍⠑, with the ou groupsign and t. liblouis writes the line "out-" as the wordsign ⠳ and a hyphen.',
+  },
+  {
+    table: 'g2',
+    print: 'disin-',
+    liblouis: '⠲⠔⠤',
+    site: '⠲⠊⠝⠤',
+    rule: '10.13.5',
+    rulebookExample: { print: 'disinherit', braille: '⠲⠊⠝⠤ ⠓⠻⠊⠞', page: 176 },
+    essential: '⠲⠊⠝',
+    explanation:
+      'Rule 10.13.5 (lower sign rule): before the end of the line, dis, in and the hyphen would be only lower signs, so the final lower groupsign is not used. The example writes ⠲⠊⠝⠤ then ⠓⠻⠊⠞. liblouis keeps the in groupsign ⠔.',
+  },
+  {
+    table: 'g2',
+    print: 'after-',
+    liblouis: '⠁⠋⠤',
+    site: '⠁⠋⠞⠻⠤',
+    rule: '10.13.12',
+    rulebookExample: { print: 'afterimage', braille: '⠁⠋⠞⠻⠤ ⠊⠍⠁⠛⠑', page: 179 },
+    essential: '⠁⠋⠞',
+    explanation:
+      'Rule 10.13.12: a divided word keeps its usual braille form as to the use of a shortform, and afterimage does not use the shortform for after. The example writes ⠁⠋⠞⠻⠤ then ⠊⠍⠁⠛⠑. liblouis writes the line "after-" as the shortform ⠁⠋ and a hyphen.',
+  },
 ];

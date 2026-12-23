@@ -83,6 +83,11 @@ export interface Lesson {
   examples?: LessonExample[];
   /** Contracted words to read, each shown in braille with its print hidden until asked for. */
   readingWords?: ContractedWord[];
+  /**
+   * The braille lines of each reading item, when the rulebook divides it between lines (ICEB 10.13): each line's
+   * print is its own fragment ("ante-", "room"). Drawn one line per row; the liblouis oracle checks each line.
+   */
+  readingLines?: (readonly ContractedWord[] | undefined)[];
   /** One line above the reading words (defaults to the word-endings wording). */
   readingIntro?: string;
   /** Heading over the reading words (default "Read These Words"). */
@@ -1118,6 +1123,126 @@ export const TYPEFORM_EXAMPLES: readonly TypeformExample[] = [
   },
 ];
 
+/** A word the rulebook divides between two braille lines (ICEB 10.13), with the rule its division follows. */
+export interface DividedWord {
+  /** The word as print shows it, undivided. */
+  word: ContractedWord;
+  /** Its two braille lines; the first ends with the hyphen. */
+  lines: readonly [ContractedWord, ContractedWord];
+  rule: string;
+  note: string;
+}
+
+const divided = (
+  word: string,
+  [first, firstSpecs]: [string, string[]],
+  [second, secondSpecs]: [string, string[]],
+  rule: string,
+  note: string,
+): DividedWord => {
+  const lines = [contractedPhrase(first, firstSpecs), contractedPhrase(second, secondSpecs)] as const;
+  if (first.replace(/-$/, '') + second !== word) throw new Error(`divided: "${first}" + "${second}" is not "${word}"`);
+  return {
+    word: { word, pieces: [...lines[0].pieces, ...lines[1].pieces], cells: [...lines[0].cells, ...lines[1].cells] },
+    lines,
+    rule,
+    note: P(note),
+  };
+};
+
+/**
+ * The reading examples for the Words Split Across Lines lesson (ICEB 10.13): every one printed in the rulebook, in
+ * __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples", the line break written as one space), verified
+ * verbatim against the rulebook PDF. liblouis translates each line as a word of its own; where that gives a
+ * wordsign or shortform the rule forbids across a line break, the line is a documented discrepancy.
+ */
+export const DIVIDED_WORDS: readonly DividedWord[] = [
+  divided(
+    'anteroom',
+    ['ante-', ['=ante-']],
+    ['room', ['=room']],
+    '10.13.1',
+    'Divide between syllables, ante and room, even though that loses the “er” groupsign.',
+  ),
+  divided(
+    'Catherine',
+    ['Cath-', ['=Ca', 'th/strong-groupsign', '=-']],
+    ['erine', ['er/strong-groupsign', 'in/lower-groupsign', '=e']],
+    '10.13.1',
+    'Divided between syllables. Undivided, the word would use the “the” contraction, which the break splits.',
+  ),
+  divided(
+    'whichever',
+    ['which-', ['wh/strong-groupsign', '=i', 'ch/strong-groupsign', '=-']],
+    ['ever', ['ever/initial-letter']],
+    '10.13.3',
+    'Not the wordsign for “which”: “which” is part of one word, so it is spelled with the “wh” and “ch” groupsigns.',
+  ),
+  divided(
+    'outcome',
+    ['out-', ['ou/strong-groupsign', '=t-']],
+    ['come', ['=come']],
+    '10.13.3',
+    'Not the wordsign for “out”: the “ou” groupsign, then t.',
+  ),
+  divided(
+    'meningitis',
+    ['men-', ['=m', 'en/lower-groupsign', '=-']],
+    ['ingitis', ['in/lower-groupsign', '=gitis']],
+    '10.13.4',
+    'A line never starts with the “ing” groupsign: “in,” then g.',
+  ),
+  divided(
+    'enjoy',
+    ['en-', ['=en-']],
+    ['joy', ['=joy']],
+    '10.13.5',
+    'The “en” groupsign and the hyphen would be only lower dots, with no upper dot in the sequence, so e and n are written out.',
+  ),
+  divided(
+    'disinherit',
+    ['disin-', ['dis/lower-groupsign', '=in-']],
+    ['herit', ['=h', 'er/strong-groupsign', '=it']],
+    '10.13.5',
+    '“dis,” “in” and the hyphen would be only lower dots, so the last lower groupsign, “in,” is spelled i, n.',
+  ),
+  divided(
+    'bacon',
+    ['ba-', ['=ba-']],
+    ['con', ['=con']],
+    '10.13.9',
+    'A line never starts with the “con” groupsign: c, o, n.',
+  ),
+  divided(
+    'peanut',
+    ['pea-', ['=pea-']],
+    ['nut', ['=nut']],
+    '10.13.10',
+    'No “ea” groupsign right before the hyphen: e, a.',
+  ),
+  divided(
+    'carefully',
+    ['care-', ['=c', 'ar/strong-groupsign', '=e-']],
+    ['fully', ['=fully']],
+    '10.13.11',
+    'A line never starts with a final-letter groupsign, so “ful” is spelled out.',
+  ),
+  divided(
+    'blindness',
+    ['blind-', ['blind/shortform', '=-']],
+    ['ness', ['=ness']],
+    '10.13.12',
+    'A shortform is never divided: “blind” keeps its shortform before the hyphen.',
+  ),
+  divided(
+    'afterimage',
+    ['after-', ['=aft', 'er/strong-groupsign', '=-']],
+    ['image', ['=image']],
+    '10.13.12',
+    'Not the shortform for “after”: the whole word afterimage does not use it, so its first line does not either.',
+  ),
+];
+
 export interface SymbolExample {
   phrase: ContractedWord;
   /** The ICEB rule the rulebook prints it under. */
@@ -1992,6 +2117,31 @@ export const COURSE_MODULES: CourseModule[] = [
         tip: 'Ask how the abbreviation is said. Said as a word, or a plain shortening: contract it. Said letter by letter: spell those letters out.',
       },
       {
+        slug: 'words-split-across-lines',
+        title: 'Words Split Across Lines',
+        moduleId: 'grade2',
+        summary: 'How braille divides a word at the end of a line, and which contractions change.',
+        intro: [
+          P(
+            'In printed braille, a word too long for the end of a line is divided with a {name:hyphen} ({dots:hyphen}), and the rest goes on the next line (ICEB rule 10.13). Divide between syllables, even when that loses a contraction.',
+          ),
+          'A contraction that only works for a whole word is not used for a part. “child” in childlike is not the wordsign for “child,” and a shortform is never split.',
+          'Some groupsigns cannot start the new line: “ing,” “con,” and the final-letter groupsigns such as “ful.” And a run of lower signs before the hyphen needs a sign with upper dots, or its last lower groupsign is spelled out.',
+          `Write the hyphen below, then read ${DIVIDED_WORDS.length} divided words, every one printed in the rulebook (rules 10.13.1 to 10.13.12). Each shows its two lines.`,
+        ],
+        chars: [signItem(PUNCTUATION.hyphen, 'At the end of the first line: {dots:hyphen}.')],
+        readingWords: DIVIDED_WORDS.map((d) => d.word),
+        readingLines: DIVIDED_WORDS.map((d) => d.lines),
+        readingHeading: 'Read These Divided Words',
+        readingItemName: 'word',
+        readingNotes: DIVIDED_WORDS.map((d) => d.note),
+        readingIntro:
+          'Each word is split across two braille lines, the way the rulebook prints it. Read both lines as one word, then check yourself.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        tip: 'At the end of a line, a hyphen means the word goes on. Read the next line as the rest of the same word.',
+      },
+      {
         slug: 'italic-bold-underline',
         title: 'Italic, Bold and Underline',
         moduleId: 'grade2',
@@ -2204,6 +2354,13 @@ export function brailleInventory(): InventoryItem[] {
     items.push({ where: 'lesson:letters-on-their-own', print: l, table: 'g2', cells: letterOnItsOwn(l) });
   for (const lesson of ALL_LESSONS)
     (lesson.readingWords ?? []).forEach((w, i) => {
+      const lines = lesson.readingLines?.[i];
+      if (lines) {
+        // A word divided between braille lines: each line is checked as the print it shows.
+        for (const line of lines)
+          items.push({ where: `lesson:${lesson.slug}`, print: line.word, table: 'g2', cells: line.cells });
+        return;
+      }
       const emphasis = lesson.readingEmphasis?.[i];
       items.push({
         where: `lesson:${lesson.slug}`,
