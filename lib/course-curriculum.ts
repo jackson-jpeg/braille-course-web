@@ -2184,13 +2184,6 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameProps: { focus: 'accents' },
         tip: 'When you meet a cell you do not expect before a letter, check whether it is an accent.',
       },
-    ],
-  },
-  {
-    id: 'bring-it-together',
-    title: 'Bring It Together',
-    blurb: 'Read real sentences and plan your next steps.',
-    lessons: [
       {
         slug: 'degrees-feet-and-inches',
         title: 'Degrees, Feet and Inches',
@@ -2225,6 +2218,13 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameProps: { focus: 'measures' },
         tip: 'A degree sign or prime ends the number. If another number follows, it needs its own numeric indicator.',
       },
+    ],
+  },
+  {
+    id: 'bring-it-together',
+    title: 'Bring It Together',
+    blurb: 'Read real sentences and plan your next steps.',
+    lessons: [
       {
         slug: 'reading-sentences',
         title: 'Reading Contracted Sentences',
