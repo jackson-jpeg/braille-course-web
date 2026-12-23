@@ -13,7 +13,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 - [x] LIVE 2026-12-22 19:44Z (Jackson approved Inbox 47c02d00, merge ac41d22, build 2780 tests): lessons 22 Compound Words and 23 Prefixes and Suffixes, two Sprint sets, long-word phone fix, Mixed review reveal fix. Read back live at 375/390/430 in WebKit and Chromium: right titles, Lesson 22/23 of 29, no cell past the screen edge.
 - [x] LIVE 2026-12-22: Abbreviations, lesson 25 of 30 (ICEB 10.12.2), its Sprint set and prompt capitals fix (5332041, Jackson approved Inbox 96cb68cc). Read back at 375/390/430 in WebKit and Chromium, no overflow.
-- [ ] IN PROGRESS (the lead 00:27Z yes on 877f5314: rulebook wins, cited discrepancies, tests against the rulebook): Spelling It Out, branch `spelling-it-out` (worktree /root/scratch/bcw-spell, 4100031), full check running. Then one Jackson item saying plainly it follows the rulebook where the usual software disagrees.
+- [ ] WAITING on Jackson (Inbox 3199bfc7, the lead 00:27Z yes on 877f5314): Spelling It Out, lesson 25 of 31, branch `spelling-it-out` (worktree /root/scratch/bcw-spell, head 09ef6a0, all checks green, 2852 tests), 11 cited g2 discrepancies, Sprint long answers wrap. On Approve: merge, heavy build, push, read back live at 375/390/430, tick, remove worktree and branch.
 - [ ] NEXT after Spelling It Out (the lead 00:27Z yes, own branch): rule 10.12.1 (WHO, US, POW: letters said one by one) is taught in words only; liblouis contracts every rulebook example, so drawing one needs discrepancies.ts entries with citations.
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
