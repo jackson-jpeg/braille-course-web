@@ -962,6 +962,108 @@ export const MEASURE_EXAMPLES: readonly BridgeWord[] = [
   ),
 ];
 
+const numberExample = (print: string, specs: string[], mistake: string[], rule: string, note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule,
+  note,
+});
+
+/**
+ * The reading examples for the Dates, Times and Fractions lesson (ICEB 6.6.1, 6.7.1, 11.3.2 and 11.3.3): every one
+ * printed in the rulebook, in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim
+ * against the rulebook PDF. liblouis cannot tell that "3 245 000" is one number, so it starts a new number after each
+ * space where the rulebook uses the numeric space: those four are documented discrepancies in
+ * lib/braille/discrepancies.ts, and the site follows the rulebook. Each mistake is the slip the rule guards against
+ * (for those four, what liblouis writes). No mistake is another example's right braille.
+ */
+export const NUMBER_EXAMPLES: readonly BridgeWord[] = [
+  numberExample(
+    'population: 3 245 000',
+    ['=popula', 'tion/final-groupsign', '=: 3', '|numericSpace: ', '#245', '|numericSpace: ', '#000'],
+    ['=popula', 'tion/final-groupsign', '=: 3 245 000'],
+    '6.6.1',
+    'One number with spaces in it: each space is a numeric space, and the number never stops.',
+  ),
+  numberExample(
+    'phone: (61) 3 1234 5678',
+    ['=ph', 'one/initial-letter', '=: (61) 3', '|numericSpace: ', '#1234', '|numericSpace: ', '#5678'],
+    ['=ph', 'one/initial-letter', '=: (61) 3 1234 5678'],
+    '6.6.1',
+    'A phone number is one number. The bracketed code is separate; the spaces after it are numeric spaces.',
+  ),
+  numberExample(
+    'date: 1947 08 31',
+    ['=date: 1947', '|numericSpace: ', '#08', '|numericSpace: ', '#31'],
+    ['=date: 1947 08 31'],
+    '6.6.1',
+    'Year, month and day written with spaces, as one number.',
+  ),
+  numberExample(
+    'time: 16 00',
+    ['time/initial-letter', '=: 16', '|numericSpace: ', '#00'],
+    ['time/initial-letter', '=: 16 00'],
+    '6.6.1',
+    'A 24-hour time with a space: one numeric indicator, then a numeric space.',
+  ),
+  numberExample(
+    '10:30 a.m.',
+    ['=10:30 a.m.'],
+    ['=10:', '#30', '= a.m.'],
+    '6.7.1',
+    'Follow print. The colon ends the number, so 30 needs its own numeric indicator.',
+  ),
+  numberExample(
+    '10.30 am',
+    ['=10.30 am'],
+    ['=10.', '=30', '= am'],
+    '6.7.1',
+    'The same time with a period: a period keeps the number going, so 30 needs no new indicator.',
+  ),
+  numberExample(
+    "1960's",
+    ['=1960', "|apostrophe:'", '=s'],
+    ['=1960', "|closeSingleQuote:'", '=s'],
+    '6.7.1',
+    'The apostrophe ends the number, and the s after it is a plain letter.',
+  ),
+  numberExample(
+    "'70s and '80s",
+    ["|apostrophe:'", '=70s ', 'and', '= ', "|apostrophe:'", '=80s'],
+    ["|closeSingleQuote:'", '=70s ', 'and', '= ', "|closeSingleQuote:'", '=80s'],
+    '6.7.1',
+    'An apostrophe for the missing century, then the numeric indicator. “and” keeps its one-cell sign.',
+  ),
+  numberExample(
+    '2d',
+    ['=2d'],
+    ['=2', '=d'],
+    '6.7.1',
+    'An old way of writing 2nd. d right after a digit needs the grade 1 indicator, or it would read as 24.',
+  ),
+  numberExample(
+    '(416) 486-2500',
+    ['=(416) 486-2500'],
+    ['=(416) 486-', '#2500'],
+    '6.7.1',
+    'A phone number with a hyphen: the hyphen ends the number, so 2500 starts with a new numeric indicator.',
+  ),
+  numberExample(
+    '2½ cups of sugar',
+    ['=2', '|numeric', '#1:', '|fractionLine:½', '#2:', '= cups ', 'of', '= sug', 'ar'],
+    ['=2', '#1:', '|fractionLine:½', '#2:', '= cups ', 'of', '= sug', 'ar'],
+    '11.3.2',
+    'A mixed number is two numbers side by side: 2, then the fraction with its own numeric indicator.',
+  ),
+  numberExample(
+    '3/8 of the class are girls.',
+    ['=3/8 ', 'of', '= ', 'the', '= class ', 'ar', '=e girls.'],
+    ['=3', '|fractionLine:/', '#8', '= ', 'of', '= ', 'the', '= class ', 'ar', '=e girls.'],
+    '11.3.3',
+    'Print uses a slash here, so braille does too, and 8 gets its own numeric indicator. The fraction line is only for a fraction printed one number above the other.',
+  ),
+];
+
 /** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
 export function letterOnItsOwn(l: string): Cell[] {
   const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
@@ -2403,6 +2505,36 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'symbols' },
         tip: `A first cell of ${describeCell(SYMBOLS.dollar.cells[0])} alone often starts a symbol. Read the next cell to learn which one.`,
+      },
+      {
+        slug: 'dates-times-and-fractions',
+        title: 'Dates, Times and Fractions',
+        moduleId: 'grade2',
+        summary: 'Phone numbers, dates and times with spaces, and fractions like ½.',
+        intro: [
+          'For dates, times, money, phone numbers and postal codes, follow print: the same punctuation, in the same order (ICEB rule 6.7.1). You already know the rest: a period or comma keeps a number going, and a colon, hyphen or slash ends it.',
+          P(
+            'Some numbers have spaces inside them, like the population 3 245 000. When a space is part of one number, write the {name:numericSpace} ({dots:numericSpace}) in its place (rule 6.6.1). The number goes on, so the next digit has no numeric indicator.',
+          ),
+          P(
+            'A fraction printed one number above the other, like ½, uses the {name:fractionLine} ({dots:fractionLine}) between the two numbers, all under one numeric indicator (rule 11.3.1). If print writes the fraction with a slash, as in 3/8, braille uses the slash too (rule 11.3.3).',
+          ),
+          `Write the two signs below, then read ${NUMBER_EXAMPLES.length} examples, every one printed in the rulebook.`,
+        ],
+        chars: [
+          signItem(INDICATORS.numericSpace, 'A space inside one number: {dots:numericSpace}, then the next digit.'),
+          signItem(INDICATORS.fractionLine, 'Between the top and bottom of a fraction: {dots:fractionLine}.'),
+        ],
+        readingWords: NUMBER_EXAMPLES.map((b) => b.word),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: NUMBER_EXAMPLES.map((b) => b.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find every numeric indicator and say where each number ends.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'numbers' },
+        tip: 'Ask whether a space is inside one number or between two. Inside one number, it is a numeric space and the number goes on. Between two, the next number needs its own numeric indicator.',
       },
       {
         slug: 'accented-letters',

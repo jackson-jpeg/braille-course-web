@@ -16,7 +16,7 @@ import { cellsKey } from '@/lib/braille/ueb';
 import { seededRandom } from '@/lib/games/quiz';
 import { checkAllCells } from '../helpers/cells';
 
-const SETS = ['compounds', 'affixes', 'spelling', 'abbreviations', 'greek', 'measures'] as const;
+const SETS = ['compounds', 'affixes', 'spelling', 'abbreviations', 'greek', 'measures', 'numbers'] as const;
 
 describe.each(SETS)('%s', (set) => {
   const words = BRIDGE_WORDS[set];
@@ -77,6 +77,7 @@ test('the game inventory holds the rulebook spellings only, never a wrong one', 
     ...BRIDGE_WORDS.abbreviations,
     ...BRIDGE_WORDS.greek,
     ...BRIDGE_WORDS.measures,
+    ...BRIDGE_WORDS.numbers,
   ]) {
     expect(inv.some((x) => x.print === b.word.word && cellsKey(x.cells) === cellsKey(b.word.cells))).toBe(true);
     expect(inv.some((x) => cellsKey(x.cells) === cellsKey(b.mistake.cells))).toBe(false);
@@ -228,6 +229,32 @@ describe('component', () => {
     expect(notes).toBeGreaterThan(0);
   });
 
+  test('lesson mode (numbers): asks about examples, and the print keeps its own digits and spaces', () => {
+    const { container, getByText } = render(<BrailleContractionSprint focus="numbers" />);
+    expect(getByText('Rapid-fire quiz: dates, times and fractions')).toBeTruthy();
+    fireEvent.click(getByText('Start Sprint'));
+    const labels = new Set<string>();
+    let notes = 0;
+    for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
+      expect(checkAllCells(container)).toEqual([]);
+      labels.add(container.querySelector('.csprint-question-label')!.textContent!);
+      const printed = container.querySelector('.csprint-prompt-text');
+      if (printed) {
+        expect(printed.classList.contains('csprint-prompt-text-as-printed')).toBe(true);
+        expect(BRIDGE_WORDS.numbers.map((w) => w.word.word)).toContain(printed.textContent);
+      }
+      const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
+      fireEvent.click(choices[0]);
+      const reveal = container.querySelector('.csprint-answer-reveal');
+      if (reveal && BRIDGE_WORDS.numbers.some((w) => reveal.textContent!.includes(w.note))) notes++;
+      act(() => {
+        jest.advanceTimersByTime(2500);
+      });
+    }
+    expect([...labels].sort()).toEqual(['Which example is this?', 'Which is the right braille for this example?']);
+    expect(notes).toBeGreaterThan(0);
+  });
+
   test.each([
     'Compound words',
     'Prefixes and suffixes',
@@ -235,6 +262,7 @@ describe('component', () => {
     'Abbreviations',
     'Greek letters',
     'Degrees, feet and inches',
+    'Dates, times and fractions',
   ])('on /games, "%s" is a set button', (name) => {
     const { getByRole } = render(<BrailleContractionSprint />);
     const b = getByRole('button', { name });

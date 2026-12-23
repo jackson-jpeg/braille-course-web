@@ -40,6 +40,7 @@ import {
   GREEK_EXAMPLES,
   SPELLED_WORDS,
   MEASURE_EXAMPLES,
+  NUMBER_EXAMPLES,
   AFFIX_WORDS,
   type BridgeWord,
   COMPOUND_WORDS,
@@ -429,7 +430,8 @@ export type SprintSet =
   | 'spelling'
   | 'abbreviations'
   | 'greek'
-  | 'measures';
+  | 'measures'
+  | 'numbers';
 export const SPRINT_SETS: readonly SprintSet[] = [
   ...SPRINT_FOCUSES,
   'review',
@@ -443,6 +445,7 @@ export const SPRINT_SETS: readonly SprintSet[] = [
   'abbreviations',
   'greek',
   'measures',
+  'numbers',
 ];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
@@ -457,6 +460,7 @@ export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   abbreviations: 'Abbreviations',
   greek: 'Greek letters',
   measures: 'Degrees, feet and inches',
+  numbers: 'Dates, times and fractions',
 };
 
 /**
@@ -664,7 +668,7 @@ let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 /* ── Bridging (ICEB 10.11), spelled words (section 5) and abbreviations (10.12.2): a word, its braille and the tempting wrong spelling ── */
 
 /** The sets drilled word by word against a tempting wrong spelling. */
-export type BridgeSet = 'compounds' | 'affixes' | 'spelling' | 'abbreviations' | 'greek' | 'measures';
+export type BridgeSet = 'compounds' | 'affixes' | 'spelling' | 'abbreviations' | 'greek' | 'measures' | 'numbers';
 
 /** The rulebook words each bridging set drills. */
 export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = {
@@ -674,6 +678,7 @@ export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = 
   abbreviations: ABBREVIATIONS,
   greek: GREEK_EXAMPLES,
   measures: MEASURE_EXAMPLES,
+  numbers: NUMBER_EXAMPLES,
 };
 const printChoice = (w: ContractedWord): SprintChoice => ({ key: `word:${w.word}`, label: w.word });
 const spellingChoice = (w: ContractedWord): SprintChoice => ({
@@ -732,7 +737,8 @@ export function nextSetQuestion(
     set === 'spelling' ||
     set === 'abbreviations' ||
     set === 'greek' ||
-    set === 'measures'
+    set === 'measures' ||
+    set === 'numbers'
   ) {
     let byKind = bridgeCache.get(set);
     if (!byKind) {
@@ -779,6 +785,7 @@ export function brailleInventory(): InventoryItem[] {
     ...ABBREVIATIONS.map((b) => b.word),
     ...GREEK_EXAMPLES.map((b) => b.word),
     ...MEASURE_EXAMPLES.map((b) => b.word),
+    ...NUMBER_EXAMPLES.map((b) => b.word),
   ]
     .map((w) => ({
       where: 'game:contraction-sprint',
