@@ -23,7 +23,8 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 - [ ] WAITING: Degrees, Feet and Inches (ICEB 3.11.1, 3.15.1), branch `degrees-feet-inches` @ 6a8e1af (worktree /root/scratch/bcw-measure), pushed; full check green, shots viewed (0 problems, LESSON 30 OF 32). Merge on Approve per docs/sessions/2026-12-23.md.
   - BLOCKED: waits on Jackson b33bd457
 - [x] DONE 2026-12-23: npm audit 4 high, 1 moderate to 0 (triage 699b46fd): domutils ^4.1.2 override (mailparser chain) and sharp's semver ^7.8.6; jest.config transforms the ESM-only domutils. Live a8a588f, Vercel READY, pages read back 200.
-- [ ] Next (proposed to the lead 05:15Z, 2026-12-23; one branch each, rulebook first): 4 Words Split Across Lines (10.13); 5 Greek Letters (4.5).
+- [ ] IN PROGRESS: Greek Letters (ICEB 4.5.1), branch `greek-letters` (worktree /root/scratch/bcw-greek), committed; targeted tests and oracle green, full check running; then shots, push, one Jackson item. liblouis agrees on all 6 (no discrepancies).
+- [ ] NEXT: Words Split Across Lines (ICEB 10.13), own branch. Needs a two-line display for a word divided at the end of a braille line, and an oracle rule for divided forms (liblouis only translates whole words, so every example would disagree by design). Design that first, then the lesson.
       Next five (queue ran dry 2026-12-20; the lead 21:05Z: work down the list, branches only, nothing live without the lead's OK):
 
 - [x] LIVE 2026-12-20 (`b73e880`, the lead's yes on f28922fe): practice analytics as id-less counts. /practice sends opt-in `practice_start` / `practice_complete` with no visitor id (no IP, no cookie, no lasting id); /api/track refuses an id on them; admin Learners tab "Meet the Six Practice" shows started and completed per stop; the privacy page says so. Read back: /practice 200, privacy text live, /api/track 400 for an id or a made-up stop. Follow-up: read the table in mid-January with the Search Console check.
