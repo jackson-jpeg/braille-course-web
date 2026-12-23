@@ -8,6 +8,7 @@
  * uses a contraction this site does not teach fails that test, so it cannot slip in.
  */
 import {
+  ALL_SIGNS,
   type Cell,
   type Contraction,
   type ContractionKind,
@@ -66,7 +67,10 @@ export { CONTRACTIONS };
  * A contracted phrase: words, spaces, capitals, punctuation and grade 1 indicators (ICEB section 5).
  * Specs are the same pieces as contractedWord, plus:
  *  - "|g1": the grade 1 symbol indicator (ICEB 5.2), which covers no print; "|<id>" any indicator by its
- *    id (e.g. "|boldWord", ICEB section 9), or a punctuation mark by its id (e.g. "|question");
+ *    id (e.g. "|boldWord", ICEB section 9), a punctuation mark by its id (e.g. "|question"), or any other
+ *    sign by its id (e.g. "|greek-pi");
+ *    "|<id>:<print>" the same sign shown for other print: a straight mark ("|openSingleQuote:'", ICEB 7.6 note:
+ *    the form of a print quote has no significance), or the sign a mistake puts there;
  *  - "^spec": a capital indicator, then the piece (e.g. "^wh" for the "Wh" of "What");
  *  - "=print": print written as uncontracted UEB by transcribe.ts (letters, capitals, digits,
  *    punctuation, spaces), for the parts of a phrase that use no contraction;
@@ -83,6 +87,11 @@ export function contractedPhrase(print: string, specs: string[]): ContractedWord
       return { ...p, print: p.print.toUpperCase() };
     }
     if (s === '|g1') return { print: '', cells: [...INDICATORS.grade1Symbol.cells] };
+    if (s.startsWith('|') && s.indexOf(':') > 1) {
+      const colon = s.indexOf(':');
+      const p = toPiece(s.slice(0, colon));
+      return { ...p, print: s.slice(colon + 1) };
+    }
     if (s.startsWith('|')) {
       const id = s.slice(1);
       if (id in INDICATORS) return { print: '', cells: [...INDICATORS[id as IndicatorId].cells] };
@@ -90,6 +99,9 @@ export function contractedPhrase(print: string, specs: string[]): ContractedWord
         const mark = PUNCTUATION[id as PunctuationId];
         return { print: mark.print, cells: [...mark.cells] };
       }
+      // Any other sign by its ueb.ts id: a letter ("|letter-p"), a Greek letter ("|greek-pi"), a symbol.
+      const sign = ALL_SIGNS.find((x) => x.id === id);
+      if (sign) return { print: sign.print ?? '', cells: [...sign.cells] };
       throw new Error(`contracted: unknown sign "${id}"`);
     }
     if (s.startsWith('^')) {

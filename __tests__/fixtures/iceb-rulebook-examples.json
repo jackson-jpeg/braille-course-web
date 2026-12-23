@@ -365,7 +365,7 @@
       "braille": "⠁⠋⠞⠻⠤ ⠊⠍⠁⠛⠑"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx, abbreviations.test.tsx and words-split-across-lines.test.tsx check that each lesson word has exactly this braille. For a word divided between braille lines (ICEB 10.13), the one space in its braille is the line break; the PDF prints it as a wide gap.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2; Greek Letters, ICEB 4.5.1; Words Split Across Lines, ICEB 10.13). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx, abbreviations.test.tsx, greek-letters.test.tsx and words-split-across-lines.test.tsx check that each lesson word has exactly this braille. For a word divided between braille lines (ICEB 10.13), the one space in its braille is the line break; the PDF prints it as a wide gap.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -966,6 +966,36 @@
       "rule": "10.13.12",
       "print": "afterimage",
       "braille": "⠁⠋⠞⠻⠤ ⠊⠍⠁⠛⠑"
+    },
+    {
+      "rule": "4.5.1",
+      "print": "Use π in the equation.",
+      "braille": "⠠⠥⠎⠑ ⠨⠏ ⠔ ⠮ ⠑⠟⠥⠁⠰⠝⠲"
+    },
+    {
+      "rule": "4.5.1",
+      "print": "For Σ read sum.",
+      "braille": "⠠⠿ ⠠⠨⠎ ⠗⠂⠙ ⠎⠥⠍⠲"
+    },
+    {
+      "rule": "4.5.1",
+      "print": "μμ stands for micromicron.",
+      "braille": "⠨⠍⠨⠍ ⠌⠯⠎ ⠿ ⠍⠊⠉⠗⠕⠍⠊⠉⠗⠕⠝⠲"
+    },
+    {
+      "rule": "4.5.1",
+      "print": "She is a member of ΦΒΚ.",
+      "braille": "⠠⠩⠑ ⠊⠎ ⠁ ⠍⠑⠍⠃⠻ ⠷ ⠠⠠⠨⠋⠨⠃⠨⠅⠲"
+    },
+    {
+      "rule": "4.5.1",
+      "print": "the Α and the Ω",
+      "braille": "⠮ ⠠⠨⠁ ⠯ ⠮ ⠠⠨⠺"
+    },
+    {
+      "rule": "4.5.1",
+      "print": "THE Α AND THE Ω",
+      "braille": "⠠⠠⠠⠮ ⠨⠁ ⠯ ⠮ ⠨⠺⠠⠄"
     }
   ]
 }

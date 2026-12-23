@@ -15,6 +15,7 @@ import {
   CONTRACTIONS,
   dotPosition,
   DIGIT_LETTER,
+  GREEK_LETTERS,
   LETTER_CELLS,
   cellsToUnicode,
   getSign,
@@ -124,8 +125,14 @@ export const FACTS = {
     // w is j + dot 6; no other letter is formed that way.
     return sameCell(toCell([...LETTER_CELLS.j, 6]), w);
   })(),
+  /** The first cell every Greek letter starts with (ICEB 4.5); undefined if they stop sharing one. */
+  greekPrefix: (() => {
+    const first = GREEK_LETTERS[0].cells[0];
+    return GREEK_LETTERS.every((g) => g.cells.length === 2 && sameCell(g.cells[0], first)) ? first : undefined;
+  })(),
 };
 
+if (!FACTS.greekPrefix) throw new Error('prose fact: the Greek letters no longer share a first cell');
 if (!FACTS.wIsException) throw new Error('prose fact: w is no longer j plus dot 6');
 
 /* ── Templates ────────────────────────────────────────────────────────────── */
@@ -139,7 +146,7 @@ if (!FACTS.wIsException) throw new Error('prose fact: w is no longer j plus dot 
  *   {uebdots:TEXT} dot description of print TEXT                  → "dot 6, then dots 1, 4, ..."
  *   {letter:x}     dot description of a letter                    → "dots 1, 2"
  *   {digit:3}      the letter a digit shares its cell with        → "c"
- *   {fact:NAME}    a computed fact from FACTS                     → "dot 3"
+ *   {fact:NAME}    a computed fact from FACTS                     → "dot 3" (greekPrefix → "dots 4, 6")
  * Unknown tokens throw, so a typo cannot reach the page.
  */
 export function renderProse(template: string): string {
@@ -185,6 +192,8 @@ function renderFact(name: string): string {
       return FACTS.thirdDecadeAdds.length === 2
         ? `dots ${FACTS.thirdDecadeAdds[0]} and ${FACTS.thirdDecadeAdds[1]}`
         : describeCell(FACTS.thirdDecadeAdds);
+    case 'greekPrefix':
+      return describeCell(FACTS.greekPrefix!);
     case 'firstDecadeMirrors':
       return FACTS.firstDecadeMirrors.map(([a, b]) => `${a} and ${b}`).join(', ');
     case 'leftColumn':

@@ -92,6 +92,56 @@ export const LETTERS: readonly Sign[] = ALPHABET.map((l) => ({
   rule: '4.1',
 }));
 
+/* ── Greek letters (ICEB 4.5): dots 4, 6, then a cell ──────────────────── */
+
+/**
+ * The 24 Greek letters, in Greek alphabetical order, with the cell that follows dots 4, 6 (the 4.5
+ * table). Most use the English letter cell of the same sound; eta, theta and chi use the cells
+ * for "wh", "th" and "and" (⠱ ⠹ ⠯). A capital takes the capital letter indicator first, as an
+ * English letter does. Final sigma (ς) is the same sign as sigma; the table lists them together.
+ */
+const GREEK: readonly (readonly [print: string, name: string, cell: Cell])[] = [
+  ['α', 'alpha', LETTER_CELLS.a],
+  ['β', 'beta', LETTER_CELLS.b],
+  ['γ', 'gamma', LETTER_CELLS.g],
+  ['δ', 'delta', LETTER_CELLS.d],
+  ['ε', 'epsilon', LETTER_CELLS.e],
+  ['ζ', 'zeta', LETTER_CELLS.z],
+  ['η', 'eta', [1, 5, 6]],
+  ['θ', 'theta', [1, 4, 5, 6]],
+  ['ι', 'iota', LETTER_CELLS.i],
+  ['κ', 'kappa', LETTER_CELLS.k],
+  ['λ', 'lambda', LETTER_CELLS.l],
+  ['μ', 'mu', LETTER_CELLS.m],
+  ['ν', 'nu', LETTER_CELLS.n],
+  ['ξ', 'xi', LETTER_CELLS.x],
+  ['ο', 'omicron', LETTER_CELLS.o],
+  ['π', 'pi', LETTER_CELLS.p],
+  ['ρ', 'rho', LETTER_CELLS.r],
+  ['σ', 'sigma', LETTER_CELLS.s],
+  ['τ', 'tau', LETTER_CELLS.t],
+  ['υ', 'upsilon', LETTER_CELLS.u],
+  ['φ', 'phi', LETTER_CELLS.f],
+  ['χ', 'chi', [1, 2, 3, 4, 6]],
+  ['ψ', 'psi', LETTER_CELLS.y],
+  ['ω', 'omega', LETTER_CELLS.w],
+];
+
+export const GREEK_LETTERS: readonly Sign[] = GREEK.map(([print, name, cell]) => ({
+  id: `greek-${name}`,
+  kind: 'letter' as const,
+  name: `Greek ${name}`,
+  print,
+  cells: [[4, 6], cell],
+  rule: '4.5',
+}));
+
+/** A lowercase Greek letter (final sigma included) → its sign. */
+export const GREEK_BY_PRINT: ReadonlyMap<string, Sign> = new Map([
+  ...GREEK_LETTERS.map((g) => [g.print!, g] as const),
+  ['ς', GREEK_LETTERS.find((g) => g.id === 'greek-sigma')!],
+]);
+
 /* ── Digits (ICEB 6.1): the numeric indicator, then a letter a–j ─────────── */
 
 /** Digit → the letter whose cell it uses in numeric mode. */
@@ -585,6 +635,7 @@ export const DIGIT_SIGNS: readonly Sign[] = DIGITS_IN_ORDER.map((d) => ({
 
 export const ALL_SIGNS: readonly Sign[] = [
   ...LETTERS,
+  ...GREEK_LETTERS,
   ...DIGIT_SIGNS,
   ...Object.values(INDICATORS),
   ...Object.values(PUNCTUATION),

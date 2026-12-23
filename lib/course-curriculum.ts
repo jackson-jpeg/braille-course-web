@@ -31,6 +31,7 @@ import {
   MIDDLE_GROUPSIGNS,
   SYMBOLS,
   MODIFIERS,
+  GREEK_LETTERS,
 } from './braille/ueb';
 import { transcribeTokens } from './braille/transcribe';
 import { type ContractedWord, contractedPhrase, contractedWord } from './braille/contracted';
@@ -1243,6 +1244,109 @@ export const DIVIDED_WORDS: readonly DividedWord[] = [
   ),
 ];
 
+const greekExample = (print: string, specs: string[], mistake: string[], note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule: '4.5.1',
+  note: P(note),
+});
+
+/**
+ * The reading examples for the Greek Letters lesson (ICEB 4.5.1): all six printed in the rulebook, in
+ * __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim against the rulebook PDF.
+ * liblouis agrees with the rulebook on every one. Each mistake is the slip the rule guards against: a Greek letter
+ * written as the English letter it looks or sounds like, one Greek indicator for two letters, or capitals marked
+ * letter by letter. No mistake is another example's right braille.
+ */
+export const GREEK_EXAMPLES: readonly BridgeWord[] = [
+  greekExample(
+    'Use π in the equation.',
+    ['=Use π ', 'in/lower-groupsign', '= ', 'the/strong-contraction', '= equa', 'tion/final-groupsign', '=.'],
+    [
+      '=Use ',
+      '|letter-p:π',
+      '= ',
+      'in/lower-groupsign',
+      '= ',
+      'the/strong-contraction',
+      '= equa',
+      'tion/final-groupsign',
+      '=.',
+    ],
+    'Pi is {fact:greekPrefix}, then p. The p cell standing alone would be the word “people.”',
+  ),
+  greekExample(
+    'For Σ read sum.',
+    ['^for/strong-contraction', '= Σ r', 'ea/lower-groupsign', '=d sum.'],
+    ['^for/strong-contraction', '= ', '|greek-sigma:Σ', '= r', 'ea/lower-groupsign', '=d sum.'],
+    'A capital Greek letter takes the capital indicator first, the same as an English capital.',
+  ),
+  greekExample(
+    'μμ stands for micromicron.',
+    ['=μμ ', 'st/strong-groupsign', 'and/strong-contraction', '=s ', 'for/strong-contraction', '= micromicron.'],
+    [
+      '|greek-mu',
+      '|letter-m:μ',
+      '= ',
+      'st/strong-groupsign',
+      'and/strong-contraction',
+      '=s ',
+      'for/strong-contraction',
+      '= micromicron.',
+    ],
+    'Two Greek letters in a row: each one starts with its own {fact:greekPrefix}.',
+  ),
+  greekExample(
+    'She is a member of ΦΒΚ.',
+    ['^sh/strong-groupsign', '=e is a memb', 'er/strong-groupsign', '= ', 'of/strong-contraction', '= ΦΒΚ.'],
+    ['^sh/strong-groupsign', '=e is a memb', 'er/strong-groupsign', '= ', 'of/strong-contraction', '= Φ', '=Β', '=Κ.'],
+    'Three capital Greek letters are a capitalized word: one capitalized word indicator covers them all.',
+  ),
+  greekExample(
+    'the Α and the Ω',
+    ['the/strong-contraction', '= Α ', 'and/strong-contraction', '= ', 'the/strong-contraction', '= Ω'],
+    [
+      'the/strong-contraction',
+      '= ',
+      '|capitalLetter',
+      '|letter-a:Α',
+      '= ',
+      'and/strong-contraction',
+      '= ',
+      'the/strong-contraction',
+      '= Ω',
+    ],
+    'Capital alpha looks like a capital A in print, but it is Greek: {fact:greekPrefix} go before the a.',
+  ),
+  greekExample(
+    'THE Α AND THE Ω',
+    [
+      '|capitalPassage',
+      '!the/strong-contraction',
+      '= ',
+      '|greek-alpha:Α',
+      '= ',
+      '!and/strong-contraction',
+      '= ',
+      '!the/strong-contraction',
+      '= ',
+      '|greek-omega:Ω',
+      '|capitalsTerminator',
+    ],
+    [
+      '|capitalPassage',
+      '!the/strong-contraction',
+      '= Α ',
+      '!and/strong-contraction',
+      '= ',
+      '!the/strong-contraction',
+      '= Ω',
+      '|capitalsTerminator',
+    ],
+    'Inside a capitalized passage the Greek capitals need no capital indicator of their own. The terminator ends the passage.',
+  ),
+];
+
 export interface SymbolExample {
   phrase: ContractedWord;
   /** The ICEB rule the rulebook prints it under. */
@@ -2252,6 +2356,41 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'accents' },
         tip: 'When you meet a cell you do not expect before a letter, check whether it is an accent.',
+      },
+      {
+        slug: 'greek-letters',
+        title: 'Greek Letters',
+        moduleId: 'grade2',
+        summary: 'Greek letters such as π, Σ and Ω in English text.',
+        intro: [
+          P(
+            'A Greek letter in English text is two cells (ICEB rule 4.5): {fact:greekPrefix}, then a cell. For most letters the second cell is the English letter of the same sound: pi is {fact:greekPrefix}, then p, and sigma is {fact:greekPrefix}, then s.',
+          ),
+          P(
+            'Three are different. Eta uses the cell for “wh” ({dots:greek-eta}), theta the cell for “th” ({dots:greek-theta}), and chi the cell for “and” ({dots:greek-chi}).',
+          ),
+          P(
+            'Capitals work as they do in English. One capital Greek letter takes the {name:capitalLetter} first; a run of them, as in a club name like ΦΒΚ, takes the {name:capitalWord}.',
+          ),
+          `Write the four letters below, then read ${GREEK_EXAMPLES.length} examples, every one printed in the rulebook (rule 4.5.1).`,
+        ],
+        chars: ['greek-alpha', 'greek-pi', 'greek-sigma', 'greek-omega'].map((id) => {
+          const g = GREEK_LETTERS.find((x) => x.id === id)!;
+          return signItem(g, `${g.print}: {dots:${id}}.`);
+        }),
+        readingWords: GREEK_EXAMPLES.map((b) => b.word),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: GREEK_EXAMPLES.map((b) => b.note),
+        readingIntro: P(
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find every {fact:greekPrefix} and the cell after it.',
+        ),
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'greek' },
+        tip: P(
+          'Standing alone or starting a word, {fact:greekPrefix} and a letter is a Greek letter. After letters inside a word, the same cells are a final groupsign, such as “less.”',
+        ),
       },
     ],
   },
