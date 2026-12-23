@@ -150,6 +150,7 @@ for (const width of [1280, 390]) {
     'italic-bold-underline',
     'symbols',
     'accented-letters',
+    'greek-letters',
     'compound-words',
     'prefixes-and-suffixes',
     'spelling-it-out',

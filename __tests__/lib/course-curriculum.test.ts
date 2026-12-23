@@ -24,6 +24,7 @@ import {
   LETTER_CELLS,
   SYMBOLS,
   MODIFIERS,
+  GREEK_LETTERS,
   PUNCTUATION,
   cellsKey,
   dotPosition,
@@ -120,6 +121,7 @@ describe('every taught cell comes from the canonical data', () => {
             ...Object.values(PUNCTUATION),
             ...Object.values(SYMBOLS),
             ...Object.values(MODIFIERS),
+            ...GREEK_LETTERS,
           ].find((s) => s.name === c.print);
           expect(sign).toBeDefined();
           expect(c.cells).toEqual(sign!.cells);

@@ -28,6 +28,8 @@
  *   - 4.2.1 / 4.2.2   a letter with an accent (é, ñ, ü…) is the modifier, then the letter; a capital
  *                     indicator goes before the modifier (É → ⠠⠘⠌⠑); modifiers do not end
  *                     capitalized word mode (4.2.3, AOÛT → ⠠⠠⠁⠕⠘⠩⠥⠞).
+ *   - 4.5             a Greek letter is dots 4, 6 and a cell; it is a letter for capitalization,
+ *                     so ΦΒΚ takes the capitalized word indicator (⠠⠠⠨⠋⠨⠃⠨⠅).
  */
 
 import {
@@ -35,6 +37,7 @@ import {
   type Sign,
   DIGIT_CELLS,
   INDICATORS,
+  GREEK_BY_PRINT,
   LETTER_CELLS,
   MODIFIER_BY_MARK,
   PUNCTUATION,
@@ -71,8 +74,16 @@ function accented(ch: string): { base: string; modifier: Sign } | undefined {
   return modifier && { base, modifier };
 }
 
-/** Letters: a to z, either case, plain or with one accent the site knows. */
-const LETTER_RE = { test: (s: string) => [...s].some((c) => PLAIN_LETTER_RE.test(c) || accented(c) !== undefined) };
+/** A Greek letter, either case (ICEB 4.5), or undefined. */
+function greek(ch: string): Sign | undefined {
+  return GREEK_BY_PRINT.get(ch.toLowerCase());
+}
+
+/** Letters: a to z, either case, plain or with one accent the site knows, and Greek letters (4.5). */
+const LETTER_RE = {
+  test: (s: string) =>
+    [...s].some((c) => PLAIN_LETTER_RE.test(c) || accented(c) !== undefined || greek(c) !== undefined),
+};
 const DIGIT_RE = /[0-9]/;
 const LOWER_A_TO_J = /[a-j]/;
 
@@ -87,6 +98,9 @@ function signToken(sign: Sign, print: string): BrailleToken {
 }
 
 function letterToken(ch: string): BrailleToken {
+  const g = greek(ch);
+  // 4.5: dots 4, 6 and a cell; a capital Greek letter gets its capital indicator like any letter.
+  if (g) return { kind: 'letter', signId: g.id, cells: [...g.cells], print: ch, name: g.name };
   const lower = ch.toLowerCase();
   return {
     kind: 'letter',

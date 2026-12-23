@@ -107,17 +107,26 @@ const ABBREVIATION_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recall: 'Which is the right braille for this abbreviation?',
   application: '',
 };
+/** Greek Letters: the six rulebook examples from ICEB 4.5.1. */
+const GREEK_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
+  recognition: 'Which example is this?',
+  recall: 'Which is the right braille for this example?',
+  application: '',
+};
 /** Spelling It Out: words and sentences from ICEB section 5 with a word spelled letter by letter. */
 const SPELLING_LABELS: Readonly<Record<SprintQuestionKind, string>> = {
   recognition: 'Which spelling is this?',
   recall: 'Which is the right braille for this spelling?',
   application: '',
 };
+/** The set's label in a sentence: lowercase, except that "Greek" is a proper adjective. */
+const quizSubject = (set: SprintSet): string => (set === 'greek' ? SET_LABELS.greek : SET_LABELS[set].toLowerCase());
 const isBridgeSet = (set: SprintSet | null): set is BridgeSet =>
-  set === 'compounds' || set === 'affixes' || set === 'spelling' || set === 'abbreviations';
+  set === 'compounds' || set === 'affixes' || set === 'spelling' || set === 'abbreviations' || set === 'greek';
 function questionLabel(set: SprintSet, spec: SprintSpec): string {
   if (set === 'abbreviations') return ABBREVIATION_LABELS[spec.prompt.kind];
   if (set === 'spelling') return SPELLING_LABELS[spec.prompt.kind];
+  if (set === 'greek') return GREEK_LABELS[spec.prompt.kind];
   if (isBridgeSet(set)) return BRIDGE_LABELS[spec.prompt.kind];
   if (set === 'accents') return ACCENT_LABELS[spec.prompt.kind];
   if (set === 'symbols') return SYMBOL_LABELS[spec.prompt.kind];
@@ -341,9 +350,7 @@ export default function BrailleContractionSprint({ focus: lessonFocus }: Contrac
       <div className={`csprint-header${chosenFocus ? ' csprint-set-on' : ''}`}>
         <span className="section-label">Grade 2</span>
         <h2>Contraction Sprint</h2>
-        <p>
-          {lessonFocus ? `Rapid-fire quiz: ${SET_LABELS[lessonFocus].toLowerCase()}` : 'Rapid-fire contraction quiz'}
-        </p>
+        <p>{lessonFocus ? `Rapid-fire quiz: ${quizSubject(lessonFocus)}` : 'Rapid-fire contraction quiz'}</p>
         {!lessonFocus && (
           <>
             <DifficultySelector

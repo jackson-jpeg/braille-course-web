@@ -22,16 +22,19 @@ const lesson = ALL_LESSONS.find((l) => l.slug === 'accented-letters')!;
 const louis = oracle.translations as Record<string, string>;
 const book = (
   rulebook as { lesson_examples: { rule: string; print: string; braille: string }[] }
-).lesson_examples.filter((e) => e.rule.startsWith('4.'));
+).lesson_examples.filter(
+  // Section 4, except the Greek letters (4.5): those are the Greek Letters lesson's.
+  (e) => e.rule.startsWith('4.') && !e.rule.startsWith('4.5.'),
+);
 const ex = (p: string) => ACCENT_EXAMPLES.find((e) => e.phrase.word === p)!;
 
 beforeEach(() => clearProgress());
 
-test('it comes after Money, Percent and Other Symbols and before Reading Contracted Sentences, with its Sprint set', () => {
+test('it comes after Money, Percent and Other Symbols and before Greek Letters, with its Sprint set', () => {
   const i = ALL_LESSONS.indexOf(lesson);
   expect(lesson.moduleId).toBe('grade2');
   expect(ALL_LESSONS[i - 1].slug).toBe('symbols');
-  expect(ALL_LESSONS[i + 1].slug).toBe('reading-sentences');
+  expect(ALL_LESSONS[i + 1].slug).toBe('greek-letters');
   expect(lesson.practiceGameId).toBe('contraction-sprint');
   expect(lesson.practiceGameProps).toEqual({ focus: 'accents' });
 });
