@@ -8,6 +8,7 @@ import LessonRunner from '@/components/course/LessonRunner';
 import { ALL_LESSONS, SYMBOL_EXAMPLES, brailleInventory, getAdjacentLessons } from '@/lib/course-curriculum';
 import { LETTER_CELLS, SYMBOLS, cellsToUnicode } from '@/lib/braille/ueb';
 import { inventoryKey } from '@/lib/braille/inventory';
+import { SYMBOL_IDS } from '@/lib/games/contraction-sprint';
 import { clearProgress } from '@/lib/progress-storage';
 import oracle from '../fixtures/liblouis-oracle.json';
 import rulebook from '../fixtures/iceb-rulebook-examples.json';
@@ -21,7 +22,10 @@ const lesson = ALL_LESSONS.find((l) => l.slug === 'symbols')!;
 const louis = oracle.translations as Record<string, string>;
 const book = (
   rulebook as { lesson_examples: { rule: string; print: string; braille: string }[] }
-).lesson_examples.filter((e) => e.rule.startsWith('3.'));
+).lesson_examples.filter(
+  // Section 3, except the degree sign and primes (3.11, 3.15): those are the Degrees, Feet and Inches lesson's.
+  (e) => e.rule.startsWith('3.') && !e.rule.startsWith('3.11.') && !e.rule.startsWith('3.15.'),
+);
 
 beforeEach(() => clearProgress());
 
@@ -67,7 +71,8 @@ test('what the intro says about the cells holds', () => {
   expect(money.map((s) => s.cells[1])).toEqual(['s', 'c', 'e', 'l'].map((l) => LETTER_CELLS[l]));
   for (const s of [SYMBOLS.plus, SYMBOLS.minus, SYMBOLS.times, SYMBOLS.divide, SYMBOLS.equals])
     expect(s.cells[0]).toEqual(SYMBOLS.plus.cells[0]);
-  for (const s of Object.values(SYMBOLS)) expect(s.cells).toHaveLength(2);
+  // Every sign this lesson's practice drills is two cells (the one-cell prime is taught in Degrees, Feet and Inches).
+  for (const id of SYMBOL_IDS) expect([id, SYMBOLS[id].cells.length]).toEqual([id, 2]);
 });
 
 test('the eight to write are the money signs, ampersand, at, percent and hash sign', () => {

@@ -345,7 +345,7 @@
       "braille": "⠠⠓⠑ ⠎⠏⠑⠇⠞ ⠰⠰⠰⠠⠓⠤⠕ ⠠⠉⠤⠓⠤⠊ ⠠⠍⠤⠊⠤⠝⠤⠓⠰⠄ ⠠⠉⠰⠽⠲"
     }
   ],
-  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx and abbreviations.test.tsx check that each lesson word has exactly this braille.",
+  "lesson_examples_about": "Contracted rulebook examples that a lesson teaches as reading words (Choosing Contractions, ICEB 10.10; Letters on Their Own, ICEB 5.2.1 and 5.7; Spelling It Out, ICEB 5.3 to 5.5, 5.7.1, 5.9.1 and 10.12.15; Degrees, Feet and Inches, ICEB 3.11.1 and 3.15.1; Italic, Bold and Underline, ICEB 9.2 to 9.4; Money, Percent and Other Symbols, ICEB 3.1 to 3.21; Accented Letters, ICEB 4.2.1 to 4.2.4; Compound Words and Prefixes and Suffixes, ICEB 10.11.1 to 10.11.8; Abbreviations, ICEB 10.12.2). Checked verbatim against the PDF by scripts/braille/verify-rulebook-examples.py; __tests__/course/choosing-contractions.test.tsx letters-on-their-own.test.tsx italic-bold-underline.test.tsx, symbols.test.tsx accented-letters.test.tsx, compound-words.test.tsx, prefixes-and-suffixes.test.tsx, spelling-it-out.test.tsx and abbreviations.test.tsx check that each lesson word has exactly this braille.",
   "lesson_examples": [
     {
       "rule": "10.10.2",
@@ -886,6 +886,56 @@
       "rule": "5.4.2",
       "print": "He spelt H-o C-h-i M-i-n-h City.",
       "braille": "⠠⠓⠑ ⠎⠏⠑⠇⠞ ⠰⠰⠰⠠⠓⠤⠕ ⠠⠉⠤⠓⠤⠊ ⠠⠍⠤⠊⠤⠝⠤⠓⠰⠄ ⠠⠉⠰⠽⠲"
+    },
+    {
+      "rule": "3.11.1",
+      "print": "60 °",
+      "braille": "⠼⠋⠚ ⠘⠚"
+    },
+    {
+      "rule": "3.11.1",
+      "print": "21°C",
+      "braille": "⠼⠃⠁⠘⠚⠠⠉"
+    },
+    {
+      "rule": "3.11.1",
+      "print": "70° F",
+      "braille": "⠼⠛⠚⠘⠚ ⠰⠠⠋"
+    },
+    {
+      "rule": "3.11.1",
+      "print": "°C",
+      "braille": "⠘⠚⠠⠉"
+    },
+    {
+      "rule": "3.11.1",
+      "print": "250°, 350°, or 450°?",
+      "braille": "⠼⠃⠑⠚⠘⠚⠂ ⠼⠉⠑⠚⠘⠚⠂ ⠕⠗ ⠼⠙⠑⠚⠘⠚⠦"
+    },
+    {
+      "rule": "3.11.1",
+      "print": "33°51′35.9″S",
+      "braille": "⠼⠉⠉⠘⠚⠼⠑⠁⠶⠼⠉⠑⠲⠊⠶⠶⠠⠎"
+    },
+    {
+      "rule": "3.15.1",
+      "print": "6′",
+      "braille": "⠼⠋⠶"
+    },
+    {
+      "rule": "3.15.1",
+      "print": "9″",
+      "braille": "⠼⠊⠶⠶"
+    },
+    {
+      "rule": "3.15.1",
+      "print": "5′10″",
+      "braille": "⠼⠑⠶⠼⠁⠚⠶⠶"
+    },
+    {
+      "rule": "3.15.1",
+      "print": "X″ long",
+      "braille": "⠠⠭⠶⠶ ⠇⠰⠛"
     }
   ]
 }

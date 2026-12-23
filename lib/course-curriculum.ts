@@ -875,6 +875,87 @@ export const SPELLED_WORDS: readonly BridgeWord[] = [
   ),
 ];
 
+const measureExample = (print: string, specs: string[], mistake: string[], rule: string, note: string): BridgeWord => ({
+  word: contractedPhrase(print, specs),
+  mistake: contractedPhrase(print, mistake),
+  rule,
+  note,
+});
+
+/**
+ * The reading examples for the Degrees, Feet and Inches lesson (ICEB 3.11.1 and 3.15.1): every one printed in the
+ * rulebook, in __tests__/fixtures/iceb-rulebook-examples.json ("lesson_examples"), verified verbatim against the
+ * rulebook PDF. liblouis agrees with the rulebook on every one. Each mistake is the slip the rule guards against: a
+ * number run on past a sign, a quotation mark or apostrophe for a prime, or a missing or extra grade 1 indicator.
+ * No mistake is another example's right braille.
+ */
+export const MEASURE_EXAMPLES: readonly BridgeWord[] = [
+  measureExample(
+    '60 °',
+    ['=60 °'],
+    ['=60', '|degree: °'],
+    '3.11.1',
+    'Print puts a space before the degree sign, so braille does too. Follow print.',
+  ),
+  measureExample(
+    '21°C',
+    ['=21°C'],
+    ['=21°', '|g1', '=C'],
+    '3.11.1',
+    'The degree sign right after the number, then capital C. The C is part of the same word, so it needs no grade 1 indicator.',
+  ),
+  measureExample(
+    '70° F',
+    ['=70° ', '|g1', '=F'],
+    ['=70° F'],
+    '3.11.1',
+    'Here the F stands alone, where it could be read as the word “from,” so it takes the grade 1 indicator.',
+  ),
+  measureExample(
+    '°C',
+    ['=°C'],
+    ['=°', '|g1', '=C'],
+    '3.11.1',
+    'The degree sign with no number, as in the name of the scale.',
+  ),
+  measureExample(
+    '250°, 350°, or 450°?',
+    ['=250°, 350°, or 450°?'],
+    ['=250°, ', '#350', '=°, or ', '#450', '=°?'],
+    '3.11.1',
+    'Every number starts with its own numeric indicator. The degree sign ends each one.',
+  ),
+  measureExample(
+    '33°51′35.9″S',
+    ['=33°51′35.9″S'],
+    ['=33°', '#51', '|prime', '#35', '|period', '#9', '|doublePrime', '=S'],
+    '3.11.1',
+    'Degrees, minutes and seconds of latitude. After the degree sign and after the prime, the next number needs a new numeric indicator.',
+  ),
+  measureExample('6′', ['=6′'], ['=6', '|apostrophe:′'], '3.15.1', 'Six feet: the prime, not an apostrophe.'),
+  measureExample(
+    '9″',
+    ['=9″'],
+    ['=9', '|closeQuote:″'],
+    '3.15.1',
+    'Nine inches: the double prime is the prime twice, not a closing quotation mark.',
+  ),
+  measureExample(
+    '5′10″',
+    ['=5′10″'],
+    ['=5′', '#10', '=″'],
+    '3.15.1',
+    'Five feet ten inches. The prime ends the 5, so 10 starts with its own numeric indicator.',
+  ),
+  measureExample(
+    'X″ long',
+    ['=X″ l', 'ong/final-groupsign'],
+    ['=X″ long'],
+    '3.15.1',
+    'A letter can stand for the number of inches. “long” keeps its “ong” contraction.',
+  ),
+];
+
 /** A letter on its own, as contracted braille writes it: the grade 1 indicator, then the letter (ICEB 5.7.1). */
 export function letterOnItsOwn(l: string): Cell[] {
   const cells: Cell[] = [...INDICATORS.grade1Symbol.cells];
@@ -2110,6 +2191,40 @@ export const COURSE_MODULES: CourseModule[] = [
     title: 'Bring It Together',
     blurb: 'Read real sentences and plan your next steps.',
     lessons: [
+      {
+        slug: 'degrees-feet-and-inches',
+        title: 'Degrees, Feet and Inches',
+        moduleId: 'grade2',
+        summary: 'The degree sign and the primes, in temperatures, heights and map readings.',
+        intro: [
+          P(
+            'The {name:degree} is two cells, {dots:degree} (ICEB rule 3.11). Follow print and write it where print puts it: straight after the number in “21°C,” after a space in “60 °.”',
+          ),
+          P(
+            'The {name:prime} ({dots:prime}) marks feet or minutes, and the {name:doublePrime} ({dots:doublePrime}) marks inches or seconds (rules 3.11.1 and 3.15.1). They are symbols, not quotation marks: “6′” is six feet.',
+          ),
+          'Each of these signs ends the number before it. A number after one, as in 5′10″, starts with a new numeric indicator.',
+          P(
+            'A lone letter may still need the {name:grade1Symbol}. In “70° F” the F stands alone, where it could be read as the word “from.” In “21°C” the C is part of the same word, so it needs none.',
+          ),
+          `Write the three signs below, then read ${MEASURE_EXAMPLES.length} examples, every one printed in the rulebook.`,
+        ],
+        chars: [
+          signItem(SYMBOLS.degree, 'Degrees: {dots:degree}.'),
+          signItem(SYMBOLS.prime, 'Feet or minutes: {dots:prime}.'),
+          signItem(SYMBOLS.doublePrime, 'Inches or seconds: {dots:doublePrime}.'),
+        ],
+        readingWords: MEASURE_EXAMPLES.map((b) => b.word),
+        readingHeading: 'Read These Examples',
+        readingItemName: 'example',
+        readingNotes: MEASURE_EXAMPLES.map((b) => b.note),
+        readingIntro:
+          'Each example is in contracted braille, the way the rulebook prints it. Before you check, find every numeric indicator and the sign that ends each number.',
+        practiceGameId: 'contraction-sprint',
+        practiceGameLabel: 'Contraction Sprint',
+        practiceGameProps: { focus: 'measures' },
+        tip: 'A degree sign or prime ends the number. If another number follows, it needs its own numeric indicator.',
+      },
       {
         slug: 'reading-sentences',
         title: 'Reading Contracted Sentences',

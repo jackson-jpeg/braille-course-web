@@ -38,6 +38,7 @@ import {
 import {
   ABBREVIATIONS,
   SPELLED_WORDS,
+  MEASURE_EXAMPLES,
   AFFIX_WORDS,
   type BridgeWord,
   COMPOUND_WORDS,
@@ -425,7 +426,8 @@ export type SprintSet =
   | 'compounds'
   | 'affixes'
   | 'spelling'
-  | 'abbreviations';
+  | 'abbreviations'
+  | 'measures';
 export const SPRINT_SETS: readonly SprintSet[] = [
   ...SPRINT_FOCUSES,
   'review',
@@ -437,6 +439,7 @@ export const SPRINT_SETS: readonly SprintSet[] = [
   'affixes',
   'spelling',
   'abbreviations',
+  'measures',
 ];
 export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   ...FOCUS_LABELS,
@@ -449,6 +452,7 @@ export const SET_LABELS: Readonly<Record<SprintSet, string>> = {
   affixes: 'Prefixes and suffixes',
   spelling: 'Spelling it out',
   abbreviations: 'Abbreviations',
+  measures: 'Degrees, feet and inches',
 };
 
 /**
@@ -622,8 +626,13 @@ function signSpecsByKind(
 
 /* ── Symbols: the general symbols of ICEB section 3, for the Symbols lesson ── */
 
-/** Every symbol in lib/braille/ueb.ts: ampersand, at, money, hash, percent and the math signs. */
-export const SYMBOL_IDS: readonly SymbolId[] = Object.keys(SYMBOLS) as SymbolId[];
+/** The signs of the Degrees, Feet and Inches lesson, drilled in its own set, not in the Symbols lesson's. */
+const MEASURE_SYMBOL_IDS: readonly SymbolId[] = ['degree', 'prime', 'doublePrime'];
+
+/** Every other symbol in lib/braille/ueb.ts: ampersand, at, money, hash, percent and the math signs. */
+export const SYMBOL_IDS: readonly SymbolId[] = (Object.keys(SYMBOLS) as SymbolId[]).filter(
+  (id) => !MEASURE_SYMBOL_IDS.includes(id),
+);
 
 /** recognition: a symbol's cells → its name; recall: its name → its cells. Each symbol has its own cells. */
 export function symbolSpecsByKind(): Record<SprintQuestionKind, SprintSpec[]> {
@@ -651,7 +660,7 @@ let accentCache: Record<SprintQuestionKind, SprintSpec[]> | null = null;
 /* ── Bridging (ICEB 10.11), spelled words (section 5) and abbreviations (10.12.2): a word, its braille and the tempting wrong spelling ── */
 
 /** The sets drilled word by word against a tempting wrong spelling. */
-export type BridgeSet = 'compounds' | 'affixes' | 'spelling' | 'abbreviations';
+export type BridgeSet = 'compounds' | 'affixes' | 'spelling' | 'abbreviations' | 'measures';
 
 /** The rulebook words each bridging set drills. */
 export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = {
@@ -659,6 +668,7 @@ export const BRIDGE_WORDS: Readonly<Record<BridgeSet, readonly BridgeWord[]>> = 
   affixes: AFFIX_WORDS,
   spelling: SPELLED_WORDS,
   abbreviations: ABBREVIATIONS,
+  measures: MEASURE_EXAMPLES,
 };
 const printChoice = (w: ContractedWord): SprintChoice => ({ key: `word:${w.word}`, label: w.word });
 const spellingChoice = (w: ContractedWord): SprintChoice => ({
@@ -711,7 +721,7 @@ export function nextSetQuestion(
   recentIds: readonly string[] = [],
   random: () => number = Math.random,
 ): SprintQuestion {
-  if (set === 'compounds' || set === 'affixes' || set === 'spelling' || set === 'abbreviations') {
+  if (set === 'compounds' || set === 'affixes' || set === 'spelling' || set === 'abbreviations' || set === 'measures') {
     let byKind = bridgeCache.get(set);
     if (!byKind) {
       byKind = bridgeSpecsByKind(set);
@@ -755,6 +765,7 @@ export function brailleInventory(): InventoryItem[] {
     ...AFFIX_WORDS.map((b) => b.word),
     ...SPELLED_WORDS.map((b) => b.word),
     ...ABBREVIATIONS.map((b) => b.word),
+    ...MEASURE_EXAMPLES.map((b) => b.word),
   ]
     .map((w) => ({
       where: 'game:contraction-sprint',
