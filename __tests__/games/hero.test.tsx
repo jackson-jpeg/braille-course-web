@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import BrailleHero from '@/components/BrailleHero';
 import { HERO_WORDS, brailleInventory, heroPrint, heroTokens, lessonHeroWords } from '@/lib/games/hero';
 import { transcribe } from '@/lib/braille/transcribe';
@@ -79,9 +79,7 @@ describe('Hero renders correct cells', () => {
     const { container } = render(<BrailleHero word="INTERACTIVE" easterEggs />);
     const captions = [...container.querySelectorAll('.braille-letter-label')].map((e) => e.textContent);
     expect(captions.join('')).toBe('interactive');
-    expect(container.firstElementChild!.getAttribute('aria-label')).toBe(
-      'Interactive braille cells spelling interactive',
-    );
+    expect(container.firstElementChild!.getAttribute('aria-label')).toBe('interactive in braille');
   });
 
   test('the home page name is written with capital indicators', () => {
@@ -89,5 +87,20 @@ describe('Hero renders correct cells', () => {
     const drawn = readCells(container).map((c) => c.dots);
     expect(drawn.join('|')).toBe(cellsKey(transcribe('Delaney Costello').filter((c) => c.length > 0)));
     expect(drawn[0]).toBe(INDICATORS.capitalLetter.cells[0].join(''));
+  });
+});
+
+describe('the banner is one picture for keyboard and screen reader (the lead, 2026-12-24)', () => {
+  test.each(['DELANEY COSTELLO', 'LEARN BRAILLE', 'REQUEST A SESSION', 'INTERACTIVE'])('%s', (word) => {
+    const { container } = render(<BrailleHero word={word} easterEggs={word === 'INTERACTIVE'} />);
+    const area = container.firstElementChild!;
+    expect(area.getAttribute('role')).toBe('img');
+    expect(area.getAttribute('aria-label')).toBe(`${heroPrint(word)} in braille`);
+    // No keyboard stops and no buttons anywhere in the banner.
+    expect(container.querySelectorAll('[tabindex], [role="button"], button, a')).toHaveLength(0);
+    // The letters still answer a mouse: hover shows the caption.
+    const first = container.querySelector('.braille-letter-group')!;
+    fireEvent.mouseEnter(first);
+    expect(first.classList.contains('active')).toBe(true);
   });
 });

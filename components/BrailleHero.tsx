@@ -164,12 +164,10 @@ function InteractiveBraille({
   let letterIndex = 0;
 
   return (
-    <div className="braille-interactive-area" aria-label={`Interactive braille cells spelling ${print}`}>
-      <div
-        className={`braille-decoration${allDiscovered ? ' celebration' : ''}`}
-        role="group"
-        aria-label="Braille letter cells"
-      >
+    // One labelled picture for screen readers and no keyboard stops (the lead, 2026-12-24): every page's
+    // banner was 12 to 20 letter buttons before its content. The letters still answer a mouse or a touch.
+    <div className="braille-interactive-area" role="img" aria-label={`${print} in braille`}>
+      <div className={`braille-decoration${allDiscovered ? ' celebration' : ''}`} aria-hidden="true">
         {tokens.map((token, i) => {
           if (token.kind === 'space') return <div key={`space-${i}`} className="braille-spacer" />;
 
@@ -183,16 +181,8 @@ function InteractiveBraille({
             <div
               key={groupKey}
               className={`braille-letter-group${isActive ? ' active' : ''}${isPop ? ' pop' : ''}`}
-              role="button"
-              aria-label={`${token.name}, ${describeCells(token.cells)}`}
-              tabIndex={0}
               onMouseEnter={() => activate(groupKey)}
               onMouseLeave={() => {
-                deactivate();
-                handlePressEnd();
-              }}
-              onFocus={() => activate(groupKey)}
-              onBlur={() => {
                 deactivate();
                 handlePressEnd();
               }}
@@ -205,13 +195,6 @@ function InteractiveBraille({
               onMouseDown={() => handlePressStart(groupKey)}
               onMouseUp={handlePressEnd}
               onContextMenu={easterEggs ? (e) => e.preventDefault() : undefined}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  activate(groupKey);
-                  handleClick(groupKey);
-                }
-              }}
             >
               <div style={token.cells.length > 1 ? { display: 'flex', gap: 2 } : undefined}>
                 {token.cells.map((cell, ci) => (
@@ -233,7 +216,7 @@ function InteractiveBraille({
       </div>
       {/* The hover hint is for a mouse; on a touch screen only the celebration shows (UX pass item 7). */}
       {(!isTouchDevice || allDiscovered) && (
-        <div className={`braille-hint${hintVisible ? ' visible' : ''}`}>
+        <div className={`braille-hint${hintVisible ? ' visible' : ''}`} aria-hidden="true">
           {allDiscovered ? 'you can read braille!' : 'hover over each letter'}
         </div>
       )}
