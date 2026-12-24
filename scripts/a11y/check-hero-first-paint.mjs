@@ -3,6 +3,8 @@
 // Per engine and size: an in-page frame log (requestAnimationFrame) records, from navigation start,
 // when the hero h1 first exists and when the h1 and subtitle first reach full opacity, plus the
 // first-contentful-paint time. One screenshot as soon as the h1 exists ("first paint").
+// Slowed connection, both engines: every request waits HERO_DELAY_MS (default 400 ms) before it is
+// answered; Chromium also gets a slow 4G profile (150 ms latency, 1.6 Mbit/s down) and a 4x slower CPU.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const { chromium, webkit } = createRequire(import.meta.url)(process.env.HERO_PLAYWRIGHT || 'playwright');
@@ -48,8 +50,24 @@ for (const engineName of ['webkit', 'chromium']) {
     });
     await ctx.addInitScript(LOG);
     const page = await ctx.newPage();
+    const delay = Number(process.env.HERO_DELAY_MS ?? 400);
+    await page.route('**/*', async (route) => {
+      await new Promise((r) => setTimeout(r, delay));
+      await route.continue();
+    });
+    if (engineName === 'chromium') {
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 150,
+        downloadThroughput: (1.6 * 1024 * 1024) / 8,
+        uploadThroughput: (750 * 1024) / 8,
+      });
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    }
     await page.goto(url, { waitUntil: 'commit' });
-    await page.waitForSelector('.hub-hero h1', { state: 'attached', timeout: 15000 });
+    await page.waitForSelector('.hub-hero h1', { state: 'attached', timeout: 60000 });
     await page.screenshot({ path: `${outdir}/${label}-${engineName}-${s.name}-firstpaint.png` });
     await page.waitForTimeout(6000);
     const r = await page.evaluate(() => ({
