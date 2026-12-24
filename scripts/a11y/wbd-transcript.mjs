@@ -32,14 +32,20 @@ const fail = (s) => {
 
 // One line from an aria snapshot line: "- role "name" [state]: value" -> "role, name, state, value".
 function snapLine(line) {
-  const m = line.trim().match(/^- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)(?::\s*(.*))?$/);
+  // Names with ':' or similar come YAML-quoted: - 'link "Start lesson 1: The Braille Cell"':
+  const t = line.trim().replace(/^- '(.*)':?$/, (_, inner) => `- ${inner.replace(/''/g, "'")}`);
+  const m = t.match(/^- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)(?::\s*(.*))?$/);
   if (!m) return null;
   const [, role, name, states, value] = m;
   return [
     role,
     name ? `"${name}"` : '',
     states ? states.trim().replace(/[[\]]/g, '') : '',
-    value && !value.startsWith('-') ? `value "${value}"` : '',
+    value && !value.startsWith('-')
+      ? ['paragraph', 'listitem', 'text', 'cell', 'term', 'definition'].includes(role)
+        ? `"${value.replace(/^"(.*)"$/, '$1')}"`
+        : `value "${value}"`
+      : '',
   ]
     .filter(Boolean)
     .join(', ');
@@ -160,30 +166,34 @@ for (const engineName of engines) {
     if (!line) continue;
     stop++;
     say(`${stop}. ${line}`);
-    const isSiteHeader = await page.evaluate(() => !!document.activeElement?.closest('nav, header'));
+    const isSiteHeader = await page.evaluate(
+      () =>
+        !!document.activeElement?.closest('nav, header') ||
+        /^#/.test(document.activeElement?.getAttribute('href') ?? ''),
+    );
     if (!isSiteHeader && firstControl === null) firstControl = line;
-    if (/^textbox "Your name/.test(line) && !typed) {
+    if (/^textbox, "Your name/.test(line) && !typed) {
       await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
       await page.keyboard.type(NAME, { delay: 40 });
       typed = true;
       say(`   (typed "${NAME}"; now: ${await focusedLine(page)})`);
     }
-    if (/^button "Print the name card"/.test(line) && !seen.print) {
+    if (/^button, "Print the name card"/.test(line) && !seen.print) {
       await page.keyboard.press('Enter');
       seen.print = (await page.evaluate(() => window.__printed ?? 0)) > 0;
       say(
         `   (Enter: print dialog ${seen.print ? 'opened' : 'DID NOT open'}; focus still: ${await focusedLine(page)})`,
       );
     }
-    if (/^button "(Share|Save) the card as a picture"/.test(line)) seen.share = true;
-    if (/^link "Start lesson 1/.test(line)) seen.lesson = true;
+    if (/^button, "(Share|Save) the card as a picture"/.test(line)) seen.share = true;
+    if (/^link, "Start lesson 1/.test(line)) seen.lesson = true;
     if (inFooter) break;
   }
   if (!typed) fail('the name box was never reached by keyboard');
   if (!seen.print) fail('Print could not be used by keyboard');
   if (!seen.share) fail('the card picture button was never reached by keyboard');
   if (!seen.lesson) fail('the lesson 1 link was never reached by keyboard');
-  if (!/^textbox "Your name/.test(firstControl ?? ''))
+  if (!/^textbox, "Your name/.test(firstControl ?? ''))
     fail(`the first stop after the site header is ${firstControl}, not the name box`);
   else say(`\nFirst stop after the site header: the name box.`);
   say();
