@@ -31,7 +31,7 @@ export default function WorldBrailleDayPage() {
       {/* ========== HERO ========== */}
       <section className="intro-hero wbd-hero" id="top">
         <div className="intro-hero-content">
-          <BrailleHero word="WORLD BRAILLE DAY" />
+          <BrailleHero word="WORLD BRAILLE DAY" still />
           <div className="section-label">January 4 and Braille Literacy Month</div>
           <h1>
             World Braille <em>Day</em>

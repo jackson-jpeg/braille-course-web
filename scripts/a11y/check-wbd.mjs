@@ -163,6 +163,18 @@ for (const engineName of engines) {
     /cannot write “ë”/.test(refused ?? '')
       ? pass(engineName, 'a letter it cannot write is said in words, nothing guessed')
       : fail(engineName, `refusal reads "${refused}"`);
+
+    // The whole page as the browser hands it to a screen reader: every control has a name, and the
+    // name box is the first control after the site's own header and the page title.
+    const page_tree = await page.locator('.wbd-page').ariaSnapshot();
+    const unnamed = page_tree.split('\n').filter((l) => /- (button|link|textbox|img)\s*(:|$)/.test(l.trim()));
+    unnamed.length
+      ? fail(engineName, `controls with no name: ${unnamed.slice(0, 3).join(' | ')}`)
+      : pass(engineName, 'every control, link and picture on the page has a name');
+    const firstControl = page_tree.split('\n').find((l) => /- (button|link|textbox)\b/.test(l.trim())) ?? '';
+    /textbox "Your name, or a short message"/.test(firstControl)
+      ? pass(engineName, 'the name box is the first control in reading order')
+      : fail(engineName, `the first control in reading order is ${firstControl.trim()}`);
     await ctx.close();
   }
 
@@ -171,7 +183,7 @@ for (const engineName of engines) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(url, { waitUntil: 'networkidle' });
-    for (const text of [NAME, LONG]) {
+    for (const text of ['Maya', NAME, LONG, 'A B C D E F G H I J K L M N O P Q R S T', 'W'.repeat(40)]) {
       await typeName(page, text);
       for (const format of ['Letter', 'A4']) {
         const pdf = await page.pdf({ format, printBackground: true });

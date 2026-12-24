@@ -406,6 +406,23 @@ describe('the page', () => {
     expect(container.textContent).not.toMatch(/unpossible/i);
   });
 
+  test('the braille banner is one picture with no stops, so the name box is the first control', () => {
+    const { container } = render(<WorldBrailleDayPage />);
+    const banner = container.querySelector('#top .braille-interactive-area');
+    expect(banner?.getAttribute('role')).toBe('img');
+    expect(banner?.getAttribute('aria-label')).toBe('world braille day in braille');
+    expect(banner?.querySelectorAll('[role="button"], [tabindex]')).toHaveLength(0);
+    const firstControl = container.querySelector(
+      '.wbd-page input, .wbd-page button, .wbd-page a, .wbd-page [tabindex]',
+    );
+    expect(firstControl?.getAttribute('id')).toBe(
+      container.querySelector('#write-your-name input')?.getAttribute('id'),
+    );
+    // Other pages keep the letters to explore.
+    const home = render(<HubPage />).container;
+    expect(home.querySelectorAll('#top [role="button"]').length).toBeGreaterThan(0);
+  });
+
   test('the hero words have no fade: they show at first paint', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'app/globals.css'), 'utf8');
     expect(css).toMatch(
