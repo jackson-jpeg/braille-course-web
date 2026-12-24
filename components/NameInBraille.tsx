@@ -108,7 +108,11 @@ export default function NameInBraille() {
   const result = nameToBraille(value);
   const rows = result.status === 'ok' ? dotRows(result.tokens) : [];
   const cells = result.status === 'ok' ? result.tokens.flatMap((t) => t.cells).length : 0;
-  const fit = { '--wbd-cells': result.status === 'ok' ? longestWordCells(result.tokens) : 1 } as CSSProperties;
+  // --wbd-total (every cell, spaces included) lets print shrink the dots for a long message, so the card stays on one sheet.
+  const fit = {
+    '--wbd-cells': result.status === 'ok' ? longestWordCells(result.tokens) : 1,
+    '--wbd-total': result.status === 'ok' ? result.tokens.reduce((n, t) => n + Math.max(t.cells.length, 1), 0) : 1,
+  } as CSSProperties;
   const label =
     result.status === 'ok' ? `${result.print} in braille: ${rows.map((r) => `${r.name}, ${r.dots}`).join('; ')}` : '';
 

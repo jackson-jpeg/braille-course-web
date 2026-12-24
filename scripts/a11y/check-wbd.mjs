@@ -147,7 +147,10 @@ for (const engineName of engines) {
     await page.goto(url, { waitUntil: 'networkidle' });
     await typeName(page, 'Ann');
     const tree = await page.locator('#write-your-name').ariaSnapshot();
-    const named = /Ann in braille: capital, dot 6; a, dot 1; n, dots 1, 3, 4, 5; n, dots 1, 3, 4, 5/i.test(tree);
+    const named =
+      /Ann in braille: capital letter indicator, dot 6; letter a, dot 1; letter n, dots 1, 3, 4, 5; letter n, dots 1, 3, 4, 5/.test(
+        tree,
+      );
     named
       ? pass(engineName, 'the braille row is named in words, dot by dot')
       : fail(engineName, `the braille row's name is not the dots in words:\n${tree.slice(0, 600)}`);
