@@ -103,7 +103,6 @@ Follow-up: at 375 the keyboard keys line still shows on touch in some writer sta
 
 ## Needs Jackson
 
-
 - [x] LIVE 2026-12-17 13:30Z (`d684394`, lead's OK): game pages for search, a how-to-play section and LearningResource JSON-LD on all 16 game pages. Read back at 390 px on /games/bingo; all 16 pages carry both. Follow-up: check Search Console impressions for /games/\* in about four weeks (mid-January).
 - [x] LIVE 2026-12-18 06:09Z (`195d284`, Jackson approved 965b1ede): Meet the Six letter practice a to z at /practice (3 worlds, 24 stops) and one link from the Games page. Read back at 390 px: first stop plays, all three worlds show, Games link present. Worktrees and branches removed. Follow-up: Search Console for /practice in mid-January; home-page link only if the lead asks.
 
