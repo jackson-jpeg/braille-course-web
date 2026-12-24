@@ -46,8 +46,7 @@ test('the hero words have no entrance animation that hides them', () => {
     if (!HERO_WORDS.some((r) => r.test(selector))) continue;
     for (const decl of body.matchAll(/animation(?:-name)?\s*:\s*([^;]+);/g)) {
       const names = decl[1].split(',').map((part) => part.trim().split(/\s+/)[0]);
-      for (const name of names)
-        if (/opacity|visibility/.test(keyframes(name))) offenders.push(`${selector}: ${name}`);
+      for (const name of names) if (/opacity|visibility/.test(keyframes(name))) offenders.push(`${selector}: ${name}`);
     }
   }
   expect(offenders).toEqual([]);
