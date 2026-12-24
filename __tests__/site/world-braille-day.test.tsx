@@ -226,6 +226,19 @@ describe('name box: the component', () => {
     expect(checkAllCells(container)).toEqual([]);
   });
 
+  test('the card copy of the braille is hidden from screen readers; its heading and buttons are not', () => {
+    const { container } = render(<NameInBraille />);
+    const card = container.querySelector('.wbd-card');
+    expect(card?.getAttribute('aria-hidden')).toBe('true');
+    // One braille picture and one dot list reach a screen reader: the name box's.
+    expect(screen.getAllByRole('img', { name: /in braille/ })).toHaveLength(1);
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'A printable name card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Print the name card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /card as a picture/ })).toBeTruthy();
+    expect(card?.querySelector('[tabindex], a, button, input')).toBeNull();
+  });
+
   test('typing a name redraws it; an unwritable name shows no braille and marks the problem', () => {
     const { container } = render(<NameInBraille />);
     typeName('Mary-Jane');
@@ -287,13 +300,16 @@ describe('name box: the component', () => {
       typeName('MacKenzie-Rose');
       const boxes = [...wide.container.querySelectorAll('.wbd-braille-scroll')];
       expect(boxes).toHaveLength(2);
-      for (const el of boxes) {
-        expect(el.getAttribute('tabindex')).toBe('0');
-        expect(el.getAttribute('role')).toBe('region');
-        expect(el.getAttribute('aria-label')).toBe('The name in braille');
-        const hint = document.getElementById(el.getAttribute('aria-describedby') ?? '');
-        expect(hint?.textContent).toBe('Scroll sideways to see the whole name.');
-      }
+      const [nameBox, cardBox] = boxes;
+      expect(nameBox.getAttribute('tabindex')).toBe('0');
+      expect(nameBox.getAttribute('role')).toBe('region');
+      expect(nameBox.getAttribute('aria-label')).toBe('The name in braille');
+      const hint = document.getElementById(nameBox.getAttribute('aria-describedby') ?? '');
+      expect(hint?.textContent).toBe('Scroll sideways to see the whole name.');
+      // The card's copy is hidden from screen readers, so it never takes focus (no focusable inside aria-hidden).
+      expect(cardBox.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(cardBox.getAttribute('tabindex')).toBeNull();
+      expect(cardBox.getAttribute('role')).toBeNull();
       wide.unmount();
     } finally {
       for (const [key, desc] of Object.entries(original)) {
