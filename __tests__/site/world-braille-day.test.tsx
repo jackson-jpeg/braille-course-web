@@ -400,13 +400,17 @@ describe('the page', () => {
     expect(container.querySelector('#top .wbd-byline')?.textContent).toBe(
       'From Delaney Costello, Teacher of the Visually Impaired',
     );
-    expect(container.querySelector('.wbd-card-note')?.textContent).toContain('From Delaney Costello at teachbraille.org.');
+    expect(container.querySelector('.wbd-card-note')?.textContent).toContain(
+      'From Delaney Costello at teachbraille.org.',
+    );
     expect(container.textContent).not.toMatch(/unpossible/i);
   });
 
   test('the hero words have no fade: they show at first paint', () => {
     const css = fs.readFileSync(path.join(process.cwd(), 'app/globals.css'), 'utf8');
-    expect(css).toMatch(/\.wbd-hero h1,\s*\.wbd-hero \.intro-hero-sub,\s*\.wbd-hero \.section-label \{\s*animation: none;/);
+    expect(css).toMatch(
+      /\.wbd-hero h1,\s*\.wbd-hero \.intro-hero-sub,\s*\.wbd-hero \.section-label \{\s*animation: none;/,
+    );
   });
 });
 

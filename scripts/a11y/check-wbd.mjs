@@ -119,7 +119,8 @@ for (const engineName of engines) {
         await page.keyboard.press('Enter');
       }
       if (f.tag === 'BUTTON' && /card as a picture/.test(f.text)) want.share = true;
-      if (f.tag === 'A' && f.href === '/learn/the-braille-cell' && f.text.startsWith('Start lesson 1')) want.lesson1 = true;
+      if (f.tag === 'A' && f.href === '/learn/the-braille-cell' && f.text.startsWith('Start lesson 1'))
+        want.lesson1 = true;
       if (f.inFooter) break;
     }
     const printed = await page.evaluate(() => window.__printed ?? 0);
