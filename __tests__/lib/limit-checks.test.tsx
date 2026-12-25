@@ -92,7 +92,7 @@ describe('the corrected sentences', () => {
   });
   test('10.13.9 and 10.13.10: the full list of signs a split cannot use', () => {
     expect(text('words-split-across-lines')).toMatch(
-      /“be,” “con” and “dis”.*“ea,” “bb,” “cc,” “ff” and “gg”.*10\.13\.9 and 10\.13\.10/,
+      /“be,” “con” and “dis,” which are not used just before the hyphen.*“ea,” “bb,” “cc,” “ff” and “gg”.*10\.13\.9 and 10\.13\.10/,
     );
   });
   test('6.5.2 and 10.8.1: the two wordings the third reader decided', () => {

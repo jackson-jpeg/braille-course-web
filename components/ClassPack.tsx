@@ -48,8 +48,8 @@ export function EggBox({ cell, label, big = false }: { cell: Cell; label: string
       cell={cell}
       className={`cp-eggbox${big ? ' cp-eggbox--big' : ''}`}
       dotClassName="cp-cup"
-      raisedClassName="cp-pebble"
-      flatClassName="cp-empty"
+      raisedClassName="cp-pebble filled"
+      flatClassName="cp-empty empty"
       showNumbers
       label={label}
     />

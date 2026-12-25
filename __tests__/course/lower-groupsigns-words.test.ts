@@ -69,7 +69,10 @@ test('the intro names the words it shows, and every word is read and checked', (
 
 test('the cards keep only the shape hint; the rule is in the intro once', () => {
   for (const c of lesson.chars) expect(c.note).toMatch(/^Same shape as “[a-j],” one row lower\.$/);
-  expect(lesson.intro.join(' ')).toContain('only at the beginning of a word');
+  // Rule 10.6.1 (Rules of UEB 2024): "be", "con" and "dis" are used only as the first syllable, not whenever a word
+  // starts with those letters ("best"); the proofread of 2026-12-25 corrected "only at the beginning of a word".
+  expect(lesson.intro.join(' ')).toContain('only when they are the first syllable of a word');
+  expect(lesson.intro.join(' ')).not.toContain('only at the beginning of a word');
   expect(lesson.intro.join(' ')).toContain('anywhere in a word');
 });
 
