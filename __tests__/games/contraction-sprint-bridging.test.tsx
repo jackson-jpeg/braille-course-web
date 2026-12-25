@@ -121,41 +121,48 @@ describe('component', () => {
   });
 
   test('lesson mode (abbreviations): asks about abbreviations, and a note after a period has no second period', () => {
-    const { container, getByText } = render(<BrailleContractionSprint focus="abbreviations" />);
-    expect(getByText('Rapid-fire quiz: abbreviations')).toBeTruthy();
-    fireEvent.click(getByText('Start Sprint'));
-    const labels = new Set<string>();
-    let notes = 0;
-    let wide = 0;
-    for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
-      expect(checkAllCells(container)).toEqual([]);
-      labels.add(container.querySelector('.csprint-question-label')!.textContent!);
-      // The print keeps its own capitals (the prompt style is otherwise all capitals): "It." is not "IT."
-      const printed = container.querySelector('.csprint-prompt-text');
-      if (printed) expect(printed.classList.contains('csprint-prompt-text-as-printed')).toBe(true);
-      const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
-      // Two answers of six cells or more do not fit side by side on a desktop card: one answer per row.
-      const most = Math.max(...choices.map((c) => c.querySelectorAll('[data-braille-cell]').length));
-      if (most >= 6) expect(container.querySelector('.csprint-choices')!.classList).toContain('csprint-choices-wide');
-      else expect(container.querySelector('.csprint-choices')!.classList).not.toContain('csprint-choices-wide');
-      wide += most >= 6 ? 1 : 0;
-      fireEvent.click(choices[0]);
-      const reveal = container.querySelector('.csprint-answer-reveal');
-      if (reveal) {
-        const text = reveal.textContent!;
-        expect(text).not.toContain('..');
-        if (BRIDGE_WORDS.abbreviations.some((w) => text.includes(w.note))) notes++;
+    // Fixed dice: a random round could miss every six-cell answer and fail the wide check by chance (2026-12-25).
+    const rnd = seededRandom(7);
+    const spy = jest.spyOn(Math, 'random').mockImplementation(rnd);
+    try {
+      const { container, getByText } = render(<BrailleContractionSprint focus="abbreviations" />);
+      expect(getByText('Rapid-fire quiz: abbreviations')).toBeTruthy();
+      fireEvent.click(getByText('Start Sprint'));
+      const labels = new Set<string>();
+      let notes = 0;
+      let wide = 0;
+      for (let i = 0; i < 60 && !container.textContent!.includes('Play Again'); i++) {
+        expect(checkAllCells(container)).toEqual([]);
+        labels.add(container.querySelector('.csprint-question-label')!.textContent!);
+        // The print keeps its own capitals (the prompt style is otherwise all capitals): "It." is not "IT."
+        const printed = container.querySelector('.csprint-prompt-text');
+        if (printed) expect(printed.classList.contains('csprint-prompt-text-as-printed')).toBe(true);
+        const choices = [...container.querySelectorAll('.csprint-choice')] as HTMLElement[];
+        // Two answers of six cells or more do not fit side by side on a desktop card: one answer per row.
+        const most = Math.max(...choices.map((c) => c.querySelectorAll('[data-braille-cell]').length));
+        if (most >= 6) expect(container.querySelector('.csprint-choices')!.classList).toContain('csprint-choices-wide');
+        else expect(container.querySelector('.csprint-choices')!.classList).not.toContain('csprint-choices-wide');
+        wide += most >= 6 ? 1 : 0;
+        fireEvent.click(choices[0]);
+        const reveal = container.querySelector('.csprint-answer-reveal');
+        if (reveal) {
+          const text = reveal.textContent!;
+          expect(text).not.toContain('..');
+          if (BRIDGE_WORDS.abbreviations.some((w) => text.includes(w.note))) notes++;
+        }
+        act(() => {
+          jest.advanceTimersByTime(2500);
+        });
       }
-      act(() => {
-        jest.advanceTimersByTime(2500);
-      });
+      expect([...labels].sort()).toEqual([
+        'Which abbreviation is this?',
+        'Which is the right braille for this abbreviation?',
+      ]);
+      expect(notes).toBeGreaterThan(0);
+      expect(wide).toBeGreaterThan(0);
+    } finally {
+      spy.mockRestore();
     }
-    expect([...labels].sort()).toEqual([
-      'Which abbreviation is this?',
-      'Which is the right braille for this abbreviation?',
-    ]);
-    expect(notes).toBeGreaterThan(0);
-    expect(wide).toBeGreaterThan(0);
   });
 
   test('lesson mode (spelling): asks about spellings, and the print keeps its own capitals and hyphens', () => {
