@@ -20998,8 +20998,8 @@ a.practice-btn {
   font-size: 1rem;
   color: var(--sage-text);
 }
-/* Egg box sheet: the cups are the six dots, numbered; a pebble is a raised dot. */
-.cp-eggbox {
+/* Egg carton sheet: the cups are the six dots, numbered; a pebble is a raised dot. */
+.cp-eggcarton {
   display: inline-grid;
   grid-template-columns: repeat(2, 30px);
   grid-template-rows: repeat(3, 30px);
@@ -21009,7 +21009,7 @@ a.practice-btn {
   border-radius: 10px;
   background: #f6efe2;
 }
-.cp-eggbox--big {
+.cp-eggcarton--big {
   grid-template-columns: repeat(2, 64px);
   grid-template-rows: repeat(3, 64px);
   gap: 12px;
@@ -21026,7 +21026,7 @@ a.practice-btn {
   font-weight: 700;
   color: #5c4520;
 }
-.cp-eggbox--big .cp-cup {
+.cp-eggcarton--big .cp-cup {
   font-size: 1.6rem;
 }
 .cp-cup.cp-pebble {
@@ -21137,7 +21137,7 @@ a.practice-btn {
   .cp-sub .cp-list,
   .cp-sub .cp-qa {
     font-size: 18pt;
-    line-height: 1.2;
+    line-height: 1.17;
     max-width: none;
   }
   .cp-sub .cp-text {
@@ -21159,15 +21159,16 @@ a.practice-btn {
     margin: 0 0 4pt;
   }
   .cp-sub h1.cp-print {
-    font-size: 26pt;
+    font-size: 24pt;
+    margin: 0 0 2pt;
   }
   .cp-sub h2.cp-print {
-    font-size: 22pt;
-    margin: 14pt 0 4pt;
+    font-size: 20pt;
+    margin: 8pt 0 2pt;
   }
   .cp-sub .cp-step h3 {
-    font-size: 19pt;
-    margin: 10pt 0 2pt;
+    font-size: 18pt;
+    margin: 5pt 0 0;
   }
   .cp-sub .cp-step,
   .cp-sub .cp-qa div {
@@ -21222,4 +21223,198 @@ a.practice-btn {
 .lesson-limit-choice--wrong {
   border-color: #a33;
   background: #fbeeee;
+}
+
+/* Class pack, one-sheet class sheet and two-page egg carton sheet (the lead, 2026-12-25): sizes in print are fixed
+   in millimetres so each sheet lands on its pages; screen sizes follow the window. */
+.cp-subtitle {
+  font-size: 1.3rem;
+  margin: 0 0 20px;
+}
+.cp-alphabet,
+.cp-word {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.cp-alphabet {
+  --cp-dot: clamp(12px, 2.6vw, 18px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 22px 12px;
+}
+.cp-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  break-inside: avoid;
+}
+.cp-cap .cp-cell {
+  margin-right: 0;
+}
+.cp-cap-text {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cp-words {
+  --cp-dot: clamp(11px, 2.4vw, 16px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 44px;
+  margin: 8px 0 12px;
+}
+.cp-word {
+  display: flex;
+  gap: 14px;
+}
+.cp-word .cp-cap-text {
+  font-size: 1.3rem;
+}
+.cp-write {
+  --cp-dot: clamp(18px, 4.4vw, 30px);
+  display: grid;
+  grid-template-columns: repeat(5, max-content);
+  gap: 22px 26px;
+  margin: 12px 0 18px;
+}
+.cp-write .cp-cell {
+  margin-right: 0;
+}
+.cp-write .cp-dot.empty {
+  border: 2px solid #555;
+}
+@media (max-width: 560px) {
+  .cp-write {
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+@media print {
+  .cp-onesheet h1.cp-print {
+    font-size: 34pt;
+    margin: 0 0 2mm;
+  }
+  .cp-onesheet h2.cp-print {
+    font-size: 26pt;
+    margin: 0 0 3mm;
+  }
+  .cp-onesheet h2.cp-print + .cp-text,
+  .cp-onesheet .cp-text + h2.cp-print {
+    margin-top: 6mm;
+  }
+  .cp-subtitle {
+    font-size: 18pt;
+    margin: 0 0 8mm;
+  }
+  .cp-side--back {
+    break-before: page;
+  }
+  .cp-alphabet {
+    --cp-dot: 5.5mm;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7mm 4mm;
+  }
+  .cp-cap-text {
+    font-size: 24pt;
+  }
+  .cp-words {
+    --cp-dot: 5mm;
+    gap: 6mm 12mm;
+    margin: 2mm 0 4mm;
+  }
+  .cp-word {
+    gap: 4mm;
+  }
+  .cp-word .cp-cap-text {
+    font-size: 18pt;
+  }
+  .cp-write {
+    --cp-dot: 8.5mm;
+    gap: 7mm 9mm;
+    margin: 3mm 0 4mm;
+  }
+  .cp-write .cp-dot.empty {
+    border: 0.5mm solid #444;
+  }
+  .cp-onesheet .cp-text {
+    font-size: 18pt;
+    margin: 0;
+  }
+  .cp-onesheet .cp-sheet-foot {
+    font-size: 14pt;
+    margin: 0;
+  }
+
+  /* Egg carton sheet: page 1 how to and "Spell louis"; page 2 all 26 letters. */
+  .cp-egg-alphabet {
+    break-before: page;
+  }
+  .cp-eggcarton {
+    grid-template-columns: repeat(2, 7mm);
+    grid-template-rows: repeat(3, 7mm);
+    gap: 1.5mm;
+    padding: 2mm;
+  }
+  .cp-eggcarton--big {
+    grid-template-columns: repeat(2, 15mm);
+    grid-template-rows: repeat(3, 15mm);
+    gap: 4mm;
+    padding: 4mm;
+  }
+  .cp-cup {
+    font-size: 10pt;
+  }
+  .cp-eggcarton--big .cp-cup {
+    font-size: 20pt;
+  }
+  .cp-egg-grid,
+  .cp-egg-word {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5mm 3mm;
+  }
+  .cp-page--egg .cp-egg-cups {
+    display: none;
+  }
+  .cp-page--egg h2.cp-print {
+    margin: 4mm 0 3mm;
+  }
+  .cp-page--egg .cp-text {
+    margin: 0 0 3mm;
+  }
+}
+
+/* Teacher page and substitute lesson on two sides each (the lead, 2026-12-25). */
+.cp-printonly-block {
+  display: none;
+}
+@media print {
+  .cp-printonly-block {
+    display: block;
+  }
+  .cp-page--teacher .cp-text,
+  .cp-page--teacher .cp-list {
+    line-height: 1.3;
+    max-width: none;
+  }
+  .cp-page--teacher .cp-list li + li {
+    margin-top: 2pt;
+  }
+  .cp-page--teacher h1.cp-print {
+    font-size: 30pt;
+  }
+  .cp-page--teacher h2.cp-print {
+    font-size: 22pt;
+    margin: 10pt 0 4pt;
+  }
+  .cp-page--teacher .cp-step h3 {
+    font-size: 18pt;
+    margin: 8pt 0 2pt;
+  }
+  .cp-page--teacher .cp-step {
+    break-inside: avoid;
+  }
+  .cp-page--teacher .wbd-byline {
+    margin: 0 0 4pt;
+  }
 }

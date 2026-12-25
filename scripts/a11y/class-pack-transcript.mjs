@@ -15,7 +15,7 @@ const engines = (process.env.WBD_ENGINES || 'webkit,chromium').split(',');
 const PAGES = [
   '/world-braille-day/class-pack',
   '/world-braille-day/class-pack/sheet',
-  '/world-braille-day/class-pack/egg-box',
+  '/world-braille-day/class-pack/egg-carton',
   '/world-braille-day/class-pack/substitute',
 ];
 const out = [];
@@ -107,7 +107,7 @@ for (const engine of engines) {
             /large print/,
             /grade 1 \(uncontracted\) BRF file/,
             /grade 2 \(contracted\) BRF file/,
-            /egg box sheet/,
+            /egg carton sheet/,
             /Write your names/,
           ]
         : route.endsWith('/sheet')

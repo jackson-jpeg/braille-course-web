@@ -17,9 +17,9 @@ const PAGES = [
     'World Braille Day class sheet, large print',
   ],
   [
-    '/world-braille-day/class-pack/egg-box',
-    'world-braille-day-egg-box-sheet.pdf',
-    'World Braille Day egg box braille sheet',
+    '/world-braille-day/class-pack/egg-carton',
+    'world-braille-day-egg-carton-sheet.pdf',
+    'World Braille Day egg carton braille sheet',
   ],
   [
     '/world-braille-day/class-pack/substitute',

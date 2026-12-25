@@ -19,7 +19,7 @@ import {
 export const metadata: Metadata = {
   title: 'World Braille Day Class Pack: a Twenty Minute Lesson',
   description:
-    'A free twenty minute World Braille Day lesson for sighted and blind children together: a large print sheet, the same sheet as grade 1 and grade 2 BRF files to emboss, an egg box braille sheet and what to say.',
+    'A free twenty minute World Braille Day lesson for sighted and blind children together: a one-sheet large print alphabet, grade 1 and grade 2 BRF files to emboss, an egg carton braille sheet and what to say.',
   alternates: { canonical: 'https://teachbraille.org/world-braille-day/class-pack' },
 };
 
@@ -32,22 +32,29 @@ export default function ClassPackPage() {
           World Braille Day class pack
         </h1>
         <p className="cp-text">
-          One twenty minute lesson for January 4, for a room where sighted children and braille readers learn together.
-          Every child makes braille with their own hands, and every child reads it.
+          A twenty minute lesson for January 4, for sighted children and braille readers together. Every child makes
+          braille with their own hands, and every child reads it.
         </p>
         <p className="wbd-byline">From Delaney Costello, Teacher of the Visually Impaired</p>
 
-        <h2 className="cp-print">Before class</h2>
+        <h2 className="cp-print">Print for a class of {CLASS_SIZE}</h2>
+        <ul className="cp-list">
+          {PRINT_LIST.map((p) => (
+            <li key={p.what}>
+              {p.what} ({p.sides} sides): {p.copies}.
+            </li>
+          ))}
+          <li>
+            Braille readers: emboss one page each from a BRF file ({BRF_CELLS_PER_LINE} cells by {BRF_LINES_PER_PAGE}{' '}
+            lines). {WHICH_FILE}
+          </li>
+        </ul>
+        <h2 className="cp-print">You also need</h2>
         <ul className="cp-list">
           {MATERIALS.map((m) => (
             <li key={m}>{m}</li>
           ))}
         </ul>
-        <p className="cp-text">{WHICH_FILE}</p>
-        <p className="cp-text">
-          Each BRF file is one page, set up for {BRF_CELLS_PER_LINE} cells by {BRF_LINES_PER_PAGE} lines, the usual page
-          on 11 by 11.5 inch braille paper.
-        </p>
 
         <h2 className="cp-print">The lesson</h2>
         {TEACHER_STEPS.map((s, i) => (
@@ -55,14 +62,12 @@ export default function ClassPackPage() {
             <h3 id={`cp-step-${i + 1}`}>
               {s.minutes}: {s.title}
             </h3>
-            <h4>Say</h4>
-            <ul className="cp-list cp-say">
-              {s.say.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <h4>The children</h4>
             <ul className="cp-list">
+              {s.say.map((line) => (
+                <li key={line} className="cp-say">
+                  <strong>Say:</strong> {line}
+                </li>
+              ))}
               {s.do.map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -72,8 +77,8 @@ export default function ClassPackPage() {
 
         <h2 className="cp-print">No embosser?</h2>
         <p className="cp-text">
-          Use the egg box sheet for everyone, and read the class sheet aloud. The egg box is the braille sheet: each
-          child feels the letters they make.
+          Use the egg carton sheet for everyone: the egg carton is the braille sheet, and each child feels the letters
+          they make.
         </p>
 
         <h2 className="cp-print cp-noprint">The pack</h2>
@@ -92,7 +97,7 @@ export default function ClassPackPage() {
             </a>
           </li>
           <li>
-            <Link href="/world-braille-day/class-pack/egg-box">The egg box sheet</Link>, to print
+            <Link href="/world-braille-day/class-pack/egg-carton">The egg carton sheet</Link>, to print
           </li>
           <li>
             <Link href="/world-braille-day/class-pack/substitute">A thirty minute lesson for a substitute teacher</Link>

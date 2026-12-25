@@ -34,8 +34,8 @@ describe('the substitute lesson', () => {
 
   test('the expert offer is arranged ahead by the child’s own teachers, never by the substitute on the spot', () => {
     const text = EXPERT.lines.join(' ');
-    expect(text).toMatch(/Their own teacher arranges this ahead, not you/);
-    expect(text).toMatch(/If nothing was arranged, do not ask/);
+    expect(text).toMatch(/Only if their own teacher arranged it ahead/);
+    expect(text).toMatch(/never ask on the spot/);
     expect(text).toMatch(/Never guess who reads braille/);
   });
 

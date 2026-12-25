@@ -65,3 +65,11 @@ At 18pt (the large print floor), two Letter pages hold about 62 lines. The first
 answers were cut to one or two lines each, the source names in brackets show on screen only, and the printed page
 names the sources in one line with the page's address for the links. The PDF uses 12 mm margins. Not yet rendered:
 no CPU on the server tonight, so the page count is checked on the lead's machine (pdfinfo, "Pages: 2").
+
+## The lead's print read (2026-12-25, evening)
+
+Three pages, not two: cut again. Dropped the answers "Is Louis Braille still alive?" and "How do blind people use
+phones?" (their sources stay listed above for the screen version's history), shortened the expert paragraph and the
+steps, and the printed sources are one line with the link. Question and answer now have a space between them, and the
+tag answer reads "Whoever is It can wear a bell". The name activity uses the ten empty cells on the back of the new
+one-sheet class sheet instead of drawn circles.

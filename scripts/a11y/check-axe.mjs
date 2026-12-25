@@ -28,7 +28,7 @@ const pages = [
   '/world-braille-day',
   '/world-braille-day/class-pack',
   '/world-braille-day/class-pack/sheet',
-  '/world-braille-day/class-pack/egg-box',
+  '/world-braille-day/class-pack/egg-carton',
   '/world-braille-day/class-pack/substitute',
   ...slugs.map((s) => `/learn/${s}`),
 ];

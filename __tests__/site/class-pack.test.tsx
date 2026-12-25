@@ -3,9 +3,7 @@ import path from 'path';
 import { render, screen, within } from '@testing-library/react';
 import ClassPackPage from '@/app/world-braille-day/class-pack/page';
 import ClassSheetPage from '@/app/world-braille-day/class-pack/sheet/page';
-import EggBoxPage from '@/app/world-braille-day/class-pack/egg-box/page';
-import { sheetPictureLabel } from '@/components/ClassPack';
-import { describeCells } from '@/lib/braille/prose';
+import EggCartonPage from '@/app/world-braille-day/class-pack/egg-carton/page';
 import { transcribe } from '@/lib/braille/transcribe';
 import { INDICATORS, LETTER_CELLS, PUNCTUATION } from '@/lib/braille/ueb';
 import {
@@ -14,8 +12,10 @@ import {
   BRF_LINES_PER_PAGE,
   CAPITAL_CUPS,
   CONTRACTED_SPECS,
-  EGG_BOX_LETTERS,
-  EGG_BOX_WORD,
+  EGG_CARTON_LETTERS,
+  EGG_CARTON_WORD,
+  LARGE_PRINT,
+  PRINT_LIST,
   SHEET,
   TEACHER_STEPS,
   WHICH_FILE,
@@ -25,6 +25,7 @@ import {
   brfFile,
   cellToBrailleAscii,
   cellsToBrailleAscii,
+  captionedWords,
   cupsInWords,
 } from '@/lib/class-pack';
 import { siteInventory } from '@/lib/braille/site-inventory';
@@ -111,60 +112,71 @@ test('braille ASCII: the well-known characters for the cells the sheet uses', ()
   expect(cellToBrailleAscii([1, 2, 3, 4, 5, 6])).toBe('=');
 });
 
-describe('the egg box sheet', () => {
+describe('the egg carton sheet', () => {
   test('the cups are the dot numbers of each letter', () => {
-    expect(EGG_BOX_LETTERS).toHaveLength(26);
-    for (const l of EGG_BOX_LETTERS) expect(l.cell).toEqual(LETTER_CELLS[l.letter]);
+    expect(EGG_CARTON_LETTERS).toHaveLength(26);
+    for (const l of EGG_CARTON_LETTERS) expect(l.cell).toEqual(LETTER_CELLS[l.letter]);
     expect(cupsInWords([1])).toBe('a pebble in cup 1');
     expect(cupsInWords([1, 2, 5])).toBe('pebbles in cups 1, 2 and 5');
     expect(CAPITAL_CUPS.cell).toEqual(INDICATORS.capitalLetter.cells[0]);
     expect(CAPITAL_CUPS.cups).toBe('a pebble in cup 6');
   });
 
-  test('every egg box is a braille cell with numbered cups and a description', () => {
-    const { container } = render(<EggBoxPage />);
+  test('every egg carton is a braille cell with numbered cups and a description', () => {
+    const { container } = render(<EggCartonPage />);
     const boxes = readCells(container);
-    expect(boxes).toHaveLength(1 + 26 + 1 + EGG_BOX_WORD.length);
+    expect(boxes).toHaveLength(1 + 26 + 1 + EGG_CARTON_WORD.length);
     expect(checkAllCells(container)).toEqual([]);
     for (const { el } of boxes) {
       expect(el.getAttribute('role')).toBe('img');
       expect(el.getAttribute('aria-label')).toBeTruthy();
       expect(el.textContent).toBe('142536');
     }
-    expect(screen.getByRole('img', { name: /egg box for the letter g, dots 1, 2, 4, 5$/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Braille in an egg box');
+    expect(screen.getByRole('img', { name: /egg carton for the letter g, dots 1, 2, 4, 5$/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Braille in an egg carton');
   });
 });
 
-describe('the large print sheet', () => {
-  test('every line is a heading or paragraph with its braille under it, described', () => {
+describe('the large print sheet: one sheet, two sides', () => {
+  test('front: the whole alphabet, each cell with its letter under it', () => {
     const { container } = render(<ClassSheetPage />);
     expect(checkAllCells(container)).toEqual([]);
-    const pictures = within(container.querySelector('.cp-sheet') as HTMLElement).getAllByRole('img');
-    expect(pictures).toHaveLength(SHEET.length);
-    SHEET.forEach((b, i) => expect(pictures[i].getAttribute('aria-label')).toBe(sheetPictureLabel(b)));
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    const front = container.querySelector('.cp-side--front') as HTMLElement;
+    const letters = within(front).getAllByRole('img');
+    expect(letters).toHaveLength(26);
+    letters.forEach((el, i) => {
+      const l = 'abcdefghijklmnopqrstuvwxyz'[i];
+      expect(el.getAttribute('data-dots')).toBe(LETTER_CELLS[l].join(''));
+      expect(el.getAttribute('aria-label')).toMatch(new RegExp(`^letter ${l}, `));
+      expect(el.parentElement?.textContent).toBe(l);
+    });
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([LARGE_PRINT.title]);
+  });
+
+  test('back: Louis Braille cell by cell, the capital cells explained, ten empty cells, no reading sentences', () => {
+    const { container } = render(<ClassSheetPage />);
+    const back = container.querySelector('.cp-side--back') as HTMLElement;
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'The alphabet',
-      'Louis Braille',
-      'Your turn',
+      LARGE_PRINT.backTitle,
+      LARGE_PRINT.writeTitle,
     ]);
+    const words = captionedWords(LARGE_PRINT.backTitle);
+    expect(words.map((w) => w.map((c) => c.caption).join(' '))).toEqual(['capital l o u i s', 'capital b r a i l l e']);
+    expect(back.querySelectorAll('.cp-words [data-braille-cell]')).toHaveLength(words.flat().length);
+    expect(back.textContent).toContain(LARGE_PRINT.capitalNote);
+    // no shaded indicator and no "space" box, as on the old sheet
+    expect(back.querySelector('.braille-text-token--indicator, .braille-text-token--space')).toBeNull();
+    expect(back.textContent).not.toMatch(/space/);
+    const empty = back.querySelectorAll('.cp-write [data-braille-cell]');
+    expect(empty).toHaveLength(10);
+    empty.forEach((el) => expect(el.getAttribute('data-dots')).toBe(''));
+    expect(within(back).getByRole('img', { name: /10 empty braille cells/ })).toBeTruthy();
+    for (const b of SHEET.filter((x) => x.kind === 'paragraph')) expect(container.textContent).not.toContain(b.print);
     expect(screen.getByRole('link', { name: 'grade 1 file' }).getAttribute('href')).toBe(
       `/class-pack/${BRF_FILES.uncontracted.filename}`,
     );
     expect(screen.getByRole('link', { name: 'grade 2 file' }).getAttribute('href')).toBe(
       `/class-pack/${BRF_FILES.contracted.filename}`,
-    );
-  });
-
-  test('the letter rows are described dot by dot', () => {
-    const row = SHEET.find((b) => b.kind === 'letters')!;
-    expect(sheetPictureLabel(row)).toBe(
-      `${row.print} in braille: ` +
-        row.print
-          .split(' ')
-          .map((l) => `letter ${l}, ${describeCells([LETTER_CELLS[l]])}`)
-          .join('; '),
     );
   });
 });
@@ -181,11 +193,28 @@ describe('the teacher page', () => {
       expect(link.getAttribute('href')).toBe(`/class-pack/${BRF_FILES[grade].filename}`);
       expect(link.getAttribute('download')).not.toBeNull();
     }
-    expect(screen.getByText(WHICH_FILE)).toBeTruthy();
+    expect(document.body.textContent).toContain(WHICH_FILE);
+  });
+
+  test('says how many to print for a class of 25, and the pack is eight sides of paper', () => {
+    render(<ClassPackPage />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Print for a class of 25' })).toBeTruthy();
+    expect(PRINT_LIST.reduce((n, p) => n + p.sides, 0)).toBe(8);
+    expect(document.body.textContent).toContain('1 for each pair: 13');
+    expect(document.body.textContent).toContain('up to 25');
+  });
+
+  test('United States wording: egg carton, never egg box', () => {
+    for (const Page of [ClassPackPage, ClassSheetPage, EggCartonPage]) {
+      const { container, unmount } = render(<Page />);
+      expect(container.innerHTML).not.toMatch(/egg.?box/i);
+      unmount();
+    }
+    expect(JSON.stringify(TEACHER_STEPS)).not.toMatch(/egg.?box|long going away/i);
   });
 
   test('no studio name or link, Delaney is credited', () => {
-    for (const Page of [ClassPackPage, ClassSheetPage, EggBoxPage]) {
+    for (const Page of [ClassPackPage, ClassSheetPage, EggCartonPage]) {
       const { container, unmount } = render(<Page />);
       expect(container.textContent).not.toMatch(/unpossible|studio/i);
       expect(container.innerHTML).not.toMatch(/unpossible/i);

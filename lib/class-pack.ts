@@ -7,8 +7,8 @@
  *   2. the same sheet as two BRF files for an embosser, 40 cells by 25 lines: uncontracted (grade 1), the
  *      letters the sighted children are learning, and contracted (grade 2), what a braille reader reads
  *      every day (BRF_FILES);
- *   3. the egg box sheet: the alphabet made with six pebbles in a six-cup egg box, for a room with
- *      no embosser at all (/egg-box);
+ *   3. the egg carton sheet: the alphabet made with six pebbles in a six-cup egg carton, for a room with
+ *      no embosser at all (/egg-carton);
  *   4. the teacher's page: what to say, minute by minute (the pack's own page).
  *
  * The braille drawn on the pages is uncontracted UEB from lib/braille/transcribe.ts; the contracted
@@ -287,9 +287,52 @@ export const BRF_FILES: Readonly<Record<BrailleGrade, { filename: string; label:
 export const WHICH_FILE =
   'A child who reads contracted braille every day gets the grade 2 file; a child who is new to braille gets the grade 1 file, the same letters the sighted children are learning.';
 
-/* ── The egg box sheet ───────────────────────────────────────────────────── */
+/* ── The large print sheet: one sheet of paper, two sides ───────────────── */
 
-export interface EggBoxLetter {
+/**
+ * The sighted children's sheet (/sheet) is one sheet, printed on both sides (the lead, 2026-12-25): the front is the
+ * whole alphabet, big enough to copy; the back is "Louis Braille" in braille with its letters under it, then ten
+ * empty cells to write a name in. The sentences for reading are in the braille readers' BRF files, not here.
+ */
+export const LARGE_PRINT = {
+  title: 'The braille alphabet',
+  subtitle: 'World Braille Day, January 4',
+  backTitle: 'Louis Braille',
+  /** Shown beside the cells marked "capital", so a child knows what they mean. */
+  capitalNote: 'A cell marked “capital” means: the next letter is a capital letter.',
+  writeTitle: 'Write your name in braille',
+  writeHowTo: 'Fill in a circle for each dot. Use one cell for each letter.',
+  writeCells: 10,
+} as const;
+
+export interface CaptionedCell {
+  cell: Cell;
+  /** What is printed under the cell: the letter, or "capital" for the capital letter indicator. */
+  caption: string;
+  /** The cell's accessible name before its dots: "letter l", "capital sign". */
+  name: string;
+}
+
+/** Words of print as captioned cells, one list per word (uncontracted, from transcribe.ts). */
+export function captionedWords(print: string): CaptionedCell[][] {
+  const words: CaptionedCell[][] = [[]];
+  for (const t of transcribeTokens(print)) {
+    if (t.kind === 'space') {
+      words.push([]);
+      continue;
+    }
+    for (const cell of t.cells) {
+      const caption = t.kind === 'indicator' ? 'capital' : t.print.toLowerCase();
+      const name = t.kind === 'indicator' ? 'capital sign' : `letter ${caption}`;
+      words[words.length - 1].push({ cell, caption, name });
+    }
+  }
+  return words.filter((w) => w.length > 0);
+}
+
+/* ── The egg carton sheet ───────────────────────────────────────────────────── */
+
+export interface EggCartonLetter {
   letter: string;
   cell: Cell;
   /** "a pebble in cup 1", "pebbles in cups 1, 2 and 5": the cups are the dot numbers. */
@@ -302,7 +345,7 @@ export function cupsInWords(cell: Cell): string {
   return `pebbles in cups ${head} and ${cell[cell.length - 1]}`;
 }
 
-export const EGG_BOX_LETTERS: readonly EggBoxLetter[] = 'abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => {
+export const EGG_CARTON_LETTERS: readonly EggCartonLetter[] = 'abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => {
   const cell = LETTER_CELLS[letter];
   return { letter, cell, cups: cupsInWords(cell) };
 });
@@ -315,19 +358,15 @@ export const CUPS = {
   rightDots: renderProse('{fact:rightColumn}'),
 };
 
-/** The class word: one egg box per letter, lined up left to right. */
-export const EGG_BOX_WORD = 'louis';
+/** The class word: one egg carton per letter, lined up left to right. */
+export const EGG_CARTON_WORD = 'louis';
 
-/** The capital sign is its own egg box with one pebble in cup 6, set before the letter. */
+/** The capital sign is its own egg carton with one pebble in cup 6, set before the letter. */
 export const CAPITAL_CUPS = (() => {
   const capital = transcribeTokens('L').find((t) => t.kind === 'indicator');
   if (!capital || capital.cells.length !== 1) throw new Error('class pack: no capital letter indicator');
   return { cell: capital.cells[0], cups: cupsInWords(capital.cells[0]), dots: describeCell(capital.cells[0]) };
 })();
-
-function capitalize(s: string): string {
-  return s[0].toUpperCase() + s.slice(1);
-}
 
 /* ── The teacher's page ──────────────────────────────────────────────────── */
 
@@ -340,11 +379,34 @@ export interface TeacherStep {
   do: string[];
 }
 
+/** The class the pack is sized for, and how many of each piece to print for it (said on the teacher page's first page). */
+export const CLASS_SIZE = 25;
+
+export interface PrintItem {
+  what: string;
+  /** Sides of paper in one copy. */
+  sides: number;
+  copies: string;
+}
+
+/** The pack is eight sides of paper: 2 + 2 + 2 + 2. */
+export const PRINT_LIST: readonly PrintItem[] = [
+  { what: 'This teacher page', sides: 2, copies: '1 copy' },
+  {
+    what: 'The class sheet, one sheet printed on both sides',
+    sides: 2,
+    copies: `1 for each child who reads print: up to ${CLASS_SIZE}`,
+  },
+  {
+    what: 'The egg carton sheet',
+    sides: 2,
+    copies: `1 for each pair: ${Math.ceil(CLASS_SIZE / 2)}`,
+  },
+  { what: 'The substitute lesson', sides: 2, copies: '1, only if a substitute gives the lesson' },
+];
+
 export const MATERIALS: readonly string[] = [
-  'The class sheet in large print, one for each sighted child.',
-  'The class sheet in braille, embossed from the grade 1 or grade 2 BRF file, one for each braille reader.',
-  'For each pair of children: a six-cup egg box and six pebbles, buttons or dried beans.',
-  'The egg box sheet, one for each pair, in large print.',
+  'For each pair: a six-cup egg carton and six pebbles, buttons or dried beans. A pencil for each child.',
 ];
 
 export const TEACHER_STEPS: readonly TeacherStep[] = [
@@ -352,57 +414,44 @@ export const TEACHER_STEPS: readonly TeacherStep[] = [
     minutes: '0 to 3 minutes',
     title: 'Whose birthday is it?',
     say: [
-      'Today, January 4, is World Braille Day. It is the birthday of Louis Braille.',
-      'Louis was born in France in 1809. An accident when he was 3 left him blind.',
+      'Today, January 4, is World Braille Day, the birthday of Louis Braille. He was born in France in 1809. An accident when he was 3 left him blind.',
       'When he was 15, he worked out a way to read and write with six raised dots. People all over the world still use it.',
     ],
-    do: ['Braille readers find the title at the top of their sheet. Sighted children find it on theirs.'],
+    do: ['Everyone finds the alphabet on their sheet; braille readers on their braille sheet.'],
   },
   {
     minutes: '3 to 8 minutes',
     title: 'Six dots, six cups',
     say: [
-      'Every braille letter lives in a cell of six dots: two columns of three.',
-      `Down the left side are ${CUPS.leftDots}. Down the right side are ${CUPS.rightDots}.`,
-      'Your egg box is a giant braille cell. Set it on the table so it is long going away from you: three cups going away from you, two cups across.',
-      `The cup on the left that is farthest from you is the first cup. ${capitalize(CUPS.left)} come toward you on the left; ${CUPS.right} on the right.`,
+      `Every braille letter lives in a cell of six dots, two columns of three: ${CUPS.leftDots} down the left, ${CUPS.rightDots} down the right.`,
+      `Your egg carton is a giant braille cell. Turn it so a short end faces you. The first cup is on the left, farthest from you; ${CUPS.left} come toward you on the left, ${CUPS.right} on the right.`,
     ],
     do: [
-      'Each pair touches the cups in order, 1 to 6, saying the numbers out loud.',
-      `Put ${EGG_BOX_LETTERS[0].cups}. That is the letter ${EGG_BOX_LETTERS[0].letter}.`,
+      `Pairs touch the cups 1 to 6, counting out loud, then put ${EGG_CARTON_LETTERS[0].cups}: that is the letter ${EGG_CARTON_LETTERS[0].letter}.`,
     ],
   },
   {
     minutes: '8 to 15 minutes',
     title: 'Make your first letter',
     say: [
-      'Find the first letter of your name on the egg box sheet. It tells you which cups get a pebble.',
-      'Make it in the egg box. Then let your partner feel it, or look at it, and say which letter it is.',
+      'Find the first letter of your name on the egg carton sheet and make it. Your partner reads it, by touch or by sight.',
     ],
-    do: [
-      'Partners take turns: one makes a letter, the other reads it, by touch or by sight.',
-      'Braille readers can check their letter against the braille sheet.',
-    ],
+    do: ['Partners take turns. Braille readers can check a letter against their braille sheet.'],
   },
   {
     minutes: '15 to 20 minutes',
     title: 'Spell louis together',
     say: [
-      'Five pairs, five egg boxes: let us spell louis, one letter each, lined up left to right.',
-      `A capital L would need one more egg box in front, with ${CAPITAL_CUPS.cups}. That is the capital sign.`,
-      'Happy birthday, Louis!',
+      `Five pairs, five egg cartons: let us spell louis, left to right. A capital L needs one more egg carton in front, with ${CAPITAL_CUPS.cups}: the capital sign. Happy birthday, Louis!`,
     ],
-    do: [
-      'Each of five pairs makes one letter of louis. Line the egg boxes up in order on a table.',
-      'Everyone reads the word, by touch or by sight. Take the sheet home and write your whole name.',
-    ],
+    do: ['On the back of the class sheet, everyone writes their name in the empty cells, to take home.'],
   },
 ];
 
 /* ── Accuracy ────────────────────────────────────────────────────────────── */
 
 export function brailleInventory(): InventoryItem[] {
-  const words = [EGG_BOX_WORD, 'L', ...EGG_BOX_LETTERS.map((l) => l.letter), '1'];
+  const words = [EGG_CARTON_WORD, 'L', ...EGG_CARTON_LETTERS.map((l) => l.letter), '1'];
   const g1 = [...SHEET.map((b) => b.print), ...words].map((print) => ({
     where: 'page:class-pack',
     print,

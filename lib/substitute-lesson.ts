@@ -121,7 +121,7 @@ export const SOURCES: Readonly<Record<SourceId, Source>> = {
 };
 
 export const SUB_INTRO =
-  'Thirty minutes for January 4. You need no braille: read the lines after “Say” out loud. Give each child a class sheet from this pack, paper and a pencil.';
+  'Thirty minutes, no braille needed: read the lines after “Say” aloud. Each child needs a class sheet and a pencil.';
 
 export interface SubStep {
   minutes: string;
@@ -136,7 +136,7 @@ export const SUB_STEPS: readonly SubStep[] = [
     minutes: '0 to 4 minutes',
     title: 'Whose birthday?',
     say: [
-      'Today is the birthday of Louis Braille, born January 4, 1809, in France. An accident when he was 3 left him blind. At about 15, he made a way to read with raised dots: braille.',
+      'Today is the birthday of Louis Braille, born January 4, 1809, in France. An accident left him blind at 3. At about 15, he made braille, a way to read raised dots.',
     ],
     do: [],
   },
@@ -151,16 +151,14 @@ export const SUB_STEPS: readonly SubStep[] = [
   {
     minutes: '8 to 18 minutes',
     title: 'Write your name',
-    say: ['Draw six circles, two across and three down. Fill in the ones for your first letter. Then do more.'],
-    do: [
-      'Draw one big cell on the board first. A braille writer uses their own braillewriter or slate: do not correct it. No tools? Six bottle caps.',
-    ],
+    say: ['On the back of your sheet, fill in the dots for each letter of your name.'],
+    do: ['A braille writer uses their own braillewriter or slate: do not correct it.'],
   },
   {
     minutes: '18 to 26 minutes',
     title: 'Your questions',
     say: ['What would you like to know?'],
-    do: ['If you do not know, say so. If nobody asks, read one below.'],
+    do: ['Not sure? Say so. Nobody asks? Read one below.'],
   },
   {
     minutes: '26 to 30 minutes',
@@ -186,18 +184,8 @@ export const ANSWERS: readonly Answer[] = [
   },
   {
     question: '“How do blind kids play tag?”',
-    answer: 'It can carry a bell so everyone hears where It is, or you run with a friend who can see.',
+    answer: 'Whoever is It can wear a bell so everyone hears where they are, or you run with a friend who can see.',
     sources: ['aph-games', 'aph-pe'],
-  },
-  {
-    question: '“Is Louis Braille still alive?”',
-    answer: 'No, he was born more than 200 years ago.',
-    sources: ['musee'],
-  },
-  {
-    question: '“How do blind people use phones?”',
-    answer: 'The phone reads the screen aloud, or sends the words to a machine whose dots pop up.',
-    sources: ['afb-screen-readers'],
   },
   {
     question: '“Is it rude to say see you later?”',
@@ -230,7 +218,7 @@ export interface Never {
 export const NEVER: readonly Never[] = [
   {
     rule: 'No blindfold games or eyes-closed walks.',
-    why: 'In a study, college students who wore blindfolds came away thinking blind people could do less. Larry P. Johnson, who is blind, says such games teach the barriers, not the skills.',
+    why: 'College students who wore blindfolds in a study came away thinking blind people could do less. Larry P. Johnson, who is blind, says such games teach the barriers, not the skills.',
     sources: ['silverman', 'johnson'],
   },
   {
@@ -244,11 +232,10 @@ export const NEVER: readonly Never[] = [
 export const EXPERT = {
   heading: 'If a child reads braille',
   lines: [
-    'They are the expert on reading braille, if they want to be. Their own teacher arranges this ahead, not you: if a note says they would like to, at minute 6 ask them by name to read the first line. If nothing was arranged, do not ask; if they offer, say yes.',
-    'Never guess who reads braille or ask about a child’s eyes. If a classmate asks them, say “That one is for me.”',
+    'They are the expert on reading braille, if they want to be. Only if their own teacher arranged it ahead, ask them by name at minute 6 to read the first line; never ask on the spot. If they offer, say yes. Never guess who reads braille or ask about a child’s eyes. If a classmate asks them, say “That one is for me.”',
   ],
 };
 
 /** The printed sources line: the links themselves are on the page. */
 export const PRINTED_SOURCES =
-  'RNIB, American Foundation for the Blind, American Printing House for the Blind, Guide Dogs UK, University of Colorado, Larry P. Johnson and the Musée Louis Braille. Links: teachbraille.org/world-braille-day/class-pack/substitute';
+  'Sources, read December 25, 2026, with links: teachbraille.org/world-braille-day/class-pack/substitute';

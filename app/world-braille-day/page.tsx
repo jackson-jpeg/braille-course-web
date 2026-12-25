@@ -72,7 +72,7 @@ export default function WorldBrailleDayPage() {
           <p className="wbd-text">
             Teaching on January 4 with sighted children and braille readers together? The{' '}
             <Link href="/world-braille-day/class-pack">class pack</Link> has a twenty minute lesson, a large print
-            sheet, the same sheet as a BRF file to emboss, and an egg box braille sheet for a room with no embosser.
+            sheet, braille files to emboss, and an egg carton braille sheet for a room with no embosser.
           </p>
           <div className="wbd-paths">
             {CLASSROOM_PATHS.map((p) => (

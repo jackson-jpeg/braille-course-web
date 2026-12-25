@@ -90,7 +90,7 @@ export default function SubstituteLessonPage() {
         <dl className="cp-qa">
           {ANSWERS.map((a) => (
             <div key={a.question}>
-              <dt>{a.question}</dt>
+              <dt>{a.question} </dt>
               <dd>
                 {a.answer}
                 <Cite ids={a.sources} />
@@ -108,12 +108,10 @@ export default function SubstituteLessonPage() {
           </p>
         ))}
 
-        <h2 className="cp-print">Sources, read {DATE_READ}</h2>
-        <p className="cp-text">
-          <span className="cp-printonly">{PRINTED_SOURCES}</span>
-          <span className="cp-noprint">
-            Every answer is in our own words, from what blind writers and these organisations say.
-          </span>
+        <p className="cp-text cp-printonly-block">{PRINTED_SOURCES}</p>
+        <h2 className="cp-print cp-noprint">Sources, read {DATE_READ}</h2>
+        <p className="cp-text cp-noprint">
+          Every answer is in our own words, from what blind writers and these organisations say.
         </p>
         <ul className="cp-list cp-sources cp-noprint">
           {cited.map((id) => {
