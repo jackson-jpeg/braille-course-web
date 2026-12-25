@@ -434,9 +434,11 @@ describe('the page', () => {
     expect(firstControl?.getAttribute('id')).toBe(
       container.querySelector('#write-your-name input')?.getAttribute('id'),
     );
-    // Other pages keep the letters to explore.
+    // Every other page's banner is one picture too (the lead, 2026-12-24); its letters still answer a mouse.
     const home = render(<HubPage />).container;
-    expect(home.querySelectorAll('#top [role="button"]').length).toBeGreaterThan(0);
+    expect(home.querySelector('#top .braille-interactive-area')?.getAttribute('role')).toBe('img');
+    expect(home.querySelectorAll('#top [role="button"], #top [tabindex]')).toHaveLength(0);
+    expect(home.querySelectorAll('#top .braille-letter-group').length).toBeGreaterThan(0);
   });
 
   test('the hero words have no fade: they show at first paint', () => {
