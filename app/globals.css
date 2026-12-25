@@ -19682,6 +19682,19 @@ summary.faq-question::after {
    WORLD BRAILLE DAY PAGE (app/world-braille-day, components/NameInBraille.tsx)
    Existing tokens only; no new colours or graphics.
    ============================================================ */
+/* The hero words show at first paint (lead, 2026-12-23): no fade on them. */
+.wbd-hero h1,
+.wbd-hero .intro-hero-sub,
+.wbd-hero .section-label {
+  animation: none;
+}
+.wbd-byline {
+  font-family: var(--font-accent), 'Caveat', cursive;
+  font-size: clamp(1.2rem, 2.6vw, 1.5rem);
+  font-weight: 500;
+  color: var(--sage-text);
+  margin: 14px 0 0;
+}
 .wbd-section {
   padding: 64px 24px;
   background: white;
@@ -20018,7 +20031,7 @@ summary.faq-question::after {
   }
   .wbd-card {
     border: 1px solid #000;
-    padding: 12mm 8mm;
+    padding: 8mm 8mm 6mm;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -20026,8 +20039,10 @@ summary.faq-question::after {
   .wbd-inner {
     max-width: none;
   }
+  /* One sheet for any message, large print for a short one: the dots and words shrink with the
+     number of cells (--wbd-total), from 10mm dots and 18pt words for a name to 3mm and 8.5pt at 40 characters. */
   .wbd-card.wbd-fit {
-    --wbd-dot-max: 7mm;
+    --wbd-dot-max: clamp(3mm, calc(150mm / var(--wbd-total, 1)), 10mm);
     --wbd-dot-min: 3mm;
     --wbd-token-extra: 5mm;
   }
@@ -20041,7 +20056,7 @@ summary.faq-question::after {
     border: 0.4mm solid #999;
   }
   .wbd-card-braille .braille-text-caption {
-    font-size: 9pt;
+    font-size: clamp(9pt, calc(220pt / var(--wbd-total, 1)), 16pt);
     color: #000;
     max-width: none;
   }
@@ -20053,6 +20068,30 @@ summary.faq-question::after {
   .wbd-dot-dots,
   .wbd-card-kicker {
     color: #000;
+  }
+  .wbd-card-dots {
+    font-size: clamp(8.5pt, calc(260pt / var(--wbd-total, 1)), 18pt);
+    grid-template-columns: repeat(auto-fill, minmax(12em, 1fr));
+    gap: 0 4mm;
+  }
+  .wbd-card-dots li {
+    padding: 0.8mm 1mm;
+    font-size: inherit;
+    gap: 2mm;
+  }
+  .wbd-card-dots .wbd-dot-dots {
+    white-space: nowrap;
+  }
+  .wbd-card-print {
+    font-size: clamp(24pt, calc(500pt / var(--wbd-total, 1)), 44pt);
+    margin-bottom: 4mm;
+  }
+  .wbd-card-kicker {
+    font-size: clamp(10pt, calc(200pt / var(--wbd-total, 1)), 16pt);
+  }
+  .wbd-card-note {
+    margin-top: 3mm;
+    font-size: clamp(8pt, calc(180pt / var(--wbd-total, 1)), 14pt);
   }
 }
 

@@ -23,13 +23,61 @@ function safeTokens(word: string): BrailleToken[] {
 export default function BrailleHero({
   word = DEFAULT_HERO_WORD,
   easterEggs = false,
+  still = false,
 }: {
   word?: string;
   easterEggs?: boolean;
+  /**
+   * One labelled picture with no keyboard or screen-reader stops, for a page whose first stop must be its
+   * own control (World Braille Day: the name box first, the lead 2026-12-24). The words are the page's h1.
+   */
+  still?: boolean;
 }) {
   const print = heroPrint(word);
   const tokens = useMemo(() => safeTokens(word), [word]);
+  if (still) return <StillBraille print={print} tokens={tokens} />;
+  return <InteractiveBraille print={print} tokens={tokens} easterEggs={easterEggs} />;
+}
 
+function StillBraille({ print, tokens }: { print: string; tokens: BrailleToken[] }) {
+  let letterIndex = 0;
+  return (
+    <div className="braille-interactive-area braille-still" role="img" aria-label={`${print} in braille`}>
+      <div className="braille-decoration" aria-hidden="true">
+        {tokens.map((token, i) => {
+          if (token.kind === 'space') return <div key={`space-${i}`} className="braille-spacer" />;
+          const currentLetterIndex = letterIndex++;
+          return (
+            <div key={`${token.signId}-${i}`} className="braille-letter-group">
+              <div style={token.cells.length > 1 ? { display: 'flex', gap: 2 } : undefined}>
+                {token.cells.map((cell, ci) => (
+                  <BrailleCell
+                    key={ci}
+                    cell={cell}
+                    className="braille-cell"
+                    dotClassName="braille-dot"
+                    style={{ '--wave-delay': `${currentLetterIndex * 0.15 + 0.2}s` } as CSSProperties}
+                  />
+                ))}
+              </div>
+              <span className="braille-letter-label">{tokenCaption(token)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function InteractiveBraille({
+  print,
+  tokens,
+  easterEggs,
+}: {
+  print: string;
+  tokens: BrailleToken[];
+  easterEggs: boolean;
+}) {
   const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const [hintVisible, setHintVisible] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false); // no hover: a phone or tablet

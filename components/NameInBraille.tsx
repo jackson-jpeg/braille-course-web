@@ -50,8 +50,11 @@ export function longestWordCells(tokens: { kind: string; cells: readonly unknown
  * The braille row's box. Braille words never wrap, so on a narrow screen a long name can be wider than
  * the box even at the smallest dots. Then, and only then, the box says so in words and becomes a
  * labelled region that can take keyboard focus, so it can be scrolled without a mouse or touch.
+ * `copy` marks the card's second copy of the braille, which screen readers do not get (the lead,
+ * 2026-12-24): it still scrolls by touch and mouse but never takes focus; the name box above is the
+ * keyboard's way to the same braille.
  */
-function BrailleScroll({ watch, children }: { watch: string; children: ReactNode }) {
+function BrailleScroll({ watch, copy = false, children }: { watch: string; copy?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [overflowing, setOverflowing] = useState(false);
   const hintId = useId();
@@ -72,7 +75,7 @@ function BrailleScroll({ watch, children }: { watch: string; children: ReactNode
       <div
         ref={ref}
         className="wbd-braille-scroll"
-        {...(overflowing
+        {...(overflowing && !copy
           ? { tabIndex: 0, role: 'region', 'aria-label': 'The name in braille', 'aria-describedby': hintId }
           : {})}
       >
@@ -93,7 +96,7 @@ function cellCount(n: number): string {
 
 const CARD_KICKER = 'World Braille Day, January 4';
 const CARD_NOTE =
-  'Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From teachbraille.org.';
+  'Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From Delaney Costello at teachbraille.org.';
 
 export default function NameInBraille() {
   const [value, setValue] = useState(EXAMPLE_NAME);
@@ -108,7 +111,11 @@ export default function NameInBraille() {
   const result = nameToBraille(value);
   const rows = result.status === 'ok' ? dotRows(result.tokens) : [];
   const cells = result.status === 'ok' ? result.tokens.flatMap((t) => t.cells).length : 0;
-  const fit = { '--wbd-cells': result.status === 'ok' ? longestWordCells(result.tokens) : 1 } as CSSProperties;
+  // --wbd-total (every cell, spaces included) lets print shrink the dots for a long message, so the card stays on one sheet.
+  const fit = {
+    '--wbd-cells': result.status === 'ok' ? longestWordCells(result.tokens) : 1,
+    '--wbd-total': result.status === 'ok' ? result.tokens.reduce((n, t) => n + Math.max(t.cells.length, 1), 0) : 1,
+  } as CSSProperties;
   const label =
     result.status === 'ok' ? `${result.print} in braille: ${rows.map((r) => `${r.name}, ${r.dots}`).join('; ')}` : '';
 
@@ -244,10 +251,11 @@ export default function NameInBraille() {
               <p className="wbd-name-hint wbd-noprint" aria-live="polite">
                 {shareNote}
               </p>
-              <div className="wbd-card wbd-fit" style={fit} ref={cardRef}>
+              {/* The card repeats the braille above for print and the picture; screen readers skip it. */}
+              <div className="wbd-card wbd-fit" style={fit} ref={cardRef} aria-hidden="true">
                 <p className="wbd-card-kicker">{CARD_KICKER}</p>
                 <p className="wbd-card-print">{result.print}</p>
-                <BrailleScroll watch={result.print}>
+                <BrailleScroll watch={result.print} copy>
                   <BrailleText
                     tokens={result.tokens}
                     showLabels

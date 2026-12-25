@@ -226,6 +226,19 @@ describe('name box: the component', () => {
     expect(checkAllCells(container)).toEqual([]);
   });
 
+  test('the card copy of the braille is hidden from screen readers; its heading and buttons are not', () => {
+    const { container } = render(<NameInBraille />);
+    const card = container.querySelector('.wbd-card');
+    expect(card?.getAttribute('aria-hidden')).toBe('true');
+    // One braille picture and one dot list reach a screen reader: the name box's.
+    expect(screen.getAllByRole('img', { name: /in braille/ })).toHaveLength(1);
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'A printable name card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Print the name card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /card as a picture/ })).toBeTruthy();
+    expect(card?.querySelector('[tabindex], a, button, input')).toBeNull();
+  });
+
   test('typing a name redraws it; an unwritable name shows no braille and marks the problem', () => {
     const { container } = render(<NameInBraille />);
     typeName('Mary-Jane');
@@ -287,13 +300,16 @@ describe('name box: the component', () => {
       typeName('MacKenzie-Rose');
       const boxes = [...wide.container.querySelectorAll('.wbd-braille-scroll')];
       expect(boxes).toHaveLength(2);
-      for (const el of boxes) {
-        expect(el.getAttribute('tabindex')).toBe('0');
-        expect(el.getAttribute('role')).toBe('region');
-        expect(el.getAttribute('aria-label')).toBe('The name in braille');
-        const hint = document.getElementById(el.getAttribute('aria-describedby') ?? '');
-        expect(hint?.textContent).toBe('Scroll sideways to see the whole name.');
-      }
+      const [nameBox, cardBox] = boxes;
+      expect(nameBox.getAttribute('tabindex')).toBe('0');
+      expect(nameBox.getAttribute('role')).toBe('region');
+      expect(nameBox.getAttribute('aria-label')).toBe('The name in braille');
+      const hint = document.getElementById(nameBox.getAttribute('aria-describedby') ?? '');
+      expect(hint?.textContent).toBe('Scroll sideways to see the whole name.');
+      // The card's copy is hidden from screen readers, so it never takes focus (no focusable inside aria-hidden).
+      expect(cardBox.closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(cardBox.getAttribute('tabindex')).toBeNull();
+      expect(cardBox.getAttribute('role')).toBeNull();
       wide.unmount();
     } finally {
       for (const [key, desc] of Object.entries(original)) {
@@ -386,6 +402,48 @@ describe('the page', () => {
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(checkAllCells(container)).toEqual([]);
     expect(container.textContent).not.toContain('—');
+  });
+
+  test('the name box comes first, then lesson 1, then the day and the classroom paths (lead, 2026-12-23)', () => {
+    const { container } = render(<WorldBrailleDayPage />);
+    const order = [...container.querySelectorAll('section[id]')].map((el) => el.id);
+    expect(order.slice(0, 5)).toEqual(['top', 'write-your-name', 'name-card', 'learn-to-read-it', 'what-the-day-is']);
+    expect(container.querySelector('#learn-to-read-it a')?.getAttribute('href')).toBe('/learn/the-braille-cell');
+  });
+
+  test('the page and the card are credited to Delaney, with no studio branding', () => {
+    const { container } = render(<WorldBrailleDayPage />);
+    expect(container.querySelector('#top .wbd-byline')?.textContent).toBe(
+      'From Delaney Costello, Teacher of the Visually Impaired',
+    );
+    expect(container.querySelector('.wbd-card-note')?.textContent).toContain(
+      'From Delaney Costello at teachbraille.org.',
+    );
+    expect(container.textContent).not.toMatch(/unpossible/i);
+  });
+
+  test('the braille banner is one picture with no stops, so the name box is the first control', () => {
+    const { container } = render(<WorldBrailleDayPage />);
+    const banner = container.querySelector('#top .braille-interactive-area');
+    expect(banner?.getAttribute('role')).toBe('img');
+    expect(banner?.getAttribute('aria-label')).toBe('world braille day in braille');
+    expect(banner?.querySelectorAll('[role="button"], [tabindex]')).toHaveLength(0);
+    const firstControl = container.querySelector(
+      '.wbd-page input, .wbd-page button, .wbd-page a, .wbd-page [tabindex]',
+    );
+    expect(firstControl?.getAttribute('id')).toBe(
+      container.querySelector('#write-your-name input')?.getAttribute('id'),
+    );
+    // Other pages keep the letters to explore.
+    const home = render(<HubPage />).container;
+    expect(home.querySelectorAll('#top [role="button"]').length).toBeGreaterThan(0);
+  });
+
+  test('the hero words have no fade: they show at first paint', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'app/globals.css'), 'utf8');
+    expect(css).toMatch(
+      /\.wbd-hero h1,\s*\.wbd-hero \.intro-hero-sub,\s*\.wbd-hero \.section-label \{\s*animation: none;/,
+    );
   });
 });
 
