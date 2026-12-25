@@ -22,6 +22,8 @@ import type { Cell } from '@/lib/braille/ueb';
 import type { Emphasis } from '@/lib/braille/inventory';
 import BrailleText from '@/components/BrailleText';
 import ProseWithCells from '@/components/course/ProseWithCells';
+import LimitCheck from '@/components/course/LimitCheck';
+import { LIMIT_CHECKS } from '@/lib/limit-checks';
 import { hasLongName, lessonCharColumns } from '@/lib/grid-columns';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
@@ -452,6 +454,10 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 )}
               </p>
             </div>
+          )}
+
+          {LIMIT_CHECKS[lesson.slug] && (
+            <LimitCheck check={LIMIT_CHECKS[lesson.slug]} rightFirst={lesson.slug.length % 2 === 0} />
           )}
 
           {lesson.tip && (

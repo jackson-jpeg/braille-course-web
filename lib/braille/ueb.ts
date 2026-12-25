@@ -320,7 +320,7 @@ export const INDICATORS = {
     name: 'italic terminator',
     cells: [[4, 6], [3]],
     rule: '9.4',
-    usage: 'Ends a italic passage, or ends italic partway through a word.',
+    usage: 'Ends an italic passage, or ends italic partway through a word.',
   },
   boldPassage: {
     id: 'boldPassage',
@@ -358,7 +358,7 @@ export const INDICATORS = {
     name: 'underlined terminator',
     cells: [[4, 5, 6], [3]],
     rule: '9.4',
-    usage: 'Ends a underlined passage, or ends underlined partway through a word.',
+    usage: 'Ends an underlined passage, or ends underlined partway through a word.',
   },
 } as const satisfies Record<string, Sign>;
 
@@ -791,7 +791,13 @@ export const CONTRACTIONS: readonly Contraction[] = [
   contraction('ing', [3, 4, 6], 'strong-groupsign', '10.4.3', 'Used anywhere in a word except at the beginning.'),
 
   contraction('be', [2, 3], 'lower-wordsign', '10.5.1', LOWER_ALONE),
-  contraction('enough', [2, 6], 'lower-wordsign', '10.5.2', ALONE),
+  contraction(
+    'enough',
+    [2, 6],
+    'lower-wordsign',
+    '10.5.2',
+    'Only when it stands alone. Next to low marks it needs something with a top dot touching it too: “Take enough.” is spelled out (rule 10.5.4).',
+  ),
   contraction('were', [2, 3, 5, 6], 'lower-wordsign', '10.5.1', LOWER_ALONE),
   contraction('his', [2, 3, 6], 'lower-wordsign', '10.5.1', LOWER_ALONE),
   contraction(
@@ -799,7 +805,7 @@ export const CONTRACTIONS: readonly Contraction[] = [
     [3, 5],
     'lower-wordsign',
     '10.5.3',
-    'Used for the word “in” wherever it occurs, as long as it touches a cell with an upper dot or stands alone.',
+    'Used for the word “in” when it stands alone. Next to low marks it needs something with a top dot touching it too: “stay in.” is spelled out (rule 10.5.4).',
   ),
   contraction('was', [3, 5, 6], 'lower-wordsign', '10.5.1', LOWER_ALONE),
 
@@ -808,14 +814,26 @@ export const CONTRACTIONS: readonly Contraction[] = [
   contraction('cc', [2, 5], 'lower-groupsign', '10.6.5', 'Only between two letters inside a word.'),
   contraction('ff', [2, 3, 5], 'lower-groupsign', '10.6.5', 'Only between two letters inside a word.'),
   contraction('gg', [2, 3, 5, 6], 'lower-groupsign', '10.6.5', 'Only between two letters inside a word.'),
-  contraction('be', [2, 3], 'lower-groupsign', '10.6.2', 'Only at the beginning of a word, followed by more letters.'),
-  contraction('con', [2, 5], 'lower-groupsign', '10.6.2', 'Only at the beginning of a word, followed by more letters.'),
+  contraction(
+    'be',
+    [2, 3],
+    'lower-groupsign',
+    '10.6.1',
+    'Only when it is the first syllable of a word, with more letters after it: “become,” but not “best” (rule 10.6.1).',
+  ),
+  contraction(
+    'con',
+    [2, 5],
+    'lower-groupsign',
+    '10.6.1',
+    'Only when it is the first syllable of a word, with more letters after it: “concept” (rule 10.6.1).',
+  ),
   contraction(
     'dis',
     [2, 5, 6],
     'lower-groupsign',
-    '10.6.2',
-    'Only at the beginning of a word, followed by more letters.',
+    '10.6.1',
+    'Only when it is the first syllable of a word, with more letters after it: “distance” (rule 10.6.1).',
   ),
   contraction('en', [2, 6], 'lower-groupsign', '10.6.8', 'Used anywhere in a word.'),
   contraction('in', [3, 5], 'lower-groupsign', '10.6.8', 'Used anywhere in a word.'),

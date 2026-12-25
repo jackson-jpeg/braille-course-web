@@ -21118,3 +21118,40 @@ a.practice-btn {
     font-size: 16pt;
   }
 }
+
+/* ── Lesson: check the limit (components/course/LimitCheck.tsx) ── */
+.lesson-limit-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+.lesson-limit-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: white;
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+}
+.lesson-limit-choice:focus-visible {
+  outline: 3px solid var(--gold-text);
+  outline-offset: 2px;
+}
+.lesson-limit-letter {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.lesson-limit-choice--right {
+  border-color: var(--sage-text);
+  background: #eef5ee;
+}
+.lesson-limit-choice--wrong {
+  border-color: #a33;
+  background: #fbeeee;
+}

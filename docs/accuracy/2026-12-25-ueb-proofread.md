@@ -136,3 +136,75 @@ Items 1 to 5 and 7 to 12 are wording changes only, with no cell changing. Done o
 add a test that holds each corrected sentence to its rule.
 
 These are learner-facing lesson text, so nothing goes live without Jackson's tap. Items 6 and 13: no change.
+
+## The lead's rulings (2026-12-25 17:34Z) and what changed on the branch
+
+**Fixed, each with the rulebook's own example next to it.**
+
+- **Items 1 to 5** (agreed by both readers): all yes.
+  1. **10.5.4:** the Lower Wordsigns lesson now also names "enough" and "in", with "Take enough." and
+     "stay in.". The enough and in cards say the same.
+  2. **10.6.1:** the Lower Groupsigns lesson and the be, con and dis cards now say "first syllable", with
+     "best".
+  3. **5.9.1:** the Spelling It Out tip now says "the fewest indicators and cells", with c-h-e-e-s-e and
+     d-d-d-dictionary.
+  4. **4.5:** the Greek Letters lesson now says five letters are different and adds psi and omega.
+  5. **The opening line** now says only what ICEB says: "By 2016 every member country of the International
+     Council on English Braille, the United States among them, had adopted UEB as its national code."
+     - Source: _Rules of Unified English Braille_, Third Edition 2024, Foreword to the Third Edition, page xv:
+       "By 2016, all member countries had adopted and implemented UEB as the code of their land."
+     - The member countries the Foreword lists on the Code Maintenance Committee are Australia, Canada,
+       Ireland, New Zealand, South Africa, the United Kingdom and the United States.
+- **Fixed on the lead's word:**
+  - **Item 7:** the Words Split Across Lines lesson now names be, con, dis and ea, bb, cc, ff, gg (rules
+    10.13.9 and 10.13.10), with peanut.
+  - **Item 12:** "an italic" and "an underlined".
+
+**A third cold reader for the other single-reader items.** The third reader was given only the rule numbers and
+our sentence, and two of three decides. Silence from a reader counts as "correct as written".
+
+- The lead counted three such items. There are four (items 8 to 11), so all four went to the third reader.
+
+| Item                                                   | Reader A | Reader B | Third reader               | Decision                                                                           |
+| ------------------------------------------------------ | -------- | -------- | -------------------------- | ---------------------------------------------------------------------------------- |
+| 8. "touching a number" (Letters on Their Own)          | change   | correct  | change (6.5.2: 3b needs ⠰) | **changed**: "just before a number ... needs nothing: p7", then 3b with rule 6.5.2 |
+| 9. "those six cells" (Strong Groupsigns tip)           | correct  | change   | correct (10.2.1)           | no change                                                                          |
+| 10. "Used anywhere in a word" (strong groupsign cards) | change   | correct  | correct (10.4.1)           | no change                                                                          |
+| 11. "the last two cells of a word" (Final-Letter tip)  | change   | correct  | change (10.8.1)            | **changed**: "In the middle or at the end of a word ..."                           |
+
+**The name box keeps the apostrophe.**
+
+- A straight ' typed at the start of a word is written as an apostrophe ⠄, never as an opening quote. Rule 7.6.15
+  only says software "may" read it as a quote. A name box meets D'Angelo and O'Brien, and "'90s", but almost
+  never a quotation, and the rulebook itself writes ’90s with the apostrophe.
+
+**One check per lesson that teaches a limit** (`lib/limit-checks.ts`, shown at the end of the lesson as "Check the
+limit").
+
+- Each check is a word in print and two braille choices: the rule's answer, and what a learner who missed the
+  limit (or believed the old wording) writes.
+- After the pick, the lesson says why, with the rule.
+- Every right answer agrees with liblouis and is in the inventory. Each is the rulebook's example where the
+  rulebook prints one.
+
+| Lesson                   | Print            | Right            | The missed limit gives | Rule     |
+| ------------------------ | ---------------- | ---------------- | ---------------------- | -------- |
+| Strong Groupsigns        | ingot            | ⠔⠛⠕⠞             | ⠬⠕⠞                    | 10.4.3   |
+| Lower Groupsigns         | best             | ⠃⠑⠌              | ⠆⠌                     | 10.6.1   |
+| Middle Groupsigns        | ebb              | ⠑⠃⠃              | ⠑⠆                     | 10.6.5   |
+| Lower Wordsigns          | Take enough.     | ⠠⠞⠁⠅⠑ ⠢⠳⠣⠲       | ⠠⠞⠁⠅⠑ ⠢⠲               | 10.5.4   |
+| Final-Letter Groupsigns  | lesson           | ⠇⠑⠎⠎⠕⠝           | ⠨⠎⠕⠝                   | 10.8.1   |
+| Shortforms               | Goodacre         | ⠠⠛⠕⠕⠙⠁⠉⠗⠑        | ⠠⠛⠙⠁⠉⠗⠑                | 10.9.3   |
+| Letters on Their Own     | 3b               | ⠼⠉⠰⠃             | ⠼⠉⠃ (reads 32)         | 6.5.2    |
+| Spelling It Out          | d-d-d-dictionary | ⠰⠙⠤⠰⠙⠤⠰⠙⠤⠙⠊⠉⠰⠝⠜⠽ | ⠰⠰⠙⠤⠙⠤⠙⠤⠰⠄⠙⠊⠉⠰⠝⠜⠽      | 5.9.1    |
+| Words Split Across Lines | pea- (of peanut) | ⠏⠑⠁⠤             | ⠏⠂⠤                    | 10.13.10 |
+
+Some lessons already practise their limit with a tempting wrong choice in Contraction Sprint: Compound Words,
+Prefixes and Suffixes, Choosing Contractions ("which sign won?"), Abbreviations and the other rulebook sets.
+They get no new check.
+
+Alphabetic Wordsigns' limit ("standing alone") has no wrong spelling a learner could pick. That lesson is left as
+it is, so I'm raising it here.
+
+`__tests__/lib/limit-checks.test.tsx` holds each corrected sentence to its rule and each check to its missed
+limit.
