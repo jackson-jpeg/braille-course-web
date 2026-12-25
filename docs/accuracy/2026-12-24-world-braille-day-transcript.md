@@ -43,17 +43,6 @@ main
     button, "Print the name card"
     button, "Save the card as a picture"
     paragraph
-    paragraph, "World Braille Day, January 4"
-    paragraph, "Louis"
-    img, "Louis in braille: capital letter indicator, dot 6; letter l, dots 1, 2, 3; letter o, dots 1, 3, 5; letter u, dots 1, 3, 6; letter i, dots 2, 4; letter s, dots 2, 3, 4"
-    list
-      listitem, "capital letter indicator dot 6"
-      listitem, "letter l dots 1, 2, 3"
-      listitem, "letter o dots 1, 3, 5"
-      listitem, "letter u dots 1, 3, 6"
-      listitem, "letter i dots 2, 4"
-      listitem, "letter s dots 2, 3, 4"
-    paragraph, "Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From Delaney Costello at teachbraille.org."
   region, "Read it yourself"
     heading, "Read it yourself", level=2
     paragraph, "Every letter on the card is made from the same six dots. The free course starts with the cell itself and has you reading and writing your first letters in about ten minutes. No account, nothing to install."
@@ -273,32 +262,6 @@ main
     button, "Save the card as a picture", invalid false, focusable
       text, "Save the card as a picture"
     paragraph, live polite
-    paragraph
-      text, "WORLD BRAILLE DAY, JANUARY 4"
-    paragraph
-      text, "Louis"
-    image, "Louis in braille: capital letter indicator, dot 6; letter l, dots 1, 2, 3; letter o, dots 1, 3, 5; letter u, dots 1, 3, 6; letter i, dots 2, 4; letter s, dots 2, 3, 4"
-    list
-      listitem, level 1
-        text, "capital letter indicator"
-        text, "dot 6"
-      listitem, level 1
-        text, "letter l"
-        text, "dots 1, 2, 3"
-      listitem, level 1
-        text, "letter o"
-        text, "dots 1, 3, 5"
-      listitem, level 1
-        text, "letter u"
-        text, "dots 1, 3, 6"
-      listitem, level 1
-        text, "letter i"
-        text, "dots 2, 4"
-      listitem, level 1
-        text, "letter s"
-        text, "dots 2, 3, 4"
-    paragraph
-      text, "Uncontracted braille. These dots are printed flat: this card is for sighted learners to study, not for reading by touch. From Delaney Costello at teachbraille.org."
   region, "Read it yourself"
     heading, "Read it yourself", level 2
       text, "Read it yourself"
