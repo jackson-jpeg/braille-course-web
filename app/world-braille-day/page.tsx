@@ -69,6 +69,11 @@ export default function WorldBrailleDayPage() {
           <p className="wbd-text">
             Three ready paths made from the lessons and games already on this site. Each lesson takes about ten minutes.
           </p>
+          <p className="wbd-text">
+            Teaching on January 4 with sighted children and braille readers together? The{' '}
+            <Link href="/world-braille-day/class-pack">class pack</Link> has a twenty minute lesson, a large print
+            sheet, the same sheet as a BRF file to emboss, and an egg box braille sheet for a room with no embosser.
+          </p>
           <div className="wbd-paths">
             {CLASSROOM_PATHS.map((p) => (
               <article key={p.id} className="wbd-path" aria-labelledby={`wbd-path-${p.id}`}>

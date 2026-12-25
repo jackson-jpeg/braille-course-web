@@ -20863,3 +20863,258 @@ a.practice-btn {
     height: 10px;
   }
 }
+
+/* ── World Braille Day class pack (app/world-braille-day/class-pack) ── */
+.cp-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  color: var(--navy);
+}
+.cp-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+}
+.cp-nav a {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cp-nav [aria-current='page'] {
+  font-weight: 700;
+}
+.cp-howto,
+.cp-text,
+.cp-list {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  max-width: 44em;
+}
+.cp-howto a,
+.cp-sheet a {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cp-list {
+  padding-left: 1.4em;
+}
+.cp-list li + li {
+  margin-top: 6px;
+}
+.cp-sheet h1.cp-print {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+.cp-sheet h2.cp-print {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+  margin: 36px 0 12px;
+}
+.cp-step h3 {
+  font-size: 1.45rem;
+  margin: 28px 0 8px;
+}
+.cp-step h4 {
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 14px 0 4px;
+  color: var(--sage-text);
+}
+.cp-say li {
+  font-weight: 500;
+}
+/* Large print sheet: print at 24pt and up, braille dots under each line. */
+.cp-line {
+  margin: 0 0 22px;
+  break-inside: avoid;
+}
+.cp-line p.cp-print {
+  font-size: clamp(1.5rem, 4.2vw, 2rem);
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+.cp-line--heading h2.cp-print {
+  margin-top: 28px;
+}
+.cp-line--letters p.cp-print {
+  letter-spacing: 0.2em;
+}
+.cp-braille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 0;
+  --cp-dot: clamp(7px, 1.6vw, 11px);
+}
+.cp-braille .braille-text-word {
+  display: inline-flex;
+  margin-right: calc(var(--cp-dot) * 3);
+}
+.cp-braille .braille-text-token {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cp-braille .braille-text-cells {
+  display: inline-flex;
+}
+.cp-cell {
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--cp-dot));
+  grid-template-rows: repeat(3, var(--cp-dot));
+  gap: calc(var(--cp-dot) * 0.45);
+  margin-right: calc(var(--cp-dot) * 1.1);
+}
+.cp-dot {
+  width: var(--cp-dot);
+  height: var(--cp-dot);
+  border-radius: 50%;
+}
+.cp-dot.filled {
+  background: var(--navy);
+}
+.cp-dot.empty {
+  border: 1px solid #b9bfc9;
+}
+.cp-line--letters .cp-braille {
+  --cp-dot: clamp(10px, 2.4vw, 15px);
+}
+.cp-braille .braille-text-caption {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-top: 4px;
+  margin-right: calc(var(--cp-dot) * 1.1);
+}
+.cp-sheet-foot {
+  margin-top: 32px;
+  font-size: 1rem;
+  color: var(--sage-text);
+}
+/* Egg box sheet: the cups are the six dots, numbered; a pebble is a raised dot. */
+.cp-eggbox {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 30px);
+  grid-template-rows: repeat(3, 30px);
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid #8a6d3b;
+  border-radius: 10px;
+  background: #f6efe2;
+}
+.cp-eggbox--big {
+  grid-template-columns: repeat(2, 64px);
+  grid-template-rows: repeat(3, 64px);
+  gap: 12px;
+  padding: 14px;
+}
+.cp-cup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #8a6d3b;
+  background: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5c4520;
+}
+.cp-eggbox--big .cp-cup {
+  font-size: 1.6rem;
+}
+.cp-cup.cp-pebble {
+  background: #3d4450;
+  border-color: #3d4450;
+  color: white;
+}
+.cp-egg-key {
+  margin: 12px 0 8px;
+}
+.cp-egg-grid,
+.cp-egg-word {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 18px 14px;
+}
+.cp-egg-word {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.cp-egg-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  break-inside: avoid;
+}
+.cp-egg-letter {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.cp-egg-cups {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+@media print {
+  body:has(.cp-page) .site-nav,
+  body:has(.cp-page) nav[aria-label='Main navigation'],
+  body:has(.cp-page) .skip-link,
+  body:has(.cp-page) .footer,
+  .cp-noprint {
+    display: none !important;
+  }
+  .cp-page {
+    max-width: none;
+    padding: 0;
+    color: #000;
+  }
+  .cp-page * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cp-braille {
+    --cp-dot: 4.2mm;
+  }
+  .cp-line--letters .cp-braille {
+    --cp-dot: 5mm;
+  }
+  .cp-line p.cp-print {
+    font-size: 24pt;
+  }
+  .cp-sheet h1.cp-print {
+    font-size: 36pt;
+  }
+  .cp-sheet h2.cp-print {
+    font-size: 28pt;
+  }
+  .cp-dot.filled {
+    background: #000;
+  }
+  .cp-dot.empty {
+    border: 0.3mm solid #888;
+  }
+  .cp-text,
+  .cp-list {
+    font-size: 16pt;
+  }
+  .cp-egg-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .cp-egg-word {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .cp-egg-letter {
+    font-size: 24pt;
+  }
+  .cp-egg-cups {
+    font-size: 16pt;
+  }
+}
