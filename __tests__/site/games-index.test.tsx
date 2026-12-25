@@ -76,3 +76,10 @@ test('phone keys: letters at least 0.75rem and dots at least 6px', () => {
   expect(block).toMatch(/\.hangman-key-dot \{\s*width: 6px;\s*height: 6px;/);
   expect(block).toMatch(/\.hangman-key-letter \{\s*font-size: 0\.78rem;/);
 });
+
+test('the page says what people search for: braille games, for adults and for kids (Search Console, Nov 27 to Dec 24)', () => {
+  const page = src('app/games/page.tsx');
+  expect(page).toMatch(/<h1>\s*Braille <em>games<\/em>\s*<\/h1>/);
+  expect(page).toMatch(/For adults: /);
+  expect(page).toMatch(/For kids: /);
+});
