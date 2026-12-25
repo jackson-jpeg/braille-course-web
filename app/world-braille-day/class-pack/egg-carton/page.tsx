@@ -45,7 +45,7 @@ export default function EggCartonPage() {
         <ul className="cp-egg-word">
           <li className="cp-egg-item">
             <EggCarton cell={CAPITAL_CUPS.cell} label="Egg carton for the capital sign, in front of the L" />
-            <span className="cp-egg-letter">capital sign</span>
+            <span className="cp-egg-letter">capital</span>
             <span className="cp-egg-cups">{CAPITAL_CUPS.cups}</span>
           </li>
           {word.map((l, i) => (
@@ -56,6 +56,7 @@ export default function EggCartonPage() {
             </li>
           ))}
         </ul>
+        <p className="cp-sheet-foot">TeachBraille.org</p>
         <section className="cp-egg-alphabet" aria-labelledby="cp-egg-abc">
           <h2 id="cp-egg-abc" className="cp-print">
             The alphabet
@@ -70,7 +71,6 @@ export default function EggCartonPage() {
             ))}
           </ul>
         </section>
-        <p className="cp-sheet-foot">TeachBraille.org</p>
       </article>
     </div>
   );
