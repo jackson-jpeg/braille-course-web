@@ -1,4 +1,4 @@
-// The class pack's three pages as tagged PDFs (headings, reading order and picture descriptions kept), for
+// The class pack's four pages as tagged PDFs (headings, reading order and picture descriptions kept), for
 // teachers who print from a file. Chromium prints them from a running copy of the site.
 //   node scripts/class-pack/make-pdfs.mjs http://localhost:3190 [out-dir]
 // Check them with: pdfinfo -struct-text <file> (the structure a PDF screen reader reads).
@@ -21,18 +21,24 @@ const PAGES = [
     'world-braille-day-egg-box-sheet.pdf',
     'World Braille Day egg box braille sheet',
   ],
+  [
+    '/world-braille-day/class-pack/substitute',
+    'world-braille-day-substitute-lesson.pdf',
+    'World Braille Day: a lesson for a substitute teacher',
+    '12mm',
+  ],
 ];
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-for (const [route, file, title] of PAGES) {
+for (const [route, file, title, edge = '15mm'] of PAGES) {
   await page.goto(base + route, { waitUntil: 'networkidle' });
   await page.evaluate((t) => (document.title = t), title);
   await page.emulateMedia({ media: 'print' });
   await page.pdf({
     path: path.join(outDir, file),
     format: 'Letter',
-    margin: { top: '15mm', bottom: '15mm', left: '15mm', right: '15mm' },
+    margin: { top: edge, bottom: edge, left: edge, right: edge },
     printBackground: true,
     tagged: true,
     outline: true,

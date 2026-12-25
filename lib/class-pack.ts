@@ -4,18 +4,22 @@
  *
  * Four pieces, all built from this file so they can never disagree:
  *   1. the class sheet in large print, with every line also drawn in braille (/sheet);
- *   2. the same sheet as a BRF file for an embosser, 40 cells by 25 lines (/world-braille-day.brf);
+ *   2. the same sheet as two BRF files for an embosser, 40 cells by 25 lines: uncontracted (grade 1), the
+ *      letters the sighted children are learning, and contracted (grade 2), what a braille reader reads
+ *      every day (BRF_FILES);
  *   3. the egg box sheet: the alphabet made with six pebbles in a six-cup egg box, for a room with
  *      no embosser at all (/egg-box);
  *   4. the teacher's page: what to say, minute by minute (the pack's own page).
  *
- * Every line of braille is uncontracted UEB from lib/braille/transcribe.ts, checked against liblouis
- * through brailleInventory() like the rest of the site. The BRF is the same cells written as North
- * American Braille ASCII; __tests__/site/class-pack.test.ts checks its page size and each line, and
+ * The braille drawn on the pages is uncontracted UEB from lib/braille/transcribe.ts; the contracted
+ * file's words are built piece by piece with contractedPhrase (CONTRACTED_SPECS). Both are checked
+ * against liblouis through brailleInventory() like the rest of the site. Each BRF is those cells written
+ * as North American Braille ASCII; __tests__/site/class-pack.test.ts checks its page size and each line, and
  * scripts/braille/check-class-pack-brf.py compares it with liblouis' own BRF output.
  */
 import { type InventoryItem } from '@/lib/braille/inventory';
 import { describeCell, renderProse } from '@/lib/braille/prose';
+import { contractedPhrase } from '@/lib/braille/contracted';
 import { type BrailleToken, transcribeTokens } from '@/lib/braille/transcribe';
 import { type Cell, LETTER_CELLS } from '@/lib/braille/ueb';
 
@@ -54,6 +58,122 @@ export function sheetTokens(block: SheetBlock): BrailleToken[] {
   return transcribeTokens(block.print);
 }
 
+/** A row of letters in contracted braille: a letter standing alone other than a, i and o would read as a
+ * wordsign ("b" as "but"), so it takes the grade 1 symbol indicator (ICEB 5.7.1). */
+function letterRowSpecs(row: string): string[] {
+  return row.split(' ').flatMap((l, i) => [...(i > 0 ? ['= '] : []), ...('aio'.includes(l) ? [] : ['|g1']), `=${l}`]);
+}
+
+/**
+ * The same sheet in contracted UEB, one list of pieces per SHEET block, in the same order. Each piece is
+ * a contraction the course teaches, a plain run of print ("=..."), or an indicator; contractedPhrase
+ * checks that the pieces spell the line, and the oracle checks every line against liblouis.
+ */
+export const CONTRACTED_SPECS: readonly (readonly string[])[] = [
+  ['^world/initial-letter', '= ', '^braille/shortform', '= ', '^day/initial-letter'],
+  [
+    '^j',
+    '=anu',
+    'ar',
+    '=y 4 is ',
+    'the/strong-contraction',
+    '= bir',
+    'th',
+    'day/initial-letter',
+    '= ',
+    'of/strong-contraction',
+    '= ',
+    '^l',
+    'ou',
+    '=is ',
+    '^braille/shortform',
+    '|period',
+  ],
+  ['^the/strong-contraction', '= alphabet'],
+  letterRowSpecs('a b c d e f g h i j'),
+  letterRowSpecs('k l m n o p q r s t'),
+  letterRowSpecs('u v w x y z'),
+  ['^l', 'ou', '=is ', '^braille/shortform'],
+  [
+    '^l',
+    'ou',
+    '=is ',
+    'was/lower-wordsign',
+    '= born on ',
+    '^j',
+    '=anu',
+    'ar',
+    '=y 4, 1809, ',
+    'in/lower-wordsign',
+    '= ',
+    '^f',
+    '=r',
+    'ance/final-groupsign',
+    '|period',
+  ],
+  [
+    '=An a',
+    'cc/lower-groupsign',
+    '=id',
+    'en/lower-groupsign',
+    '=t ',
+    'wh',
+    'en/lower-groupsign',
+    '= he ',
+    'was/lower-wordsign',
+    '= 3 left ',
+    'him/shortform',
+    '= ',
+    'blind/shortform',
+    '|period',
+  ],
+  [
+    '=At 15, he made a way to r',
+    'ea/lower-groupsign',
+    '=d ',
+    'and/strong-contraction',
+    '= write ',
+    'with/strong-contraction',
+    '= six dots',
+    '|period',
+  ],
+  ['^your/shortform', '= turn'],
+  [
+    '^f',
+    'in/lower-groupsign',
+    '=d ',
+    'the/strong-contraction',
+    '= ',
+    'letter/shortform',
+    '=s ',
+    'of/strong-contraction',
+    '= ',
+    'your/shortform',
+    '= ',
+    'name/initial-letter',
+    '|period',
+    '= Write ',
+    'your/shortform',
+    '= ',
+    'name/initial-letter',
+    '= ',
+    'in/lower-wordsign',
+    '= ',
+    'braille/shortform',
+    '|period',
+  ],
+  ['=Happy bir', 'th', 'day/initial-letter', '=, ', '^l', 'ou', '=is', '|exclamation'],
+];
+
+export type BrailleGrade = 'uncontracted' | 'contracted';
+
+/** The cells of one sheet block, spaces as blank cells. */
+export function blockCells(index: number, grade: BrailleGrade): Cell[] {
+  const block = SHEET[index];
+  if (grade === 'uncontracted') return sheetTokens(block).flatMap((t) => t.cells);
+  return contractedPhrase(block.print, [...CONTRACTED_SPECS[index]]).cells;
+}
+
 /* ── The BRF file ────────────────────────────────────────────────────────── */
 
 export const BRF_CELLS_PER_LINE = 40;
@@ -74,12 +194,12 @@ export function cellsToBrailleAscii(cells: readonly Cell[]): string {
   return cells.map(cellToBrailleAscii).join('');
 }
 
-/** Words of a block as braille cells (the space between words dropped), for filling lines. */
-function brailleWords(tokens: readonly BrailleToken[]): Cell[][] {
+/** Words of a block as braille cells (the blank cell between words dropped), for filling lines. */
+function brailleWords(cells: readonly Cell[]): Cell[][] {
   const words: Cell[][] = [[]];
-  for (const t of tokens) {
-    if (t.kind === 'space') words.push([]);
-    else words[words.length - 1].push(...t.cells);
+  for (const c of cells) {
+    if (c.length === 0) words.push([]);
+    else words[words.length - 1].push(c);
   }
   return words.filter((w) => w.length > 0);
 }
@@ -110,10 +230,10 @@ function fillLines(words: readonly Cell[][], width: number, firstIndent: number,
  * the title and headings centered (a blank line before each heading), paragraphs starting in cell 3
  * with runover lines in cell 1, letter rows in cell 1. Lines carry no trailing spaces.
  */
-export function brfBodyLines(): string[] {
+export function brfBodyLines(grade: BrailleGrade): string[] {
   const out: string[] = [];
-  for (const block of SHEET) {
-    const words = brailleWords(sheetTokens(block));
+  for (const [index, block] of SHEET.entries()) {
+    const words = brailleWords(blockCells(index, grade));
     if (block.kind === 'title' || block.kind === 'heading') {
       // A centered heading leaves at least three blank cells on each side (34 cells at most).
       const text = fillLines(words, BRF_CELLS_PER_LINE - 6, 0, 0);
@@ -138,8 +258,8 @@ export function braillePageNumber(page: number): string {
  * The whole BRF: one page of 25 lines, the braille page number at the right margin of line 25 with
  * at least three blank cells before it, lines ending CR LF, the page ending with a form feed.
  */
-export function brfFile(): string {
-  const body = brfBodyLines();
+export function brfFile(grade: BrailleGrade): string {
+  const body = brfBodyLines(grade);
   if (body.length > BRF_LINES_PER_PAGE - 2) throw new Error('class pack: the sheet no longer fits one braille page');
   const lines = [...body];
   while (lines.length < BRF_LINES_PER_PAGE - 1) lines.push('');
@@ -148,7 +268,24 @@ export function brfFile(): string {
   return lines.join('\r\n') + '\r\n\f';
 }
 
-export const BRF_FILENAME = 'world-braille-day-class-sheet.brf';
+/**
+ * The two files, named so the grade comes first and nobody embosses the wrong one: "uncontracted"
+ * contains "contracted", so the names lead with grade 1 and grade 2 instead.
+ */
+export const BRF_FILES: Readonly<Record<BrailleGrade, { filename: string; label: string }>> = {
+  uncontracted: {
+    filename: 'world-braille-day-sheet-grade-1-uncontracted.brf',
+    label: 'grade 1 (uncontracted) BRF file',
+  },
+  contracted: {
+    filename: 'world-braille-day-sheet-grade-2-contracted.brf',
+    label: 'grade 2 (contracted) BRF file',
+  },
+};
+
+/** The one sentence on the teacher's page that says which child gets which file. */
+export const WHICH_FILE =
+  'A child who reads contracted braille every day gets the grade 2 file; a child who is new to braille gets the grade 1 file, the same letters the sighted children are learning.';
 
 /* ── The egg box sheet ───────────────────────────────────────────────────── */
 
@@ -205,7 +342,7 @@ export interface TeacherStep {
 
 export const MATERIALS: readonly string[] = [
   'The class sheet in large print, one for each sighted child.',
-  'The class sheet in braille, embossed from the BRF file, one for each braille reader.',
+  'The class sheet in braille, embossed from the grade 1 or grade 2 BRF file, one for each braille reader.',
   'For each pair of children: a six-cup egg box and six pebbles, buttons or dried beans.',
   'The egg box sheet, one for each pair, in large print.',
 ];
@@ -266,10 +403,17 @@ export const TEACHER_STEPS: readonly TeacherStep[] = [
 
 export function brailleInventory(): InventoryItem[] {
   const words = [EGG_BOX_WORD, 'L', ...EGG_BOX_LETTERS.map((l) => l.letter), '1'];
-  return [...SHEET.map((b) => b.print), ...words].map((print) => ({
+  const g1 = [...SHEET.map((b) => b.print), ...words].map((print) => ({
     where: 'page:class-pack',
     print,
     table: 'g1' as const,
     cells: transcribeTokens(print).flatMap((t) => t.cells),
   }));
+  const g2 = SHEET.map((b, i) => ({
+    where: 'page:class-pack:grade-2-brf',
+    print: b.print,
+    table: 'g2' as const,
+    cells: blockCells(i, 'contracted'),
+  }));
+  return [...g1, ...g2];
 }

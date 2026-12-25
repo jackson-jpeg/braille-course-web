@@ -3,7 +3,7 @@
 //   node scripts/a11y/class-pack-transcript.mjs [base] [out.md]
 // Per page and engine: A. reading order (Chromium: its own accessibility tree; WebKit: Playwright's
 // snapshot), B. keyboard alone from the top to the end of the page, every stop. Exit 1 if a picture or
-// control has no name, a pack link cannot be reached by Tab, or Enter on the BRF link does not download it.
+// control has no name, a pack link cannot be reached by Tab, or Enter on a BRF link does not download that file.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
@@ -16,6 +16,7 @@ const PAGES = [
   '/world-braille-day/class-pack',
   '/world-braille-day/class-pack/sheet',
   '/world-braille-day/class-pack/egg-box',
+  '/world-braille-day/class-pack/substitute',
 ];
 const out = [];
 let failures = 0;
@@ -102,23 +103,37 @@ for (const engine of engines) {
     }
     const want =
       route === '/world-braille-day/class-pack'
-        ? [/large print/, /a BRF file/, /egg box sheet/, /Write your names/]
+        ? [
+            /large print/,
+            /grade 1 \(uncontracted\) BRF file/,
+            /grade 2 \(contracted\) BRF file/,
+            /egg box sheet/,
+            /Write your names/,
+          ]
         : route.endsWith('/sheet')
-          ? [/BRF file/]
+          ? [/grade 1 file/, /grade 2 file/]
           : [];
     for (const w of want) if (!stops.some((s) => w.test(s))) fail(`${route}: no Tab stop matching ${w}`);
     if (route === '/world-braille-day/class-pack') {
-      await page.goto(base + route, { waitUntil: 'networkidle' });
-      for (let i = 0; i < 80; i++) {
-        await page.keyboard.press(tabKey);
-        if (/a BRF file/.test(await focused(page))) break;
+      for (const [grade, file] of [
+        ['grade 1', 'world-braille-day-sheet-grade-1-uncontracted.brf'],
+        ['grade 2', 'world-braille-day-sheet-grade-2-contracted.brf'],
+      ]) {
+        await page.goto(base + route, { waitUntil: 'networkidle' });
+        for (let i = 0; i < 80; i++) {
+          await page.keyboard.press(tabKey);
+          if (new RegExp(`${grade} \\(\\w+\\) BRF file`).test(await focused(page))) break;
+        }
+        const [got] = await Promise.all([
+          page.waitForEvent('download', { timeout: 8000 }).catch(() => null),
+          page.keyboard.press('Enter'),
+        ]);
+        if (got && got.suggestedFilename() === file) say(`\nEnter on the ${grade} BRF link: download "${file}".`);
+        else
+          fail(
+            `Enter on the ${grade} BRF link did not download ${file}${got ? ` (got ${got.suggestedFilename()})` : ''}`,
+          );
       }
-      const [got] = await Promise.all([
-        page.waitForEvent('download', { timeout: 8000 }).catch(() => null),
-        page.keyboard.press('Enter'),
-      ]);
-      if (got) say(`\nEnter on the BRF link: download "${got.suggestedFilename()}".`);
-      else fail('Enter on the BRF link did not download the file');
     }
     say();
     await ctx.close();

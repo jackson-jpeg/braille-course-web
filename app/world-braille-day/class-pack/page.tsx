@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PackNav } from '@/components/ClassPack';
-import { BRF_CELLS_PER_LINE, BRF_FILENAME, BRF_LINES_PER_PAGE, MATERIALS, TEACHER_STEPS } from '@/lib/class-pack';
+import {
+  BRF_CELLS_PER_LINE,
+  BRF_FILES,
+  BRF_LINES_PER_PAGE,
+  MATERIALS,
+  TEACHER_STEPS,
+  WHICH_FILE,
+} from '@/lib/class-pack';
 
 /*
  * The class pack's teacher page: one twenty minute World Braille Day lesson for sighted and blind
@@ -12,7 +19,7 @@ import { BRF_CELLS_PER_LINE, BRF_FILENAME, BRF_LINES_PER_PAGE, MATERIALS, TEACHE
 export const metadata: Metadata = {
   title: 'World Braille Day Class Pack: a Twenty Minute Lesson',
   description:
-    'A free twenty minute World Braille Day lesson for sighted and blind children together: a large print sheet, the same sheet as a BRF file to emboss, an egg box braille sheet and what to say.',
+    'A free twenty minute World Braille Day lesson for sighted and blind children together: a large print sheet, the same sheet as grade 1 and grade 2 BRF files to emboss, an egg box braille sheet and what to say.',
   alternates: { canonical: 'https://teachbraille.org/world-braille-day/class-pack' },
 };
 
@@ -36,9 +43,10 @@ export default function ClassPackPage() {
             <li key={m}>{m}</li>
           ))}
         </ul>
+        <p className="cp-text">{WHICH_FILE}</p>
         <p className="cp-text">
-          The BRF file is set up for {BRF_CELLS_PER_LINE} cells by {BRF_LINES_PER_PAGE} lines, the usual page on 11 by
-          11.5 inch braille paper. It is one page, in uncontracted braille.
+          Each BRF file is one page, set up for {BRF_CELLS_PER_LINE} cells by {BRF_LINES_PER_PAGE} lines, the usual page
+          on 11 by 11.5 inch braille paper.
         </p>
 
         <h2 className="cp-print">The lesson</h2>
@@ -74,12 +82,21 @@ export default function ClassPackPage() {
             <Link href="/world-braille-day/class-pack/sheet">The class sheet in large print</Link>, to print
           </li>
           <li>
-            <a href={`/class-pack/${BRF_FILENAME}`} download>
-              The class sheet in braille, a BRF file for an embosser
+            <a href={`/class-pack/${BRF_FILES.uncontracted.filename}`} download>
+              The class sheet in braille, {BRF_FILES.uncontracted.label} for an embosser
+            </a>
+          </li>
+          <li>
+            <a href={`/class-pack/${BRF_FILES.contracted.filename}`} download>
+              The class sheet in braille, {BRF_FILES.contracted.label} for an embosser
             </a>
           </li>
           <li>
             <Link href="/world-braille-day/class-pack/egg-box">The egg box sheet</Link>, to print
+          </li>
+          <li>
+            <Link href="/world-braille-day/class-pack/substitute">A thirty minute lesson for a substitute teacher</Link>
+            , no braille needed
           </li>
           <li>
             <Link href="/world-braille-day">Write your names in braille</Link> on the World Braille Day page

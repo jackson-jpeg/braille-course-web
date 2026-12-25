@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PackNav, SheetLine } from '@/components/ClassPack';
-import { BRF_FILENAME, SHEET } from '@/lib/class-pack';
+import { BRF_FILES, SHEET } from '@/lib/class-pack';
 
 /* The class sheet in large print. The same lines, in the same order, are the BRF file (lib/class-pack.ts). */
 
@@ -16,7 +16,8 @@ export default function ClassSheetPage() {
       <PackNav here="sheet" />
       <p className="cp-noprint cp-howto">
         Print this page in color or black and white; it fits on two sheets of letter paper. Braille readers get the same
-        sheet from the <a href={`/class-pack/${BRF_FILENAME}`}>BRF file</a>.
+        sheet from a BRF file: the <a href={`/class-pack/${BRF_FILES.uncontracted.filename}`}>grade 1 file</a> or the{' '}
+        <a href={`/class-pack/${BRF_FILES.contracted.filename}`}>grade 2 file</a>.
       </p>
       <article className="cp-sheet" aria-label="Class sheet">
         {SHEET.map((block, i) => (

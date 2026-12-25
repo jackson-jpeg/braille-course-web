@@ -56,11 +56,12 @@ export function EggBox({ cell, label, big = false }: { cell: Cell; label: string
   );
 }
 
-export function PackNav({ here }: { here: 'teacher' | 'sheet' | 'egg-box' }) {
+export function PackNav({ here }: { here: 'teacher' | 'sheet' | 'egg-box' | 'substitute' }) {
   const links = [
     { id: 'teacher', href: '/world-braille-day/class-pack', label: 'Teacher page' },
     { id: 'sheet', href: '/world-braille-day/class-pack/sheet', label: 'Class sheet, large print' },
     { id: 'egg-box', href: '/world-braille-day/class-pack/egg-box', label: 'Egg box sheet' },
+    { id: 'substitute', href: '/world-braille-day/class-pack/substitute', label: 'Substitute lesson' },
   ] as const;
   return (
     <nav className="cp-nav cp-noprint" aria-label="Class pack">
