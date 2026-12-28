@@ -1942,7 +1942,7 @@ export const COURSE_MODULES: CourseModule[] = [
           P(
             'The left column holds {fact:leftColumn}, top to bottom. The right column holds {fact:rightColumn}. Raising different dots makes every letter, number and symbol. Write a few to feel how position works.',
           ),
-          'This course teaches Unified English Braille (UEB), the braille code used in the United States and every other English-speaking country.',
+          'This course teaches Unified English Braille (UEB). By 2016 every member country of the International Council on English Braille, the United States among them, had adopted UEB as its national code.',
         ],
         chars: [
           letter('a', 'A single dot in the top left: {letter:a}.'),
@@ -2314,10 +2314,10 @@ export const COURSE_MODULES: CourseModule[] = [
         summary: 'Contractions written in the lower part of the cell.',
         intro: [
           'Lower groupsigns sit in the lower part of the cell, never using the top row. Each one is the shape of a letter from a to j, moved down one row; the note under each sign names its letter.',
-          `“be,” “con,” and “dis” are used only at the beginning of a word, with more letters after them: ${quoted(
+          `“be,” “con,” and “dis” are used only when they are the first syllable of a word, with more letters after them: ${quoted(
             LOWER_GROUPSIGN_WORDS.start.filter((_, i) => i % 2 === 0),
             '.',
-          )} Inside a word, write the letters: ${quoted(LOWER_GROUPSIGN_WORDS.notAtStart)} are spelled out.`,
+          )} When the word only starts with those letters, write the letters: in “best” the first syllable is not “be,” so it is b, e, then “st” (rule 10.6.1). Inside a word, write the letters: ${quoted(LOWER_GROUPSIGN_WORDS.notAtStart)} are spelled out.`,
           `“en” and “in” are used anywhere in a word: ${quoted(LOWER_GROUPSIGN_WORDS.anywhere, '.')}`,
           `Write all five below, then read ${Object.values(LOWER_GROUPSIGN_WORDS).flat().length} words.`,
         ],
@@ -2372,6 +2372,7 @@ export const COURSE_MODULES: CourseModule[] = [
               ' ',
             )} and “${LOWER_WORDSIGN_TWINS[LOWER_WORDSIGN_TWINS.length - 1][1]}” from Lower Groupsigns. Here are the other ${NUMBER_WORDS[LOWER_WORDSIGN_DRILL.length].toLowerCase()}.`,
           `Each one means the whole word only when the word stands alone. ${andList(LOWER_WORDSIGNS_NOT_NEXT_TO_LOWER.map((w, i) => (i === 0 ? w[0].toUpperCase() + w.slice(1) : w)))} have one more limit: next to a period, comma or other mark that is also low in the cell, the sign is not used. So “${LOWER_WORDSIGN_EXAMPLES.alone.word}” uses the sign, but “${LOWER_WORDSIGN_EXAMPLES.beforePeriod.word}” at the end of a sentence is written h, i, s, then the period.`,
+          '“enough” and “in” have a limit too. Next to low marks, they are used only if something with a top dot also touches them. At the end of a sentence nothing does: “Take enough.” spells enough with the groupsigns en, ou and gh, and “stay in.” ends with the letters i, n (rule 10.5.4).',
         ],
         // The rule is in the intro once; each card keeps only its shape hint.
         chars: LOWER_WORDSIGN_DRILL.map((w) => contractionItem(w, 'lower-wordsign', '')),
@@ -2395,7 +2396,7 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'final-groupsigns' },
-        tip: 'When the last two cells of a word start with one of these two shapes, read them together as an ending. Next come two-cell signs for whole words.',
+        tip: 'In the middle or at the end of a word, when one of these two shapes comes before one of the letters taught here, read the two cells together as one group of letters. Next come two-cell signs for whole words.',
       },
       {
         slug: 'initial-letter-contractions',
@@ -2533,7 +2534,7 @@ export const COURSE_MODULES: CourseModule[] = [
             'The {name:grade1Symbol} ({dots:grade1Symbol}) says “the next cell is a plain letter, not a contraction.” You need it whenever a letter stands alone, with a space or punctuation on each side: a list of letters, an initial, “plan b.”',
           ),
           `${WORDSIGN_LETTERS.length} letters, b to z without i and o, are alphabetic wordsigns, so a lone one takes the indicator. a, i and o never need it, because on their own they have no contraction meaning (rule 5.2.1).`,
-          'With a capital, the grade 1 indicator comes first, then the capital indicator, as in “Mrs X” (rule 5.8.1). Inside a word, or touching a number, a letter is not standing alone and needs nothing: “p7.”',
+          'With a capital, the grade 1 indicator comes first, then the capital indicator, as in “Mrs X” (rule 5.8.1). Inside a word, or written just before a number, a letter is not standing alone and needs nothing: “p7.” Just after a number it is different: a letter from a to j needs the grade 1 indicator, or “3b” would read as 32 (rule 6.5.2).',
           'Letter groups need it too when they would read as a shortform: “al” on its own is the shortform for “also,” so the letters al take the grade 1 indicator (rule 5.7.2).',
           `Write the indicator and three lone letters below, then read ${GRADE1_EXAMPLES.length} examples, every one printed in the rulebook under rule 5.2.1 or 5.7.`,
         ],
@@ -2602,7 +2603,7 @@ export const COURSE_MODULES: CourseModule[] = [
         practiceGameId: 'contraction-sprint',
         practiceGameLabel: 'Contraction Sprint',
         practiceGameProps: { focus: 'spelling' },
-        tip: 'Count the lone letters. One or two: a grade 1 indicator before each. More: one word indicator at the start, and a terminator if the word goes on in contracted braille. Next, abbreviations.',
+        tip: 'Use the fewest indicators and cells (rule 5.9.1). Often that is one word indicator at the start, as in c-h-e-e-s-e. But in d-d-d-dictionary a grade 1 indicator before each d is shorter than a word indicator and a terminator. Next, abbreviations.',
       },
       {
         slug: 'abbreviations',
@@ -2645,7 +2646,7 @@ export const COURSE_MODULES: CourseModule[] = [
             'In printed braille, a word too long for the end of a line is divided with a {name:hyphen} ({dots:hyphen}), and the rest goes on the next line (ICEB rule 10.13). Divide between syllables, even when that loses a contraction.',
           ),
           'A contraction that only works for a whole word is not used for a part. “child” in childlike is not the wordsign for “child,” and a shortform is never split.',
-          'Some groupsigns cannot start the new line: “ing,” “con,” and the final-letter groupsigns such as “ful.” And a run of lower signs before the hyphen needs a sign with upper dots, or its last lower groupsign is spelled out.',
+          'Some groupsigns cannot start the new line: “ing,” the final-letter groupsigns such as “ful,” and “be,” “con” and “dis,” which are not used just before the hyphen either. “ea,” “bb,” “cc,” “ff” and “gg” are not used on either side of the split: “peanut” ends the line with p, e, a, hyphen (rules 10.13.9 and 10.13.10). And a run of lower signs before the hyphen needs a sign with upper dots, or its last lower groupsign is spelled out.',
           `Write the hyphen below, then read ${DIVIDED_WORDS.length} divided words, every one printed in the rulebook (rules 10.13.1 to 10.13.12). Each shows its two lines.`,
         ],
         chars: [signItem(PUNCTUATION.hyphen, 'At the end of the first line: {dots:hyphen}.')],
@@ -2845,7 +2846,7 @@ export const COURSE_MODULES: CourseModule[] = [
             'A Greek letter in English text is two cells (ICEB rule 4.5): {fact:greekPrefix}, then a cell. For most letters the second cell is the English letter of the same sound: pi is {fact:greekPrefix}, then p, and sigma is {fact:greekPrefix}, then s.',
           ),
           P(
-            'Three are different. Eta uses the cell for “wh” ({dots:greek-eta}), theta the cell for “th” ({dots:greek-theta}), and chi the cell for “and” ({dots:greek-chi}).',
+            'Five are different. Eta uses the cell for “wh” ({dots:greek-eta}), theta the cell for “th” ({dots:greek-theta}), chi the cell for “and” ({dots:greek-chi}), psi the letter y ({dots:greek-psi}) and omega the letter w ({dots:greek-omega}).',
           ),
           P(
             'Capitals work as they do in English. One capital Greek letter takes the {name:capitalLetter} first; a run of them, as in a club name like ΦΒΚ, takes the {name:capitalWord}.',

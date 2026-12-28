@@ -20863,3 +20863,558 @@ a.practice-btn {
     height: 10px;
   }
 }
+
+/* ── World Braille Day class pack (app/world-braille-day/class-pack) ── */
+.cp-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  color: var(--navy);
+}
+.cp-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+}
+.cp-nav a {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cp-nav [aria-current='page'] {
+  font-weight: 700;
+}
+.cp-howto,
+.cp-text,
+.cp-list {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  max-width: 44em;
+}
+.cp-howto a,
+.cp-sheet a {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cp-list {
+  padding-left: 1.4em;
+}
+.cp-list li + li {
+  margin-top: 6px;
+}
+.cp-sheet h1.cp-print {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+.cp-sheet h2.cp-print {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+  margin: 36px 0 12px;
+}
+.cp-step h3 {
+  font-size: 1.45rem;
+  margin: 28px 0 8px;
+}
+.cp-step h4 {
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 14px 0 4px;
+  color: var(--sage-text);
+}
+.cp-say li {
+  font-weight: 500;
+}
+/* Large print sheet: print at 24pt and up, braille dots under each line. */
+.cp-line {
+  margin: 0 0 22px;
+  break-inside: avoid;
+}
+.cp-line p.cp-print {
+  font-size: clamp(1.5rem, 4.2vw, 2rem);
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+.cp-line--heading h2.cp-print {
+  margin-top: 28px;
+}
+.cp-line--letters p.cp-print {
+  letter-spacing: 0.2em;
+}
+.cp-braille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 0;
+  --cp-dot: clamp(7px, 1.6vw, 11px);
+}
+.cp-braille .braille-text-word {
+  display: inline-flex;
+  margin-right: calc(var(--cp-dot) * 3);
+}
+.cp-braille .braille-text-token {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cp-braille .braille-text-cells {
+  display: inline-flex;
+}
+.cp-cell {
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--cp-dot));
+  grid-template-rows: repeat(3, var(--cp-dot));
+  gap: calc(var(--cp-dot) * 0.45);
+  margin-right: calc(var(--cp-dot) * 1.1);
+}
+.cp-dot {
+  width: var(--cp-dot);
+  height: var(--cp-dot);
+  border-radius: 50%;
+}
+.cp-dot.filled {
+  background: var(--navy);
+}
+.cp-dot.empty {
+  border: 1px solid #b9bfc9;
+}
+.cp-line--letters .cp-braille {
+  --cp-dot: clamp(10px, 2.4vw, 15px);
+}
+.cp-braille .braille-text-caption {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-top: 4px;
+  margin-right: calc(var(--cp-dot) * 1.1);
+}
+.cp-sheet-foot {
+  margin-top: 32px;
+  font-size: 1rem;
+  color: var(--sage-text);
+}
+/* Egg carton sheet: the cups are the six dots, numbered; a pebble is a raised dot. */
+.cp-eggcarton {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 30px);
+  grid-template-rows: repeat(3, 30px);
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid #8a6d3b;
+  border-radius: 10px;
+  background: #f6efe2;
+}
+.cp-eggcarton--big {
+  grid-template-columns: repeat(2, 64px);
+  grid-template-rows: repeat(3, 64px);
+  gap: 12px;
+  padding: 14px;
+}
+.cp-cup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #8a6d3b;
+  background: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5c4520;
+}
+.cp-eggcarton--big .cp-cup {
+  font-size: 1.6rem;
+}
+.cp-cup.cp-pebble {
+  background: #3d4450;
+  border-color: #3d4450;
+  color: white;
+}
+.cp-egg-key {
+  margin: 12px 0 8px;
+}
+.cp-egg-grid,
+.cp-egg-word {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 18px 14px;
+}
+.cp-egg-word {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.cp-egg-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  break-inside: avoid;
+}
+.cp-egg-letter {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.cp-egg-cups {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.cp-sub .cp-step h3 {
+  font-size: 1.35rem;
+}
+.cp-sources {
+  overflow-wrap: anywhere;
+}
+.cp-qa {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  max-width: 44em;
+  margin: 0;
+}
+.cp-qa div + div {
+  margin-top: 12px;
+}
+.cp-qa dt {
+  font-weight: 700;
+}
+.cp-qa dd {
+  margin: 0;
+}
+.cp-cite a {
+  color: var(--gold-text);
+}
+.cp-printonly {
+  display: none;
+}
+@media print {
+  body:has(.cp-page) .site-nav,
+  body:has(.cp-page) nav[aria-label='Main navigation'],
+  body:has(.cp-page) .skip-link,
+  body:has(.cp-page) .footer,
+  .cp-noprint {
+    display: none !important;
+  }
+  .cp-page {
+    max-width: none;
+    padding: 0;
+    color: #000;
+  }
+  .cp-page * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cp-braille {
+    --cp-dot: 4.2mm;
+  }
+  .cp-line--letters .cp-braille {
+    --cp-dot: 5mm;
+  }
+  .cp-line p.cp-print {
+    font-size: 24pt;
+  }
+  .cp-sheet h1.cp-print {
+    font-size: 36pt;
+  }
+  .cp-sheet h2.cp-print {
+    font-size: 28pt;
+  }
+  .cp-dot.filled {
+    background: #000;
+  }
+  .cp-dot.empty {
+    border: 0.3mm solid #888;
+  }
+  .cp-text,
+  .cp-list {
+    font-size: 16pt;
+  }
+  /* The substitute lesson is two pages of large print: 18pt text, nothing smaller. */
+  .cp-sub .cp-text,
+  .cp-sub .cp-list,
+  .cp-sub .cp-qa {
+    font-size: 18pt;
+    line-height: 1.17;
+    max-width: none;
+  }
+  .cp-sub .cp-text {
+    margin: 0 0 6pt;
+  }
+  .cp-sub .cp-qa div + div,
+  .cp-sub .cp-list li + li {
+    margin-top: 3pt;
+  }
+  .cp-sub .cp-qa dt,
+  .cp-sub .cp-qa dd {
+    display: inline;
+  }
+  .cp-sub .cp-printonly {
+    display: inline;
+  }
+  .cp-sub .wbd-byline {
+    font-size: 18pt;
+    margin: 0 0 4pt;
+  }
+  .cp-sub h1.cp-print {
+    font-size: 24pt;
+    margin: 0 0 2pt;
+  }
+  .cp-sub h2.cp-print {
+    font-size: 20pt;
+    margin: 8pt 0 2pt;
+  }
+  .cp-sub .cp-step h3 {
+    font-size: 18pt;
+    margin: 5pt 0 0;
+  }
+  .cp-sub .cp-step,
+  .cp-sub .cp-qa div {
+    break-inside: avoid;
+  }
+  .cp-egg-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .cp-egg-word {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .cp-egg-letter {
+    font-size: 24pt;
+  }
+  .cp-egg-cups {
+    font-size: 16pt;
+  }
+}
+
+/* ── Lesson: check the limit (components/course/LimitCheck.tsx) ── */
+.lesson-limit-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+.lesson-limit-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: white;
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+}
+.lesson-limit-choice:focus-visible {
+  outline: 3px solid var(--gold-text);
+  outline-offset: 2px;
+}
+.lesson-limit-letter {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.lesson-limit-choice--right {
+  border-color: var(--sage-text);
+  background: #eef5ee;
+}
+.lesson-limit-choice--wrong {
+  border-color: #a33;
+  background: #fbeeee;
+}
+
+/* Class pack, one-sheet class sheet and two-page egg carton sheet (the lead, 2026-12-25): sizes in print are fixed
+   in millimetres so each sheet lands on its pages; screen sizes follow the window. */
+.cp-subtitle {
+  font-size: 1.3rem;
+  margin: 0 0 20px;
+}
+.cp-alphabet,
+.cp-word {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.cp-alphabet {
+  --cp-dot: clamp(12px, 2.6vw, 18px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 22px 12px;
+}
+.cp-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  break-inside: avoid;
+}
+.cp-cap .cp-cell {
+  margin-right: 0;
+}
+.cp-cap-text {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.cp-words {
+  --cp-dot: clamp(11px, 2.4vw, 16px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 44px;
+  margin: 8px 0 12px;
+}
+.cp-word {
+  display: flex;
+  gap: 14px;
+}
+.cp-word .cp-cap-text {
+  font-size: 1.3rem;
+}
+.cp-write {
+  --cp-dot: clamp(18px, 4.4vw, 30px);
+  display: grid;
+  grid-template-columns: repeat(5, max-content);
+  gap: 22px 26px;
+  margin: 12px 0 18px;
+}
+.cp-write .cp-cell {
+  margin-right: 0;
+}
+.cp-write .cp-dot.empty {
+  border: 2px solid #555;
+}
+@media (max-width: 560px) {
+  .cp-write {
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+@media print {
+  .cp-onesheet h1.cp-print {
+    font-size: 34pt;
+    margin: 0 0 2mm;
+  }
+  .cp-onesheet h2.cp-print {
+    font-size: 26pt;
+    margin: 0 0 3mm;
+  }
+  .cp-onesheet h2.cp-print + .cp-text,
+  .cp-onesheet .cp-text + h2.cp-print {
+    margin-top: 6mm;
+  }
+  .cp-subtitle {
+    font-size: 18pt;
+    margin: 0 0 8mm;
+  }
+  .cp-side--back {
+    break-before: page;
+  }
+  .cp-alphabet {
+    --cp-dot: 5.5mm;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7mm 4mm;
+  }
+  .cp-cap-text {
+    font-size: 24pt;
+  }
+  .cp-words {
+    --cp-dot: 5mm;
+    gap: 6mm 12mm;
+    margin: 2mm 0 4mm;
+  }
+  .cp-word {
+    gap: 4mm;
+  }
+  .cp-word .cp-cap-text {
+    font-size: 18pt;
+  }
+  .cp-write {
+    --cp-dot: 8.5mm;
+    gap: 7mm 9mm;
+    margin: 3mm 0 4mm;
+  }
+  .cp-write .cp-dot.empty {
+    border: 0.5mm solid #444;
+  }
+  .cp-onesheet .cp-text {
+    font-size: 18pt;
+    margin: 0;
+  }
+  .cp-onesheet .cp-sheet-foot {
+    font-size: 14pt;
+    margin: 0;
+  }
+
+  /* Egg carton sheet: page 1 how to and "Spell louis"; page 2 all 26 letters. */
+  .cp-egg-alphabet {
+    break-before: page;
+  }
+  .cp-eggcarton {
+    grid-template-columns: repeat(2, 7mm);
+    grid-template-rows: repeat(3, 7mm);
+    gap: 1.5mm;
+    padding: 2mm;
+  }
+  .cp-eggcarton--big {
+    grid-template-columns: repeat(2, 15mm);
+    grid-template-rows: repeat(3, 15mm);
+    gap: 4mm;
+    padding: 4mm;
+  }
+  .cp-cup {
+    font-size: 10pt;
+  }
+  .cp-eggcarton--big .cp-cup {
+    font-size: 20pt;
+  }
+  .cp-egg-grid,
+  .cp-egg-word {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5mm 3mm;
+  }
+  .cp-page--egg .cp-egg-cups {
+    display: none;
+  }
+  .cp-page--egg h2.cp-print {
+    margin: 4mm 0 3mm;
+  }
+  .cp-page--egg .cp-text {
+    margin: 0 0 3mm;
+  }
+}
+
+/* Teacher page and substitute lesson on two sides each (the lead, 2026-12-25). */
+.cp-printonly-block {
+  display: none;
+}
+@media print {
+  .cp-printonly-block {
+    display: block;
+  }
+  .cp-page--teacher .cp-text,
+  .cp-page--teacher .cp-list {
+    line-height: 1.3;
+    max-width: none;
+  }
+  .cp-page--teacher .cp-list li + li {
+    margin-top: 2pt;
+  }
+  .cp-page--teacher h1.cp-print {
+    font-size: 30pt;
+  }
+  .cp-page--teacher h2.cp-print {
+    font-size: 22pt;
+    margin: 10pt 0 4pt;
+  }
+  .cp-page--teacher .cp-step h3 {
+    font-size: 18pt;
+    margin: 8pt 0 2pt;
+  }
+  .cp-page--teacher .cp-step {
+    break-inside: avoid;
+  }
+  .cp-page--teacher .wbd-byline {
+    margin: 0 0 4pt;
+  }
+}

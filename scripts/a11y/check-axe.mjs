@@ -26,6 +26,10 @@ const pages = [
   '/summer',
   '/support',
   '/world-braille-day',
+  '/world-braille-day/class-pack',
+  '/world-braille-day/class-pack/sheet',
+  '/world-braille-day/class-pack/egg-carton',
+  '/world-braille-day/class-pack/substitute',
   ...slugs.map((s) => `/learn/${s}`),
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
