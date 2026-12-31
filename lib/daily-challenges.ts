@@ -81,8 +81,13 @@ function pickGame(rng: () => number, exclude: GameId[]): GameId {
   return pool[pool.length - 1].gameId;
 }
 
-/** Generate challenge templates per game type */
-function generateChallenge(gameId: GameId, rng: () => number, index: number): DailyChallenge {
+/** "a" or "an" before a number as it is said aloud: an eight, an eleven, an eighteen, an eighty; a ten, a hundred and ten. */
+export function articleFor(n: number): 'a' | 'an' {
+  return /^(8\d*|11|18)$/.test(String(n)) ? 'an' : 'a';
+}
+
+/** Generate challenge templates per game type (exported so the tests can walk every number it can pick) */
+export function generateChallenge(gameId: GameId, rng: () => number, index: number): DailyChallenge {
   const label = GAME_LABELS[gameId];
   const id = `${gameId}-${index}`;
 
@@ -93,7 +98,7 @@ function generateChallenge(gameId: GameId, rng: () => number, index: number): Da
         id,
         gameId,
         title: `${target}-Streak`,
-        description: `Get a ${target}-streak in ${label}`,
+        description: `Get ${articleFor(target)} ${target}-streak in ${label}`,
         target,
         xp: target * 3,
         type: 'streak',
