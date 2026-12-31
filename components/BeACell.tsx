@@ -69,17 +69,17 @@ export default function BeACell() {
           ))}
         </div>
       )}
-      <p className="bc-status" role="status">
-        {right && !last && `Yes, ${r.letter}.`}
-        {right && last && 'Yes, s. The letters spell louis. Happy birthday, Louis Braille!'}
-        {wrong && `The letter ${wrong.letter} is ${wrong.seats}. Try again.`}
-      </p>
       <p className="bc-found" aria-label={found.length ? `Letters so far: ${found.join(', ')}` : 'No letters yet'}>
         {CELL_ROUNDS.map((x, i) => (
           <span key={x.letter} aria-hidden="true" className="bc-slot">
             {i < found.length ? x.letter : ''}
           </span>
         ))}
+      </p>
+      <p className="bc-status" role="status">
+        {right && !last && `Yes, ${r.letter}.`}
+        {right && last && 'Yes, s. The letters spell louis. Happy birthday, Louis Braille!'}
+        {wrong && `The letter ${wrong.letter} is ${wrong.seats}. Try again.`}
       </p>
     </section>
   );

@@ -21531,8 +21531,8 @@ a.practice-btn {
   outline-offset: 3px;
 }
 .bc-status {
-  min-height: 3.2em;
-  margin: 14px 0 6px;
+  min-height: 1.6em;
+  margin: 14px 0 0;
   font-size: 1.1rem;
   line-height: 1.6;
 }
@@ -21540,15 +21540,18 @@ a.practice-btn {
   display: flex;
   justify-content: center;
   gap: 10px;
-  margin: 0;
+  margin: 8px 0 0;
 }
 .bc-slot {
   width: 40px;
-  height: 46px;
+  height: 40px;
   border-bottom: 3px solid var(--navy);
   font-size: 1.8rem;
   font-weight: 700;
-  line-height: 46px;
+  line-height: 40px;
+}
+.bc-page .wbd-print-btn {
+  margin-top: 20px;
 }
 .bc-rounds {
   list-style: none;
