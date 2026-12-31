@@ -33,12 +33,11 @@ export default function GamesPage() {
           <BrailleHero word="INTERACTIVE" easterEggs />
           <div className="section-label">Interactive Learning</div>
           <h1>
-            Braille <em>Interactive</em>
+            Braille <em>games</em>
           </h1>
-          <p className="games-hero-sub">Practice and build your braille skills with {GAMES.length} games.</p>
+          <p className="games-hero-sub">{GAMES.length} free games for adults and kids. No account.</p>
           <p className="games-hero-practice">
-            New to the letters? Start with <Link href="/practice">Meet the Six</Link>, a guided path through the whole
-            alphabet.
+            New to the letters? Start with <Link href="/practice">Meet the Six</Link>.
           </p>
           <StreakBadge />
           <CourseNudge />
