@@ -26,6 +26,7 @@ import { brailleInventory as sentenceDecoderInventory } from '../games/sentence-
 import { brailleInventory as practicePathInventory } from '../games/path';
 import { brailleInventory as worldBrailleDayInventory } from '../world-braille-day';
 import { brailleInventory as classPackInventory } from '../class-pack';
+import { brailleInventory as beACellInventory } from '../be-a-cell';
 import { brailleInventory as limitChecksInventory } from '../limit-checks';
 import { DISCREPANCIES } from './discrepancies';
 import { VERIFICATION_SAMPLES } from './verification-samples';
@@ -110,6 +111,7 @@ const SOURCES: (() => InventoryItem[])[] = [
   practicePathInventory,
   worldBrailleDayInventory,
   classPackInventory,
+  beACellInventory,
   limitChecksInventory,
 ];
 

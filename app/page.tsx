@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import BrailleHero from '@/components/BrailleHero';
 import Footer from '@/components/Footer';
 import { PRICING } from '@/lib/pricing';
-import { isWorldBrailleDay, isWorldBrailleDaySeason } from '@/lib/world-braille-day';
+import { isWorldBrailleDay, isWorldBrailleDaySeason, isWorldBrailleWeek } from '@/lib/world-braille-day';
 import Link from 'next/link';
 import StartCourseLink from '@/components/course/StartCourseLink';
 import { ALL_LESSONS } from '@/lib/course-curriculum';
@@ -11,7 +11,7 @@ import { ALL_LESSONS } from '@/lib/course-curriculum';
 const START_LESSONS = ALL_LESSONS.map(({ slug, title }) => ({ slug, title }));
 
 // Regenerated hourly so the World Braille Day link appears on December 1 and goes on February 1,
-// and the banner shows on January 4, without a deploy.
+// and the World Braille Day face shows from January 4 to 10, without a deploy.
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
@@ -31,12 +31,13 @@ export const metadata: Metadata = {
 export default function HubPage() {
   const now = new Date();
   const brailleDay = isWorldBrailleDay(now);
+  const brailleWeek = isWorldBrailleWeek(now);
   return (
     <>
       {/* ========== HUB HERO ========== */}
       <section className="hub-hero" id="top">
         <div className="hub-hero-content">
-          <BrailleHero />
+          {brailleWeek ? <BrailleHero word="WORLD BRAILLE DAY" /> : <BrailleHero />}
 
           {/* Photo spot: Delaney's portrait goes here, above her name, once she picks one (.hub-hero-photo). */}
 
@@ -48,18 +49,24 @@ export default function HubPage() {
 
           <p className="hub-hero-subtitle">Braille Instruction &amp; TVI Services</p>
 
-          {brailleDay && (
+          {brailleWeek && (
             <aside className="hub-hero-day" aria-label="World Braille Day">
-              <p className="hub-hero-day-title">Today is World Braille Day</p>
-              <p className="hub-hero-day-text">
-                January 4 is Louis Braille&apos;s birthday. Write your name in braille and share the card.
+              <p className="hub-hero-day-title">
+                {brailleDay ? 'Today is World Braille Day' : 'World Braille Day: join in this week'}
               </p>
-              <Link href="/world-braille-day" className="hub-hero-day-link">
-                Write your name in braille
+              <p className="hub-hero-day-text">
+                January 4 is Louis Braille&apos;s birthday. In five minutes, six children can become a braille cell and
+                spell a name.
+              </p>
+              <Link href="/world-braille-day/five-minutes" className="hub-hero-day-link">
+                Be a braille cell
               </Link>
+              <p className="hub-hero-day-more">
+                <Link href="/world-braille-day">Write your name in braille</Link>
+              </p>
             </aside>
           )}
-          {!brailleDay && isWorldBrailleDaySeason(now) && (
+          {!brailleWeek && isWorldBrailleDaySeason(now) && (
             <p className="hub-hero-season">
               <Link href="/world-braille-day">World Braille Day is January 4. Write your name in braille.</Link>
             </p>

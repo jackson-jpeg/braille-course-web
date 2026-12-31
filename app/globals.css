@@ -3378,7 +3378,7 @@ summary.faq-question::after {
   text-underline-offset: 3px;
 }
 
-/* Home hero: the World Braille Day callout, January 4 only (lib/world-braille-day.ts). */
+/* Home hero: the World Braille Day callout, January 4 to 10 (lib/world-braille-day.ts). */
 .hub-hero-day {
   max-width: 460px;
   margin: 0 auto 28px;
@@ -21416,5 +21416,254 @@ a.practice-btn {
   }
   .cp-page--teacher .wbd-byline {
     margin: 0 0 4pt;
+  }
+}
+
+/* ── Be a braille cell (app/world-braille-day/five-minutes) ── */
+.bc-how {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 16px 36px;
+  align-items: start;
+  margin: 28px 0 8px;
+}
+.bc-how .cp-list {
+  margin: 0;
+}
+.bc-map {
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+.bc-map figcaption,
+.bc-map p {
+  margin: 0;
+}
+.bc-cell {
+  --bc-seat: 76px;
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--bc-seat));
+  grid-template-rows: repeat(3, var(--bc-seat));
+  gap: calc(var(--bc-seat) * 0.2);
+}
+.bc-cell--map {
+  --bc-seat: 52px;
+  margin: 10px 0;
+}
+.bc-cell--small {
+  --bc-seat: 30px;
+}
+.bc-seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--navy);
+  background: white;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: calc(var(--bc-seat) * 0.45);
+  line-height: 1;
+}
+.bc-seat.filled {
+  background: var(--navy);
+  color: white;
+}
+.bc-play {
+  max-width: 460px;
+  margin: 32px auto 8px;
+  padding: 24px 20px;
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-md);
+  background: var(--gold-soft);
+  text-align: center;
+}
+.bc-play-title {
+  font-family: var(--font-heading), 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  margin: 0;
+}
+.bc-count {
+  margin: 2px 0 16px;
+  color: var(--text-secondary);
+}
+.bc-call {
+  margin: 16px 0 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.bc-call:focus {
+  outline: none;
+}
+.bc-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.bc-ask {
+  flex-basis: 100%;
+  margin: 0;
+}
+.bc-choice,
+.bc-next {
+  min-width: 72px;
+  min-height: 60px;
+  padding: 8px 22px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--navy);
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bc-next {
+  background: var(--navy);
+  color: white;
+  font-size: 1.2rem;
+}
+.bc-choice:focus-visible,
+.bc-next:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+.bc-status {
+  min-height: 3.2em;
+  margin: 14px 0 6px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.bc-found {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+}
+.bc-slot {
+  width: 40px;
+  height: 46px;
+  border-bottom: 3px solid var(--navy);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 46px;
+}
+.bc-rounds {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 24px 12px;
+}
+.bc-rounds li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  break-inside: avoid;
+}
+.bc-round-seats {
+  font-size: 1.05rem;
+  text-align: center;
+}
+.bc-line {
+  width: 48px;
+  height: 34px;
+  border-bottom: 2px solid var(--navy);
+}
+.hub-hero-day-more {
+  margin: 12px 0 0;
+}
+.hub-hero-day-more a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .bc-how {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .bc-page h1.cp-print {
+    font-size: 30pt;
+    margin: 0 0 1mm;
+  }
+  .bc-page h2.cp-print {
+    font-size: 18pt;
+    margin: 5mm 0 2mm;
+  }
+  .bc-page .cp-subtitle {
+    font-size: 14pt;
+    margin: 0;
+  }
+  .bc-page .wbd-byline {
+    font-size: 13pt;
+    margin: 0;
+    color: #000;
+  }
+  .bc-how {
+    grid-template-columns: max-content 1fr;
+    gap: 0 8mm;
+    margin: 4mm 0 2mm;
+  }
+  .bc-page .cp-list,
+  .bc-page .cp-text {
+    font-size: 13pt;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .bc-map {
+    font-size: 11pt;
+    color: #000;
+  }
+  .bc-cell--map {
+    --bc-seat: 12mm;
+    margin: 2mm 0;
+  }
+  .bc-cell--small {
+    --bc-seat: 7.5mm;
+  }
+  .bc-seat {
+    border: 0.4mm solid #000;
+    color: #000;
+  }
+  .bc-seat.filled {
+    background: #000;
+    color: #fff;
+  }
+  .bc-rounds {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0 3mm;
+  }
+  .bc-rounds li {
+    gap: 1.5mm;
+  }
+  .bc-round-seats {
+    font-size: 11pt;
+  }
+  .bc-line {
+    width: 16mm;
+    height: 9mm;
+    border-bottom: 0.4mm solid #000;
+  }
+  .bc-page .cp-alphabet {
+    --cp-dot: 2.6mm;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 4mm 1mm;
+  }
+  .bc-page .cp-cap {
+    gap: 1mm;
+  }
+  .bc-page .cp-cap-text {
+    font-size: 15pt;
+  }
+  .bc-page .cp-sheet-foot {
+    font-size: 11pt;
+    margin: 5mm 0 0;
+    color: #000;
   }
 }

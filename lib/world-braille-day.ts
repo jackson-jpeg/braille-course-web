@@ -227,5 +227,15 @@ export function isWorldBrailleDay(now: Date): boolean {
   return t >= Date.UTC(y, 0, 4, 5) && t < Date.UTC(y, 0, 5, 10);
 }
 
+/**
+ * January 4 to 10 as lived in the United States: midnight Eastern on the 4th to midnight Hawaii at the end of the
+ * 10th. The home page wears its World Braille Day face in this window, any year, with no deploy.
+ */
+export function isWorldBrailleWeek(now: Date): boolean {
+  const y = now.getUTCFullYear();
+  const t = now.getTime();
+  return t >= Date.UTC(y, 0, 4, 5) && t < Date.UTC(y, 0, 11, 10);
+}
+
 /** The iPhone and iPad app on the App Store. */
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6833681749';
