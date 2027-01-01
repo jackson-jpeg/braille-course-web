@@ -11,6 +11,12 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [ ] WAITING, not live: World Braille Day "Be a braille cell" (branch `wbd-week`, 321e9ac, the lead's PASS 2026-12-31). Build and 3,074 tests passed. Left: axe, geometry, oracle. File one Jackson item only after Delaney's yes reaches us through Jackson. Live before Monday 2027-01-04 08:00 Eastern.
+
+- [ ] WAITING, not live: "an 11-streak" (branch `daily-challenge-an`, b85967d). Every check green. Asked the lead to file it after `wbd-week` is live.
+
+- [x] LIVE 2026-12-31 16:58Z (Jackson approved Inbox e19d1737; master 0fd1dbe): "Braille games" heading and two short lines on the games page. Notes: docs/sessions/2026-12-31.md.
+
 - [x] DONE 17:40Z: six lessons live at a8bd2a1 (Abbreviations 10.12.1, Words Split Across Lines, Quotes and Apostrophes, Dates Times and Fractions, Greek Letters, Degrees Feet and Inches), 36 lessons. Full check green (3005 tests, oracle, geometry 10623 cells 0, axe 0); read back live at 375/390/430 WebKit, no overflow. Worktrees and branches removed.
 
 - [x] LIVE 2026-12-24 02:34Z (Jackson approved Inbox b142bae5, merge 8e1a90c): home hero words at first paint, no fade. Read back on teachbraille.org at 375/390/430/desktop in WebKit and Chromium on a slowed connection: full opacity in the first frame everywhere (before: Chromium 0, full 2.1 to 3.1 s later). Shots in Assets/2026-12-24-hero-first-paint-\*.jpg. Worktree and branch removed.
