@@ -59,6 +59,10 @@ describe('the page', () => {
     const { container } = render(<FiveMinutesPage />);
     const play = container.querySelector('.bc-play') as HTMLElement;
     const status = within(play).getByRole('status');
+    // Real hidden text, not an aria-label: a label on a plain paragraph is not read (axe, 2027-01-01).
+    const found = play.querySelector('.bc-found') as HTMLElement;
+    expect(found.hasAttribute('aria-label')).toBe(false);
+    expect(found.querySelector('.sr-only')?.textContent).toBe('No letters yet');
     CELL_ROUNDS.forEach((r, i) => {
       expect(play.textContent).toContain(`Letter ${i + 1} of 5`);
       expect(play.textContent).toContain(`Call out: ${r.seats}`);
@@ -70,6 +74,8 @@ describe('the page', () => {
       fireEvent.click(within(play).getByRole('button', { name: r.letter }));
       const next = within(play).getByRole('button', { name: i === 4 ? 'Play again' : 'Next letter' });
       expect(document.activeElement).toBe(next);
+      const soFar = CELL_ROUNDS.slice(0, i + 1).map((x) => x.letter);
+      expect(found.querySelector('.sr-only')?.textContent).toBe(`Letters so far: ${soFar.join(', ')}`);
       if (i === 4) expect(status.textContent).toContain('Happy birthday, Louis Braille!');
       fireEvent.click(next);
       expect(document.activeElement).toBe(play.querySelector('.bc-call'));

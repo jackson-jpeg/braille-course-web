@@ -69,7 +69,8 @@ export default function BeACell() {
           ))}
         </div>
       )}
-      <p className="bc-found" aria-label={found.length ? `Letters so far: ${found.join(', ')}` : 'No letters yet'}>
+      <p className="bc-found">
+        <span className="sr-only">{found.length ? `Letters so far: ${found.join(', ')}` : 'No letters yet'}</span>
         {CELL_ROUNDS.map((x, i) => (
           <span key={x.letter} aria-hidden="true" className="bc-slot">
             {i < found.length ? x.letter : ''}
