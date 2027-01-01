@@ -11,8 +11,8 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] WAITING, not live: World Braille Day "Be a braille cell" (branch `wbd-week`, 321e9ac, the lead's PASS 2026-12-31). Build and 3,074 tests passed. Left: axe, geometry, oracle. File one Jackson item only after Delaney's yes reaches us through Jackson. Live before Monday 2027-01-04 08:00 Eastern.
-  - BLOCKED: waits on the lead, ref braille-wbd-delaney-yes. Tried: axe and geometry are in the Mac mini's line since 00:22Z January 1; the oracle runs on the server after 08:00Z (the lead's rule).
+- [ ] WAITING, not live: World Braille Day "Be a braille cell" (branch `wbd-week`, 0d45eb2; the lead's PASS carries over, all four checks pass). File one Jackson item only after Delaney's yes reaches us through Jackson. Live before Monday 2027-01-04 08:00 Eastern.
+  - BLOCKED: waits on the lead, ref braille-wbd-delaney-yes. All four checks pass on 0d45eb2 (January 1): build with 3,074 tests, axe 0, geometry 0 in 11,070 cells, oracle with the fixture unchanged. Only Delaney's yes is missing.
 
 - [ ] WAITING, not live: "an 11-streak" (branch `daily-challenge-an`, b85967d). Every check green. The lead, 2026-12-31: file it after `wbd-week` is live, one item at a time.
   - BLOCKED: waits on the lead, ref braille-wbd-delaney-yes (World Braille Day ships first).
