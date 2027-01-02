@@ -21,6 +21,11 @@ function BrailleFace({ letter }: { letter: string }) {
   return <BrailleCell cell={cardCell({ letter })} className="memorymatch-braille" dotClassName="memorymatch-dot" />;
 }
 
+/** The face of a card in words: the dots of a braille card (never its letter), the letter of a letter card. */
+function faceName(card: Card): string {
+  return card.type === 'letter' ? `letter ${card.letter}` : `braille cell, ${describeCell(cardCell(card))}`;
+}
+
 export default function BrailleMemoryMatch() {
   const { recordResult } = useGameProgress('memorymatch');
   const [cards, setCards] = useState<Card[]>([]);
@@ -30,6 +35,7 @@ export default function BrailleMemoryMatch() {
   const [won, setWon] = useState(false);
   const [checking, setChecking] = useState(false);
   const [tip, setTip] = useState('');
+  const [said, setSaid] = useState(''); // what was just turned over, for a screen reader
 
   const containerRef = useRef<HTMLDivElement>(null);
   const matchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -44,6 +50,7 @@ export default function BrailleMemoryMatch() {
     setWon(false);
     setChecking(false);
     setTip('');
+    setSaid('');
   }, []);
 
   useEffect(() => {
@@ -71,6 +78,9 @@ export default function BrailleMemoryMatch() {
       // Reveal this card
       setCards((prev) => prev.map((c) => (c.id === cardId ? { ...c, flipped: true } : c)));
 
+      const turned = `Card ${cards.indexOf(card) + 1}: ${faceName(card)}.`;
+      if (newFlipped.length === 1) setSaid(turned);
+
       if (newFlipped.length === 2) {
         setMoves((m) => m + 1);
         setChecking(true);
@@ -79,6 +89,7 @@ export default function BrailleMemoryMatch() {
         const second = cards.find((c) => c.id === newFlipped[1])!;
 
         const isMatch = cardsMatch(first, second);
+        setSaid(`${turned} ${isMatch ? 'A match.' : 'Not a match. Both cards turn back.'}`);
 
         if (isMatch) {
           matchTimerRef.current = setTimeout(() => {
@@ -133,19 +144,16 @@ export default function BrailleMemoryMatch() {
         </div>
 
         <div className="memorymatch-grid" role="group" aria-label="Memory game cards">
-          {cards.map((card) => (
+          {cards.map((card, i) => (
             <button
               key={card.id}
               className={`memorymatch-card${card.flipped || card.matched ? ' flipped' : ''}${card.matched ? ' matched' : ''}`}
               onClick={() => handleFlip(card.id)}
-              disabled={card.flipped || card.matched || checking}
-              aria-label={
-                card.flipped || card.matched
-                  ? card.type === 'letter'
-                    ? `letter ${card.letter}`
-                    : `Braille cell, ${describeCell(cardCell(card))}`
-                  : 'Face-down card'
-              }
+              // Not `disabled`: that would take the keyboard off the card just turned. handleFlip ignores these presses.
+              aria-disabled={card.flipped || card.matched || checking}
+              aria-label={`Card ${i + 1} of ${cards.length}, ${
+                card.flipped || card.matched ? `${faceName(card)}${card.matched ? ', matched' : ''}` : 'face down'
+              }`}
             >
               <div className="memorymatch-card-inner">
                 <div className="memorymatch-card-front">
@@ -162,6 +170,10 @@ export default function BrailleMemoryMatch() {
             </button>
           ))}
         </div>
+
+        <p className="sr-only" role="status">
+          {said}
+        </p>
 
         {won && (
           <div className="memorymatch-win" aria-live="polite">

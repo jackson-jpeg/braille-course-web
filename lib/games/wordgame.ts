@@ -69,6 +69,31 @@ export function scoreGuess(guess: string, answer: string): TileScore[] {
   return statuses;
 }
 
+/** What a score means, in words, for the line under the keyboard, the tiles and the keys. */
+export const SCORE_WORDS: Readonly<Record<TileScore, string>> = {
+  correct: 'right place',
+  present: 'in the word, another place',
+  absent: 'not in the word',
+};
+
+/**
+ * Each letter of a guess in words. A repeated letter scored "absent" while another copy scored is in the word, just not
+ * that many times, so it is never called "not in the word".
+ */
+export function scoreWords(guess: string, scores: readonly TileScore[]): string[] {
+  return [...guess].map((letter, i) =>
+    scores[i] === 'absent' && [...guess].some((l, j) => l === letter && scores[j] !== 'absent')
+      ? 'no more of this letter'
+      : SCORE_WORDS[scores[i]],
+  );
+}
+
+/** One guess as a sentence each: "Guess 1 of 6, cart. c: right place. a: not in the word. ..." */
+export function describeGuess(guess: string, scores: readonly TileScore[], number: number): string {
+  const words = scoreWords(guess, scores);
+  return `Guess ${number} of ${MAX_GUESSES}, ${guess}. ${[...guess].map((l, i) => `${l}: ${words[i]}.`).join(' ')}`;
+}
+
 const KEY_PRIORITY: Record<KeyStatus, number> = { unused: 0, absent: 1, present: 2, correct: 3 };
 
 /** Keyboard colours after a guess: a key only ever moves up (grey → yellow → green). */

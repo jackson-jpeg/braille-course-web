@@ -17,7 +17,10 @@ import BrailleDotPad, { toggleDot } from '@/components/BrailleDotPad';
  *   • the six-key Perkins layout from lib/braille/perkins.ts (S D F, J K L)
  *   • Number keys 1–6 also toggle their dot
  *   • Enter / Space checks · Backspace / C clears
+ *   • On one of the six dots, Enter / Space raises that dot, as on any button
  *   • Or tap the six dots directly
+ *
+ * When the target changes ("Next character") the writer takes the focus, so the next dots can be typed at once.
  *
  * Lessons after lesson 1 test recall, so the dots stay hidden; "Show me" reveals the current cell's dots on
  * request (new-learner walk, 2026-12-20: on a phone the examples sit about a phone and a half above the pad). Being shown counts
@@ -63,6 +66,8 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
   const [message, setMessage] = useState('');
   const [revealed, setRevealed] = useState(false);
   const missedRef = useRef(false);
+  const padRef = useRef<HTMLDivElement>(null);
+  const shownTarget = useRef(target);
   const total = target.cells.length;
   const multi = total > 1;
 
@@ -73,6 +78,11 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
     setMessage('');
     setRevealed(false);
     missedRef.current = false;
+    // Not on arrival: only when one character gives way to the next.
+    if (shownTarget.current !== target) {
+      shownTarget.current = target;
+      padRef.current?.focus();
+    }
   }, [target]);
 
   const toggle = useCallback(
@@ -139,8 +149,10 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
         e.preventDefault();
         toggle(dot);
       } else if (e.key === 'Enter' || e.key === ' ') {
+        // On a dot, leave the key to the button: it raises the dot. A held key never checks twice.
+        if ((e.target as HTMLElement).closest('[data-dot]')) return;
         e.preventDefault();
-        check();
+        if (!e.repeat) check();
       } else if (e.key === 'Backspace' || e.key.toLowerCase() === 'c') {
         e.preventDefault();
         clear();
@@ -193,6 +205,7 @@ export default function BraillerInput({ target, onSolved, solved, showDots = fal
       )}
 
       <BrailleDotPad
+        groupRef={padRef}
         cell={dots}
         onToggle={toggle}
         className="brailler-cell"

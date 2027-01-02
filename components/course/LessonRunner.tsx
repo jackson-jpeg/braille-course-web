@@ -24,6 +24,7 @@ import BrailleText from '@/components/BrailleText';
 import ProseWithCells from '@/components/course/ProseWithCells';
 import LimitCheck from '@/components/course/LimitCheck';
 import { LIMIT_CHECKS } from '@/lib/limit-checks';
+import { GAME_ABOUT } from '@/lib/games/about';
 import { hasLongName, lessonCharColumns } from '@/lib/grid-columns';
 import { transcribe as transcribeCells } from '@/lib/braille/transcribe';
 import { track } from '@/lib/analytics-track';
@@ -136,6 +137,8 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
   const [manualDone, setManualDone] = useState(false);
   const [alreadyDone, setAlreadyDone] = useState(false);
   const completedRef = useRef(false);
+  const nextCharRef = useRef<HTMLButtonElement>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
 
   // Record that this lesson was opened (for "Resume") and note prior completion.
   useEffect(() => {
@@ -170,6 +173,14 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
       track('lesson_complete', lesson.slug, { score });
     }
   }, [drillDone, firstTry, lesson.chars.length, lesson.slug, complete]);
+
+  // A right answer switches the writer off, which would leave the keyboard nowhere: go on to "Next character", or after
+  // the last one to "Nicely done" (newcomer walk, 2027-01-02).
+  const currentSolved = hasChars && solved[current];
+  useEffect(() => {
+    if (drillDone) doneRef.current?.focus();
+    else if (currentSolved) nextCharRef.current?.focus();
+  }, [currentSolved, drillDone]);
 
   const finishWrapUp = useCallback(() => {
     setManualDone(true);
@@ -362,8 +373,13 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 />
                 {solved[current] && current < lesson.chars.length - 1 && (
                   <button
+                    ref={nextCharRef}
                     type="button"
                     className="cta-button lesson-drill-next"
+                    onKeyDown={(e) => {
+                      // The Enter that checked the answer, still held down, must not skip ahead.
+                      if (e.repeat) e.preventDefault();
+                    }}
                     onClick={() => setCurrent((c) => Math.min(c + 1, lesson.chars.length - 1))}
                   >
                     Next character →
@@ -371,7 +387,7 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 )}
               </>
             ) : (
-              <div className="lesson-done-banner" role="status">
+              <div ref={doneRef} className="lesson-done-banner" role="status" tabIndex={-1}>
                 <strong>Nicely done, you wrote every character in this lesson.</strong>
               </div>
             )}
@@ -403,6 +419,12 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
                 ? 'Reinforce what you just learned with a full practice activity.'
                 : 'Finish writing the characters above, then this practice activity will help it stick.'}
             </p>
+            {/* The Word Game cannot be guessed from its one-line heading: the rules from its own page, here too. */}
+            {practiceOpen && lesson.practiceGameId === 'wordgame' && (
+              <p className="lesson-text">
+                {GAME_ABOUT.wordgame.howToPlay} {GAME_ABOUT.wordgame.controls}
+              </p>
+            )}
           </div>
           {practiceOpen ? (
             <div className="lesson-practice-game">

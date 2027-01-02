@@ -7,11 +7,14 @@ import {
   type KeyStatus,
   type TileScore,
   MAX_GUESSES,
+  SCORE_WORDS,
   WORD_LENGTH,
+  describeGuess,
   isValidGuess,
   keyToLetter,
   pickAnswer,
   scoreGuess,
+  scoreWords,
   tileCell,
   updateKeyStatuses,
 } from '@/lib/games/wordgame';
@@ -48,6 +51,7 @@ export default function BrailleWordGame() {
   const [keyStatuses, setKeyStatuses] = useState<Record<string, KeyStatus>>({});
   const [shakeRow, setShakeRow] = useState<number | null>(null);
   const [tip, setTip] = useState('');
+  const [said, setSaid] = useState(''); // the last guess in words, shown and announced
 
   // Animation state
   const [revealingRow, setRevealingRow] = useState<number | null>(null);
@@ -106,6 +110,7 @@ export default function BrailleWordGame() {
         if (currentGuess.length !== COLS) return;
 
         if (!isValidGuess(currentGuess)) {
+          setSaid(`${currentGuess} is not in the word list. Change a letter and try again.`);
           setShakeRow(currentRow);
           scheduleTimeout(() => setShakeRow(null), 500);
           return;
@@ -124,6 +129,7 @@ export default function BrailleWordGame() {
         scheduleTimeout(() => {
           const statuses = scoreGuess(guess, answer);
           setKeyStatuses((prev) => updateKeyStatuses(prev, guess, statuses));
+          setSaid(describeGuess(guess, statuses, row + 1));
 
           setGuesses((prev) => [...prev, guess]);
           setRevealingRow(null);
@@ -170,6 +176,10 @@ export default function BrailleWordGame() {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key;
       if (k === 'Enter') {
+        // On a focused on-screen key, Enter presses that key; with four letters typed it enters the guess.
+        const onKey = (e.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-key]')?.dataset.key;
+        if (onKey === 'BACK' || (onKey && onKey !== 'ENTER' && currentGuess.length < COLS)) return;
+        if (onKey) e.preventDefault();
         handleKey('ENTER');
       } else if (k === 'Backspace') {
         handleKey('BACK');
@@ -180,7 +190,7 @@ export default function BrailleWordGame() {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleKey]);
+  }, [handleKey, currentGuess]);
 
   function resetGame() {
     setAnswer(pickAnswer());
@@ -196,6 +206,7 @@ export default function BrailleWordGame() {
     setPopTile(null);
     setWinBounce(false);
     setTip('');
+    setSaid('');
   }
 
   // Build the tile grid
@@ -291,6 +302,11 @@ export default function BrailleWordGame() {
                     <>
                       <WordGameBrailleCell letter={letter} />
                       <span className="tile-letter">{letter}</span>
+                      {row < guesses.length && (
+                        <span className="sr-only">
+                          : {scoreWords(guesses[row], scoreGuess(guesses[row], answer))[col]}.
+                        </span>
+                      )}
                     </>
                   ) : null}
                 </div>
@@ -313,11 +329,12 @@ export default function BrailleWordGame() {
                 ? key === 'ENTER'
                   ? 'Enter'
                   : 'Backspace'
-                : `letter ${key}, ${describeCell(tileCell(key))}`;
+                : `letter ${key}, ${describeCell(tileCell(key))}${ks === 'unused' ? '' : `, ${SCORE_WORDS[ks]}`}`;
 
               return (
                 <button
                   key={key}
+                  data-key={key}
                   className={`wordgame-key${wideClass}${statusClass}`}
                   onClick={() => handleKey(key)}
                   disabled={gameOver}
@@ -332,9 +349,16 @@ export default function BrailleWordGame() {
         ))}
       </div>
 
-      {gameOver && (
-        <div className="wordgame-result" aria-live="polite">
+      {/* Always on the page, so each new line is announced. Under the keyboard: board and keys keep one phone screen. */}
+      <div className="wordgame-said" role="status">
+        {said && <p>{said}</p>}
+        {gameOver && (
           <div className="wordgame-message">{won ? 'Great job! You found the word!' : `The word was ${answer}.`}</div>
+        )}
+      </div>
+
+      {gameOver && (
+        <div className="wordgame-result">
           {tip && <p className="wordgame-tip">{tip}</p>}
           <button className="wordgame-play-again" onClick={resetGame}>
             Play Again

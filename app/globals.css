@@ -2895,6 +2895,14 @@ summary.faq-question::after {
   color: white;
 }
 
+.wordgame-said p {
+  max-width: 340px;
+  margin: 16px auto 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--navy);
+}
+
 .wordgame-message {
   margin-top: 20px;
   font-family: var(--font-heading), 'DM Serif Display', serif;
@@ -5592,7 +5600,7 @@ summary.faq-question::after {
   padding: 0;
   perspective: 800px;
 }
-.memorymatch-card:disabled {
+.memorymatch-card[aria-disabled='true'] {
   cursor: default;
 }
 .memorymatch-card-inner {
