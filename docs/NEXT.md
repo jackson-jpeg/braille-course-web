@@ -15,7 +15,7 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 - [ ] January 4, 05:30Z and again 12:30Z: look whether the live home page shows the World Braille Day box and the hero word (the lead, January 2). Tell the lead only if it does not. The page rebuilds hourly, so an old copy can last until about 06:00Z.
 
-- [ ] "an 11-streak" (branch `daily-challenge-an`, b85967d, one line of text). World Braille Day is live, so this is next: gate on current master, then file its own Jackson item on Sunday January 3 after 18:00Z, not before (the lead). Ship on the tap.
+- [ ] "an 11-streak" (branch `daily-challenge-an`, b85967d, one line of text). World Braille Day is live, so this is next: READY: on c948bc9 (merged with ba282f1) the build, 3,087 tests, axe 0 and geometry 0 in 11,059 cells all pass (January 2). File its own Jackson item on Sunday January 3 after 18:00Z, not before (the lead). Ship on the tap.
 
 - [x] LIVE 2026-12-31 16:58Z (Jackson approved Inbox e19d1737; master 0fd1dbe): "Braille games" heading and two short lines on the games page. Notes: docs/sessions/2026-12-31.md.
 
