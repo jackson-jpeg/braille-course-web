@@ -6,7 +6,7 @@ import NameInBraille from '@/components/NameInBraille';
 import { APP_STORE_URL, CLASSROOM_PATHS, resolveStep } from '@/lib/world-braille-day';
 
 /*
- * In app/sitemap.ts; the home page links here from December 1 to January 31 and shows a banner on January 4.
+ * In app/sitemap.ts; the home page links here from December 1 to January 31 and shows its World Braille Day face from January 4 to 10.
  * "What the day is": facts from UN A/RES/73/161 (first observed 2019) and Britannica (born 1809, blind at three, code
  * at fifteen). Jackson 2026-12-07 (Inbox bb43e176): go ahead without Delaney's reply.
  * The lead's brief (2026-12-23): one page a teacher shares with a class, the name box first, credited to Delaney,
@@ -68,6 +68,10 @@ export default function WorldBrailleDayPage() {
           <h2 id="wbd-paths-heading">Ten minutes, thirty minutes, a week</h2>
           <p className="wbd-text">
             Three ready paths made from the lessons and games already on this site. Each lesson takes about ten minutes.
+          </p>
+          <p className="wbd-text">
+            Only five minutes? <Link href="/world-braille-day/five-minutes">Be a braille cell</Link>: six children take
+            six seats and spell a name, from one phone or one printed page.
           </p>
           <p className="wbd-text">
             Teaching on January 4 with sighted children and braille readers together? The{' '}

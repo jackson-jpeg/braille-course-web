@@ -26,6 +26,7 @@ const pages = [
   '/summer',
   '/support',
   '/world-braille-day',
+  '/world-braille-day/five-minutes',
   '/world-braille-day/class-pack',
   '/world-braille-day/class-pack/sheet',
   '/world-braille-day/class-pack/egg-carton',
