@@ -11,11 +11,9 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] WAITING, not live: World Braille Day "Be a braille cell" (branch `wbd-week`, 0d45eb2; the lead's PASS carries over, all four checks pass). Delaney's yes: Jackson approved b8b614e9 (January 2). On his tap on abddc564: merge, gate, push, read back. Live before Monday 2027-01-04 08:00 Eastern.
-  - BLOCKED: waits on Jackson's go-live tap, ref braille-wbd-live (abddc564). All four checks pass on 0d45eb2. January 2: no server build during sang3r.com's database move (after 14:45 UTC, minutes 25 to 40 of an hour; claude-sanger-fix-1 sends the exact time).
+- [x] World Braille Day "Be a braille cell" LIVE 2027-01-02 04:22Z (ba282f1, Jackson approved abddc564). New page, its link and the sitemap read back; the game answers right and wrong letters, 0 console errors at 375 wide. Still to see: the home page box, from January 4 05:00Z (midnight Eastern) to January 10.
 
-- [ ] WAITING, not live: "an 11-streak" (branch `daily-challenge-an`, b85967d). Every check green. The lead, 2026-12-31: file it after `wbd-week` is live, one item at a time.
-  - BLOCKED: waits on Jackson, ref braille-wbd-live (World Braille Day ships first).
+- [ ] "an 11-streak" (branch `daily-challenge-an`, b85967d, one line of text). World Braille Day is live, so this is next: gate on current master, then its own Jackson item, ship on the tap.
 
 - [x] LIVE 2026-12-31 16:58Z (Jackson approved Inbox e19d1737; master 0fd1dbe): "Braille games" heading and two short lines on the games page. Notes: docs/sessions/2026-12-31.md.
 
