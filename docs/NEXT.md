@@ -11,11 +11,11 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
-- [ ] WAITING, not live: World Braille Day "Be a braille cell" (branch `wbd-week`, 0d45eb2; the lead's PASS carries over, all four checks pass). File one Jackson item only after Delaney's yes reaches us through Jackson. Live before Monday 2027-01-04 08:00 Eastern.
-  - BLOCKED: waits on the lead, ref braille-wbd-delaney-yes. All four checks pass on 0d45eb2 (January 1): build with 3,074 tests, axe 0, geometry 0 in 11,070 cells, oracle with the fixture unchanged. Only Delaney's yes is missing.
+- [ ] WAITING, not live: World Braille Day "Be a braille cell" (branch `wbd-week`, 0d45eb2; the lead's PASS carries over, all four checks pass). Delaney's yes: Jackson approved b8b614e9 (January 2). On his tap on abddc564: merge, gate, push, read back. Live before Monday 2027-01-04 08:00 Eastern.
+  - BLOCKED: waits on Jackson's go-live tap, ref braille-wbd-live (abddc564). All four checks pass on 0d45eb2.
 
 - [ ] WAITING, not live: "an 11-streak" (branch `daily-challenge-an`, b85967d). Every check green. The lead, 2026-12-31: file it after `wbd-week` is live, one item at a time.
-  - BLOCKED: waits on the lead, ref braille-wbd-delaney-yes (World Braille Day ships first).
+  - BLOCKED: waits on Jackson, ref braille-wbd-live (World Braille Day ships first).
 
 - [x] LIVE 2026-12-31 16:58Z (Jackson approved Inbox e19d1737; master 0fd1dbe): "Braille games" heading and two short lines on the games page. Notes: docs/sessions/2026-12-31.md.
 
