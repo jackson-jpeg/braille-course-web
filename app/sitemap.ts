@@ -30,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/intro`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/world-braille-day`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 },
     {
+      url: `${baseUrl}/world-braille-day/five-minutes`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: `${baseUrl}/world-braille-day/class-pack`,
       lastModified: new Date(),
       changeFrequency: 'monthly',

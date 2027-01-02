@@ -36,6 +36,7 @@ const pages = [
   '/learn',
   '/intro',
   '/world-braille-day',
+  '/world-braille-day/five-minutes',
   '/this-page-does-not-exist',
   ...slugs.map((s) => `/learn/${s}`),
 ];

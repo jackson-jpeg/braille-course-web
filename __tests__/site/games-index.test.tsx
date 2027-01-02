@@ -76,3 +76,12 @@ test('phone keys: letters at least 0.75rem and dots at least 6px', () => {
   expect(block).toMatch(/\.hangman-key-dot \{\s*width: 6px;\s*height: 6px;/);
   expect(block).toMatch(/\.hangman-key-letter \{\s*font-size: 0\.78rem;/);
 });
+
+test('the top is the heading people search for and two short lines, so the first game is near (the lead, Dec 31)', () => {
+  const page = src('app/games/page.tsx');
+  expect(page).toMatch(/<h1>\s*Braille <em>games<\/em>\s*<\/h1>/);
+  expect(page).toContain('{GAMES.length} free games for adults and kids. No account.');
+  expect(page).toMatch(/New to the letters\? Start with <Link href="\/practice">Meet the Six<\/Link>\.\s*<\/p>/);
+  const hero = page.slice(page.indexOf('</h1>'), page.indexOf('<StreakBadge'));
+  expect(hero.match(/<p /g)).toHaveLength(2);
+});

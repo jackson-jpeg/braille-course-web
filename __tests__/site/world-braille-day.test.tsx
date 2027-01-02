@@ -496,7 +496,7 @@ describe('going live: sitemap and the home page link', () => {
     }
   });
 
-  test('on January 4 the home page shows the banner instead of the season link; other days it does not', () => {
+  test('from January 4 to 10 the home page wears its World Braille Day face instead of the season link; other days it does not', () => {
     const at = (iso: string) =>
       jest.useFakeTimers({ doNotFake: ['setTimeout', 'setInterval'] }).setSystemTime(Date.parse(iso));
     try {
@@ -504,12 +504,24 @@ describe('going live: sitemap and the home page link', () => {
       const day = render(<HubPage />);
       const banner = day.getByRole('complementary', { name: 'World Braille Day' });
       expect(banner.textContent).toContain('Today is World Braille Day');
-      expect(banner.querySelector('a')?.getAttribute('href')).toBe('/world-braille-day');
+      expect([...banner.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+        '/world-braille-day/five-minutes',
+        '/world-braille-day',
+      ]);
       expect(banner.textContent).not.toContain('—');
       expect(day.container.querySelector('.hub-hero-season')).toBeNull();
       day.unmount();
 
-      for (const iso of ['2027-01-03T15:00:00Z', '2027-01-06T15:00:00Z', '2026-12-10T12:00:00Z']) {
+      for (const iso of ['2027-01-06T15:00:00Z', '2027-01-10T23:00:00Z']) {
+        at(iso);
+        const week = render(<HubPage />);
+        const box = week.getByRole('complementary', { name: 'World Braille Day' });
+        expect(box.textContent).toContain('World Braille Day: join in this week');
+        expect(box.textContent).not.toContain('Today is');
+        week.unmount();
+      }
+
+      for (const iso of ['2027-01-03T15:00:00Z', '2027-01-11T15:00:00Z', '2026-12-10T12:00:00Z']) {
         at(iso);
         const other = render(<HubPage />);
         expect(other.queryByRole('complementary', { name: 'World Braille Day' })).toBeNull();
