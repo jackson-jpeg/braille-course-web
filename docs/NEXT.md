@@ -11,6 +11,8 @@ only through the foreman's `mac-sim` lock, Xcode Cloud first. Save every mockup,
 
 ## Queue
 
+- [ ] Lessons 1 to 5, newcomer walk DONE (docs/reviews/2027-01-02-lessons-1-5-newcomer-walk.md). The lead picks what to build. No server build before the sang3r.com database move is done.
+
 - [x] World Braille Day "Be a braille cell" LIVE 2027-01-02 04:22Z (ba282f1, Jackson approved abddc564). New page, its link and the sitemap read back; the game answers right and wrong letters, 0 console errors at 375 wide. Still to see: the home page box, from January 4 05:00Z (midnight Eastern) to January 10. The lead saw the page live on a phone and a computer.
 
 - [ ] January 4, 05:30Z and again 12:30Z: look whether the live home page shows the World Braille Day box and the hero word (the lead, January 2). Tell the lead only if it does not. The page rebuilds hourly, so an old copy can last until about 06:00Z.
