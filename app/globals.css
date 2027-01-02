@@ -18672,6 +18672,10 @@ summary.faq-question::after {
 .lesson-drill-next {
   margin-top: 20px;
 }
+.lesson-drill-next,
+.lesson-done-banner {
+  scroll-margin: 80px 0 16px; /* clear of the pinned header, with room for the focus ring */
+}
 
 /* ---------- Brailler (signature writer) ---------- */
 .brailler {

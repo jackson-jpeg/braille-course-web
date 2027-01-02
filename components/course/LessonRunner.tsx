@@ -178,8 +178,10 @@ export default function LessonRunner({ lesson, prev, next }: LessonRunnerProps) 
   // the last one to "Nicely done" (newcomer walk, 2027-01-02).
   const currentSolved = hasChars && solved[current];
   useEffect(() => {
-    if (drillDone) doneRef.current?.focus();
-    else if (currentSolved) nextCharRef.current?.focus();
+    const go = drillDone ? doneRef.current : currentSolved ? nextCharRef.current : null;
+    go?.focus();
+    // A button that already shows in part is not scrolled by focus alone: on a short phone its lower edge stayed cut off.
+    go?.scrollIntoView?.({ block: 'nearest' });
   }, [currentSolved, drillDone]);
 
   const finishWrapUp = useCallback(() => {

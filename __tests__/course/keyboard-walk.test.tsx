@@ -41,6 +41,24 @@ describe('the lesson writer by keyboard', () => {
     expect(document.activeElement!.textContent).toMatch(/^Nicely done/);
   });
 
+  test('the next step is brought fully into view, not only focused', () => {
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this.textContent!);
+    };
+    render(
+      <LessonRunner lesson={{ ...firstFive[0], chars: firstFive[0].chars.slice(0, 2) }} prev={null} next={null} />,
+    );
+    expect(seen).toEqual([]);
+    firstFive[0].chars.slice(0, 2).forEach((c, i) => {
+      for (const d of c.cells[0]) fireEvent.keyDown(writer(), { key: String(d) });
+      fireEvent.keyDown(writer(), { key: 'Enter' });
+      if (i === 0) fireEvent.click(document.activeElement!);
+    });
+    expect(seen).toEqual([expect.stringMatching(/^Next character/), expect.stringMatching(/^Nicely done/)]);
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+  });
+
   test.each(['Enter', ' '])('on a dot, %j is left to the button and checks nothing', (key) => {
     const lesson = firstFive[0];
     render(<LessonRunner lesson={lesson} prev={null} next={null} />);
